@@ -13,10 +13,10 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item Under what condition does Jacobi converge?
-    \item How are Jacobi and GS coded in practice?
+\item When can we guarantee convergence of Jacobi and Gauss--Seidel?
+\item How can we implement them without storing a second matrix?
     \item What are sparse matrices?
     \item Why is sparsity important for iterative solvers?
 \end{itemize}
@@ -57,7 +57,7 @@ x^{(0)}=\begin{bmatrix}
 \end{example}
 
 
-\question{Does Jacobi and GS always work?}
+\question{Do Jacobi and Gauss--Seidel always converge?}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -72,15 +72,15 @@ $$Ax=b$$
 \end{block}
 
 \begin{itemize}
-    \item \textbf{Direct Solver}:  Each step works toward the exact solution $x^*$
-    \begin{itemize}
-        \item Too expensive for large problems 
+\item \textbf{Direct solver}: Factor the matrix, then solve triangular systems.
+\begin{itemize}
+\item For a general dense matrix, the factorization dominates:
         $$
         \text{Cost} = \mO(n^3)
         $$
     \end{itemize}
     \vfill
-    \item \textbf{Iterative Solver}: Each step improves the entire solution vector $x^{(k)}\to x^{(k+1)}$
+\item \textbf{Iterative solver}: Each step produces a new approximation, which need not be more accurate.
         \begin{itemize}
             \item Must worry about \textbf{convergence}
              $$\lim_{k\to\infty} e^{(k)}=0$$
@@ -157,7 +157,7 @@ $$Ax=b$$
 \begin{frame}{Error Analysis}{Part 1}
 
 \begin{itemize}
-    \item Start with the iteration:
+\item Assume $A$ and $Q$ are nonsingular. Start with the iteration:
     \[
         x^{(k)}=x^{(k-1)}+Q^{-1}r^{(k-1)}.
     \]
@@ -246,30 +246,30 @@ stationary solvers will converge.
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{More Results}
-
-    \begin{block}{Divergence}
-    A stationary iterative solver $x^{(k)} = x^{(k-1)} + Q^{-1}r^{(k-1)}$ will diverge if 
-        $$\|I-Q^{-1}A\|>1$$
-    \end{block}
-
-    \begin{block}{Convergence Rate}
-    Since error decreases like 
-    $$
-        \|e^{(k+1)}\| = \|I-Q^{-1}A\|\,\|e^{(k)}\|
-    $$
-    the quantity $\|I-Q^{-1}A\|$ acts as the convergence rate.
-    \end{block}
-
-    \vspace{3mm}
-    The smaller this number is $\|I-Q^{-1}A\|$, the faster the iteration converges.
-    
+\begin{frame}{Does $\|T\|>1$ Imply Divergence?}
+\begin{example}
+For Jacobi, take
+\[
+A=\begin{bmatrix}1&-2\\0&1\end{bmatrix},
+\qquad D=I,\qquad
+T=I-D^{-1}A=\begin{bmatrix}0&2\\0&0\end{bmatrix}.
+\]
+Then $\|T\|_\infty=2$. What happens after two iterations?
+\end{example}
+\onslide<2->{
+\[
+T^2=0\quad\Longrightarrow\quad e^{(2)}=T^2e^{(0)}=0.
+\]
+\keyidea{Jacobi converges in at most two steps here. The norm test is sufficient, but not necessary.}}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Convergence Rate}
 \begin{itemize}
-    \item The quantity $$r(Q)=\|I-Q^{-1}A\|$$ 
-    depending on $Q$ controls how quickly the iterative method converges\\[3mm]
+\item For $q=\|I-Q^{-1}A\|$, we have
+\[
+\|e^{(k+1)}\|\le q\|e^{(k)}\|.
+\]
+When $q<1$, it bounds the contraction per step. The actual reduction can vary.
 
     \item Choices for $Q$
     \begin{itemize}
@@ -279,10 +279,9 @@ stationary solvers will converge.
     \end{itemize}
 
     \question{\begin{itemize}
-        \item How many FLOPs do each method cost per iteration? 
-        \item Which method has a lower value of $r(Q)$? 
-        \item Which method has a lower runtime? 
-        \item Does the size of the matrix matter for convergence rate?
+\item How many FLOPs does each method cost per iteration?
+\item Which gives the smaller bound $q$ for a given matrix and norm?
+\item Which reaches the tolerance in less time?
     \end{itemize}}
 \end{itemize}
 \end{frame}
@@ -333,7 +332,7 @@ stationary solvers will converge.
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Diagonally Dominant}
-\define{Definition: Diagonal Dominance}{
+\define{Strict Row Diagonal Dominance}{
     An $n\times n$ matrix $A$ is \textbf{strictly diagonally dominant} if
     \begin{equation*}
     	|a_{ii}| > \sum_{j=1,j\ne i}^{n} |a_{ij}|
@@ -351,7 +350,7 @@ stationary solvers will converge.
     \item Row 1: $|3| > |-1| + |0| = 1 $ 
     \item Row 2: $|3| > |-1| + |-1| = 2 $
     \item Row 3: $|2| > |0| + |-1| = 1$
-    \item Therefore, $A$ is diagonally dominant 
+\item Thus $A$ is strictly diagonally dominant by rows.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -362,9 +361,7 @@ stationary solvers will converge.
 
 
 \keyidea{
- Checking the convergence criterion
-        $$\|I-Q^{-1}A\|<1$$
-can be a hassle. Checking for diagonal dominance is much faster and will guarantee convergence.
+Strict row diagonal dominance is easy to check directly from $A$. If the test fails, either method may still converge.
 }
 \end{frame}
 
@@ -376,7 +373,7 @@ can be a hassle. Checking for diagonal dominance is much faster and will guarant
         t_{ii}=0,
     \]
 
-    \item The infinity norm is therefore the largest sum of the remaining values
+\item The infinity norm is the maximum absolute row sum:
     \[
             t_{ij}=-\frac{a_{ij}}{a_{ii}}
         \quad (i\ne j),\qquad
@@ -410,7 +407,7 @@ can be a hassle. Checking for diagonal dominance is much faster and will guarant
 \includegraphics[scale=0.42]{figs/solvers.png}
 \end{center}
 
-\keyidea{For problems of size $N=10^6$ and greater, direct solvers are not feasible. }
+\keyidea{At $N=10^6$, dense factorization is expensive. A sparse direct solve may still be practical if the factors stay sparse.}
 
 \end{frame}
 
@@ -435,7 +432,7 @@ can be a hassle. Checking for diagonal dominance is much faster and will guarant
 \end{itemize}
     \vfill 
 \begin{block}{Why it matters:}
-    All vectors and matrices created in Matlab requires RAM.
+How much memory do we need if we store $Q$ as a second dense matrix?
 \end{block}
 
 
@@ -502,7 +499,7 @@ end
     \vfill 
     \item Each number in $A$ is stored in FP64 $\implies$ each number is 8 bytes
     \vfill 
-    \item Any variable created in Matlab takes up Dynamic Random Access Memomory (DRAM)
+\item A dense matrix stores every entry, including the zeros.
     \vfill 
     \item Storing another dense double-precision matrix $Q$
     requires:
@@ -516,7 +513,7 @@ end
 \]
 \end{block}
 
-\keyidea{We need a way to an alternative way to program iterative solvers due to memory limitations.}
+\keyidea{For Jacobi we need only the diagonal. One million doubles take $8$ MB, compared with $8$ TB for dense $Q$.}
 
 \end{frame}
 
@@ -532,15 +529,17 @@ end
 \end{block}
 
 \begin{itemize}
-    \item Instead of $D^{-1}b$ like this:
+\item A diagonal solve written with an explicit matrix:
 \begin{lstlisting}
-D\b
+c = D\r;
 \end{lstlisting}   
-    \item We can code the action of $D^{-1}b$ in a loop
+\item The same correction using the diagonal entries of $A$:
 \begin{lstlisting}
-for i = 1:n
-    b(i)/A(i,i)
+c = zeros(size(r));
+for i = 1:numel(r)
+    c(i) = r(i)/A(i,i);
 end
+% Equivalent: c = r./diag(A);
 \end{lstlisting}
       
 \end{itemize}
@@ -586,7 +585,7 @@ We can solve $Qc=r$ without storing $Q$ separately.
 
     \begin{block}{Vector-update Form}
         \begin{equation*}
-        x^{(k+1)} = -D^{-1}((C_L + C_U)x^{(k)}+b)
+x^{(k+1)}=D^{-1}\bigl(b-(C_L+C_U)x^{(k)}\bigr)
         \end{equation*}
     \end{block}
     \begin{block}{Component-Wise Form}
@@ -600,7 +599,7 @@ We can solve $Qc=r$ without storing $Q$ separately.
     \begin{itemize}
         \item Both are equivalent forms of Jacobi iteration
         \item Component-wise form does not require $D$, $C_U$, $C_L$
-        \item The component-wise form is meant to be written a loop
+\item Use the old values for every component; write the updates into a separate vector.
     \end{itemize}
 
 
@@ -619,13 +618,14 @@ We can solve $Qc=r$ without storing $Q$ separately.
     \begin{block}{Component-wise Form}
     For $i= 1,2,\ldots, n$
         \begin{equation*}
-        x_{i}^{(k)} = -\sum_{j=1}^{i-1} \left(\frac{a_{ij}}{a_{ii}}\right) x_{j}^{(k)} -\sum_{j=i+1}^{n} \left(\frac{a_{ij}}{a_{ii}}\right) x_{j}^{(k-1)} + \frac{b_{i}}{a_{ii}}
+x_i^{(k)}=\frac{1}{a_{ii}}\left(b_i-
+\sum_{j<i}a_{ij}x_j^{(k)}-\sum_{j>i}a_{ij}x_j^{(k-1)}\right)
         \end{equation*} 
 
     \end{block}
 \vspace{5mm}
 
-\item GS also has a component-wise form 
+\item Update in place: use the new values for $j<i$ and the old values for $j>i$.
 
 \end{itemize}
 \end{frame}
@@ -641,7 +641,7 @@ We can solve $Qc=r$ without storing $Q$ separately.
 \define{Sparse Matrix}{
 \begin{itemize}
     \item A matrix is \textbf{sparse} if most of its entries are zero.
-    \item Let $A$ be $n\times n$. We assume each row has $m\ll n$ nonzeros.
+\item Assume at most $m\ll n$ nonzeros per row in our $n\times n$ examples.
 \end{itemize}
 }
 
@@ -724,7 +724,7 @@ If $m$ stays fixed as $n$ grows, storage grows linearly.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}[fragile]{Matlab Commands}
+\begin{frame}[fragile]{MATLAB Commands}
 \begin{itemize}
     \item \texttt{gallery()} - construct various types of matrices 
     \begin{itemize}
@@ -734,7 +734,7 @@ If $m$ stays fixed as $n$ grows, storage grows linearly.
     \item \texttt{nnz(A)} - number of non-zero elements in $A$
     \item \texttt{sparse(A)} - create a sparse version of $A$
     \item \texttt{full(A)} - create a dense version of $A$
-    \item \text{whos A} - view memory size of $A$
+\item \texttt{whos A} -- inspect storage in bytes
 
 \end{itemize}
 \begin{lstlisting}
@@ -746,8 +746,8 @@ A =
      0     0     2     0     4
      0     0     0     1     0
 
->> fprintf('Sparsity ratio: %.2f\n',nnz(A)/numel(A))
-Sparsity ratio: 0.32
+>> fprintf('Density: %.2f\n',nnz(A)/numel(A))
+Density: 0.32
 \end{lstlisting}
 \end{frame}
 
@@ -790,10 +790,10 @@ A =
    (4,5)        4  
 \end{lstlisting}
 \begin{itemize}
-    \item A \texttt{sparse} matrix in Matlab is stored as a pair between index and value
+\item MATLAB displays nonzeros as index-value pairs and stores them in compressed sparse column format.
     \item For example, the first line \texttt{(2,1)}  \texttt{4} means $A_{21}=4$
 \end{itemize}
-\keyidea{Zeroes do not take up memory!}
+\keyidea{Implicit zeros need no individual storage. Sparse matrices still store indices and column pointers.}
 \end{frame}
 
 
@@ -821,7 +821,7 @@ If a direct solver creates non-zero elements in the factorization where there we
 \end{itemize}
 
 \keyidea{
-Direct solvers are not the most suited for handling sparse $A$ matrices.
+Sparse direct solvers exploit sparsity, but fill-in can make the factors much more expensive to store than $A$.
 }
 
 
@@ -870,6 +870,7 @@ Direct solvers are not the most suited for handling sparse $A$ matrices.
 
 \begin{lstlisting}
 % A is loaded as a sparse matrix
+A = sparse(A);  % skip if already sparse
 n = size(A,1);
 Q = spdiags(diag(A), 0, n, n); % for Jacobi
 % Q = tril(A);                 % for GS
@@ -885,8 +886,8 @@ end
 \end{lstlisting}
 
 \begin{itemize}
-    \item For iterative solvers, let $Q$ be sparse
-    \item You can operate with \texttt{Q} as if it's a regular matrix
+\item For a large problem, build $A$ in sparse form from the outset.
+\item For Jacobi we can also use \texttt{c = r./diag(A);}.
 \end{itemize}
 
 \question{What is the bottleneck here?}
@@ -992,20 +993,20 @@ when implemented with sparse operations.
 
 \begin{block}{One step of Jacobi}
         \begin{align*}
-        x^{(k+1)} =\underbrace{ D^{-1}}_{\mO(n)}(-\underbrace{(C_L + C_U)x^{(k)}}_{\mO(mn)}+b) 
+D x^{(k+1)}=b-(C_L+C_U)x^{(k)}
     \end{align*}
     \begin{itemize}
-        \item Inversion: $\mO(n)$
+\item Diagonal solve: $\mO(n)$
         \item MatVec Multiplication: $\mO(mn)$
     \end{itemize}
 \end{block}
 
 \begin{block}{One step of GS}
         \begin{align*}
-        x^{(k+1)} = \underbrace{(D+C_L)^{-1}}_{\mO(n^2)}(\underbrace{-C_U x^{(k)}}_{\mO(mn)}+b)
+(D+C_L)x^{(k+1)}=b-C_U x^{(k)}
     \end{align*}
         \begin{itemize}
-        \item Inversion: $\mO(n^2)$
+\item Sparse forward substitution: $\mO(mn)$
         \item MatVec Multiplication: $\mO(mn)$
     \end{itemize}
 \end{block}
@@ -1042,8 +1043,8 @@ when implemented with sparse operations.
 
 \begin{block}{Cost for Direct Solvers}
 \begin{itemize}
-    \item Cost is $\mO(n^3)$
-    \item May cause Fill-in 
+\item General dense factorization: $\mO(n^3)$.
+\item Sparse factorization: cost depends on ordering and fill-in.
 \end{itemize}
 \end{block}
 
@@ -1055,7 +1056,7 @@ when implemented with sparse operations.
 \end{block}
 
 \vfill
-\keyidea{Iterative solvers are excel in particular over direct methods if $A$ is sparse.}
+\keyidea{Compare the cost of factorization with the cost of all $K$ iterations needed to reach the desired accuracy.}
 
 \end{frame}
 
@@ -1067,11 +1068,9 @@ when implemented with sparse operations.
 \begin{itemize}
     \item \textbf{Sparsity is everywhere:} Many scientific and engineering applications naturally lead to sparse matrices.\\[3mm]
     
-    \item \textbf{Direct solvers don't utilize sparsity:} LU factorization causes \textbf{fill-in}, increasing storage and computational cost.\\[3mm]
-    
-    \item \textbf{Iterative solvers preserve sparsity:} They operate only on nonzero entries, leading to lower FLOPs and memory use.\\[3mm]
-    
-    \item \textbf{For large problems, iterative solvers scale better:} They maintain efficiency even as \( n \) grows.
+\item \textbf{Sparse direct methods:} Reordering can reduce fill-in during factorization.\\[3mm]
+\item \textbf{Jacobi and Gauss--Seidel:} Sparse operations cost $\mO(mn)$ per iteration.\\[3mm]
+\item \textbf{Total cost:} If $m$ stays fixed, each iteration scales linearly, but the number of iterations may grow.
 \end{itemize}
 
 \end{frame}
