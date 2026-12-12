@@ -1,11 +1,12 @@
 \documentclass[10pt]{beamer}
 % \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
+\author[Takahashi]{T. Takahashi}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 07 - B}
-\subtitle{\S 8.1 LDL and Cholesky Factorization}
+\subtitle{\S 8.1 $LDL^T$ and Cholesky Factorizations}
 
 \begin{document}
 % -------------------------------------------------
@@ -14,22 +15,23 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item Can we do better than LU factorization?
-    \item What is the $LDL$ factorization? What are its advantages?
-    \item What is the Cholesky factorization? What are its advantages? 
+    \item How can symmetry reduce the work and storage of LU?
+    \item How do we construct $LDL^T$ and Cholesky factors?
+    \item When do we need pivoting?
+    \item How do we use the factors to solve $Ax=b$ in MATLAB?
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Is LU Always the Right Tool?}
 \begin{itemize}
-    \item LU works for a general matrix 
+\item With row pivoting, we can factor a general nonsingular matrix as $PA=LU$.
     \item But LU:
     \begin{itemize}
         \item Stores both $L$ and $U$
         \item Computes redundant information if $A$ has structure
-        \item Requires pivoting for stability
+\item May need row swaps to avoid zero or small pivots
     \end{itemize}
     \vspace{2mm}
 
@@ -48,14 +50,14 @@ We will answer these questions:\\[3mm]
     \item Form $A = LDL^T$
     \item $L$ = unit lower triangular matrix 
     \item $D$ = diagonal matrix
-    \item Special Requirement: $A$ must be symmetric
+\item Here we assume symmetry and nonzero pivots without swaps.
 \end{itemize}
 \end{block}
 
 \begin{block}{Cholesky Factorization}
 \begin{itemize}
     \item Form $A = \tilde{L}\tilde{L}^T$
-    \item $\tilde{L}$ = lower triangular matrix 
+\item $\tilde{L}$ is lower triangular with positive diagonal entries.
     \item Special Requirement: $A$ must be symmetric and positive definite
 \end{itemize}
 \end{block}
@@ -107,7 +109,7 @@ What happens to the LU factorization if $A$ happens to be symmetric?
 
 \begin{frame}{Factorizing a Symmetric Matrix}{Part 1}
 \begin{block}{Begin}
-We assume that $A = LU$ and $A = A^T$. Let's see what happens.
+Assume $A$ is symmetric and nonsingular, with $A=LU$ without row swaps. Write $L^{-T}=(L^T)^{-1}$.
 \end{block}
 \begin{itemize}
     \item First, write things in terms of $L$ and $U$
@@ -231,7 +233,7 @@ We assume that $A = LU$ and $A = A^T$. Let's see what happens.
 \begin{itemize}
 
     \item Matrix $B$ must be \textbf{diagonal}
-        $$B = B^T \implies B  = D $$
+\[ B=B^T \quad\text{and}\quad B\text{ upper triangular}\quad\Longrightarrow\quad B=D. \]
     \item Solve for $U$:
     \begin{align}
         B=D=UL^{-T} \implies U=DL^T
@@ -257,8 +259,8 @@ where $L$ is unit lower triangular and $D$ is diagonal.
 \begin{frame}{LDL Factorization}
 
 {
-\method{LDL Factorization}{Symmetric matrix $A$}{Unit lower triangular matrix $L$ and Diagonal matrix $D$, such that $A = L D L^T$}
-{Similar to $LU$ except storage and calculation of $U$ is not needed}
+\method{$LDL^T$ Factorization}{Symmetric $A$ with nonzero pivots without swaps}{Unit lower triangular $L$ and diagonal $D$ with $A=LDL^T$}
+{Use $U=DL^T$ to avoid storing a separate upper triangle.}
 }
 
 \vspace{4mm}
@@ -266,9 +268,9 @@ where $L$ is unit lower triangular and $D$ is diagonal.
 Comments:\\[2mm]
 
 \begin{itemize}
-    \item For a general matrix, you must do $A=LU$
-    \item If $A$ is symmetric, you may do $A=LDL^T$
-    \item Method is stable\footnote{Requires a special form of pivoting called Bunch-Kaufman}
+\item To solve $Ax=b$, first solve $Ly=b$.
+\item Divide by the diagonal entries to solve $Dz=y$.
+\item Finish with backward substitution: $L^Tx=z$.
 \end{itemize}
 \end{frame}
 
@@ -351,8 +353,8 @@ Comments:\\[2mm]
 
 \begin{block}{When does each factorization apply?}
 \begin{itemize}
-  \item \textbf{LU}: \;generally works for any nonsingular $A$ 
-  \item \textbf{LDL$^{T}$}: \;requires \emph{symmetric} $A$
+\item \textbf{LU}: Allow row swaps for general nonsingular matrices.
+\item \textbf{$LDL^T$}: Here we assume symmetry and nonzero scalar pivots.
 \end{itemize}
 \end{block}
 
@@ -360,34 +362,35 @@ Comments:\\[2mm]
 \begin{block}{Storage flop counts (dense $n\times n$)}
 \begin{center}
 \begin{tabular}{lcc}
-                & Memory (floats) & Flops (factor) \\ \hline
+& Stored entries & Leading FLOPs \\ \hline
 \textbf{LU}              & $n^2$ & $\tfrac23 n^{3}$ \\
 $LDL^T$ & $\dfrac{n(n+1)}{2}$ & $\dfrac{1}{3}n^3$\end{tabular}
 \end{center}
 \vspace{-2mm}
-\footnotesize (LDL stores no upper part and replaces $U$’s diagonal by $D$.) 
+\footnotesize Counts assume packed storage and omit permutation indices.
 \end{block}
-\keyidea{LDL is faster and requires less memory than LU, but we require $A$ to be symmetric which is not always the case.}
+\keyidea{Exploiting symmetry roughly halves the factorization work and storage for large dense matrices.}
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{ LDL Factorization}
 
-\begin{lstlisting}[mathescape,caption=$LDL'$ Factorization,label=algo:symm]
-given $A$
-output $L$, $D$
+\begin{lstlisting}[mathescape,caption={Unpivoted $LDL^T$},label=algo:symm]
+given symmetric $A$ with nonzero pivots
+initialize $L=I$, $D=0$
 for $j=1\dots n$          
     $\ell_{jj} = 1$
-    $d_j = a_{jj} - \sum_{\nu=1}^{j-1} d_{\nu} \ell_{j\nu}^2$
+  $d_j = a_{jj} - \sum_{\nu=1}^{j-1} d_{\nu} \ell_{j\nu}^2$
+  $D_{jj}=d_j$
     for $i = j+1 \ldots n$      
-        $\ell_{ji} = 0$
+    % Compute only entries below the diagonal.
         $\ell_{ij} = \left( a_{ij} - \sum_{\nu=1}^{j-1} \ell_{i\nu}d_{\nu}\ell_{j\nu} \right)/ d_j$
     end
 end                          
 \end{lstlisting}
 \begin{itemize}
-    \item It is a triple loop so LDL is still $\mO(n^3)$ cost
-    \item The LDL factorization requires slightly above half the amount of memory as LU factorization
+\item The inner sums give a total cost of $\mO(n^3)$.
+\item If $d_j=0$, stop before dividing. A block pivot may be needed.
 \end{itemize}
 \end{frame}
 
@@ -397,15 +400,14 @@ end
 
 Steps:
 \begin{enumerate}
-    \item Calculate the usual $A=LU$ factorization 
-
-    \item Set $U = DL^T$ and solve for $D$
+\item For this hand calculation, find $A=LU$ without swaps.
+\item Read $D$ directly from the diagonal of $U$.
 \end{enumerate}
 \vfill 
 \keyidea{
 \begin{itemize}
-    \item The $L$ in $LDL^T$ factorization is the same matrix 
-    \item We may solve for $D$ from the equation $U = DL^T$
+\item The unit lower triangular factor $L$ is unchanged.
+\item Since $U=DL^T$ and $(L^T)_{ii}=1$, we have $d_i=u_{ii}$.
 \end{itemize}
 }
 \vfill
@@ -415,7 +417,7 @@ Steps:
 \begin{frame}{Multiplying by $D$}
 
 \begin{block}{Useful Knowledge}
-    Multiplying $DA$ is the same as multiplying each row of $A$ by the diagonals elements.
+Left multiplication by $D$ scales row $i$ of $A$ by $d_i$.
 \end{block}
 
 \begin{itemize}
@@ -502,15 +504,14 @@ A=\begin{bmatrix}
 \begin{itemize}
     \item Next, find $L$ using the elementary matrices 
     $$
-    M_2M_1 = \begin{bmatrix}
-        1 & 0 & 0\\
-        -2 & 1 & 0 \\
-        1 & 0 & 1
-    \end{bmatrix}\begin{bmatrix}
-        1 & 0 & 0\\
-        0 & 1 & 0 \\
-        0 & -3 & 1
-    \end{bmatrix}\implies L=M_1^{-1}M_2^{-1}=\begin{bmatrix}
+L=(M_2M_1)^{-1}=M_1^{-1}M_2^{-1}=
+\begin{bmatrix}
+1&0&0\\2&1&0\\-1&0&1
+\end{bmatrix}
+\begin{bmatrix}
+1&0&0\\0&1&0\\0&3&1
+\end{bmatrix}
+=\begin{bmatrix}
         1 & 0 & 0\\
         2 & 1 & 0\\
         -1 & 3 & 1
@@ -541,7 +542,7 @@ A=\begin{bmatrix}
             0 & 0 & 4
         \end{bmatrix}
     $$
-    \item Done. We found $L$ and $D$.
+\item Check: $LDL^T$ reproduces the original symmetric matrix.
 \end{itemize}
 \end{frame}
 
@@ -576,7 +577,7 @@ In particular, an SPD matrix is nonsingular.
 \begin{frame}{Cholesky Factorization Derivation}{Part 1}
 
 \begin{block}{Begin}
-We assume that $A = LDL^T$ and that $A$ is positive definite. 
+For SPD $A$, elimination without swaps gives $A=LDL^T$. Why must every $d_i$ be positive?
 \end{block}
 
 \begin{itemize}
@@ -586,12 +587,12 @@ We assume that $A = LDL^T$ and that $A$ is positive definite.
         x^T&Ax >0\\ 
         x^T L&DL^T x > 0
         \end{align*}
-\item Since we are free to choose $x$, let $x = L^{-T}e_i$ where $e_i=i^{th}$ column of $I$
+\item Take $x=L^{-T}e_i\ne0$, where $e_i$ is column $i$ of $I$.
         \begin{align*}
         (L^{-T}e_i)^T L&DL^T (L^{-T}e_i) > 0\\
         e_i^T (L^{-1} L)&D(L^T L^{-T})e_i > 0\\
         e_i^T&D e_i > 0\\
-           &d_{ii} > 0
+           &d_i > 0
         \end{align*}
 
 \item Therefore, all \textbf{diagonal entries} of $D$ are positive.
@@ -602,29 +603,15 @@ We assume that $A = LDL^T$ and that $A$ is positive definite.
 \begin{frame}{Cholesky Factorization Derivation}{Part 2}
 
 \begin{itemize}
-    \item Since $d_{ii}>0$ for all $i$, we can decompose $D = D^{1/2} D^{1/2}$. 
+    \item Since $d_i>0$ for all $i$, we can decompose $D = D^{1/2} D^{1/2}$. 
     
-    \item For instance, 
-    $$
-    D = 
-    \begin{bmatrix}
-    4 & 0 &0\\
-    0 & 7 &0\\
-    0 & 0 &9\\
-    \end{bmatrix} = 
-    \begin{bmatrix}
-    2 & 0 &0\\
-    0 & \sqrt{7} &0\\
-    0 & 0 &3\\
-    \end{bmatrix}
-    \begin{bmatrix}
-    2 & 0 &0\\
-    0 & \sqrt{7} &0\\
-    0 & 0 &3\\
-    \end{bmatrix}
-    $$
+    \item For the preceding example,
+\[
+D=\operatorname{diag}(2,3,4),\qquad
+D^{1/2}=\operatorname{diag}(\sqrt{2},\sqrt{3},2).
+\]
 
-    \item We can further decompose the LDL
+\item As in our example, split the diagonal factor into two equal factors:
         \begin{align*}
             A &= LDL^T\\ 
               &= L D^{1/2} D^{1/2} L^T \\ 
@@ -639,29 +626,32 @@ We assume that $A = LDL^T$ and that $A$ is positive definite.
 \begin{frame}{Cholesky Factorization}
 
 \method{Cholesky Factorization}{SPD matrix $A$}
-{Lower triangular matrix $\tilde{L}$ such that $\tilde{L}\tilde{L}^T = A$}
-{This requires half the FLOPs and memory compared to LU}
+{The unique lower triangular $\tilde L$ with positive diagonal and $A=\tilde L\tilde L^T$}
+{Absorb $D^{1/2}$ into the columns of $L$.}
 \vspace{3mm}
 Comments:\\[2mm]
 \begin{itemize}
-    \item The upper triangular $U$ from $A=LU$ is not needed
-    \item The diagonal $D$ from $A=LDL^T$ is not needed 
-    \item This is the most compact elimination-based decomposition 
-    \item Calculate $A=LDL^T$ first. Then $\tilde{L} = LD^{1/2}$.
+\item In our example, $\tilde L=LD^{1/2}$:
+\[
+\tilde L=\begin{bmatrix}
+\sqrt2&0&0\\2\sqrt2&\sqrt3&0\\-\sqrt2&3\sqrt3&2
+\end{bmatrix}.
+\]
+\item We can compute $\tilde L$ directly, without forming $D$.
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Cholesky Factorization}
 \begin{lstlisting}[mathescape,label=algo:chol]
-given $A$
-output $L$
+given SPD $A$
+initialize $L=0$  % here L is the Cholesky factor
                            
 for $k=1\dots n$          
     $\ell_{kk}$ = $\left(a_{kk} - \sum_{s=1}^{k-1} \ell_{ks}^2\right)^{1/2}$
     for $i = k+1 \ldots n$      
-        $\ell_{ik} = \left( a_{ik} - \sum_{s=1}^{k-1}
-                       \ell_{is}\ell_{ks} \right)/ \ell_{kk}$
+    $s = \sum_{j=1}^{k-1}\ell_{ij}\ell_{kj}$
+    $\ell_{ik}=(a_{ik}-s)/\ell_{kk}$
     end
 end                          
 \end{lstlisting}
@@ -689,10 +679,12 @@ a_{kk}-\sum_{s=1}^{k-1}\ell_{ks}^{\,2}>0.
 
 
 \begin{itemize}
-    \item $A=LDL^T$ only exists when $A$ is symmetric
-        \vfill 
-\item $A=\widetilde L\widetilde L^T$ exists if and only if
-$A$ is SPD.
+\item Symmetry alone does not guarantee unpivoted $LDL^T$ with diagonal $D$. For example,
+\[
+A=\begin{bmatrix}0&1\\1&0\end{bmatrix}
+\]
+is symmetric and nonsingular, but its first pivot is zero.
+\item Cholesky with a positive diagonal exists exactly when $A$ is SPD.
 \end{itemize}
 \vfill 
 \question{When does $LU$ factorization exist? Does it exist for any square matrix?}
@@ -703,7 +695,7 @@ $A$ is SPD.
 
 \begin{frame}{Why Pivoting Is Needed}
 \begin{itemize}
-    \item Recall that Naive GE finds multipliers by dividing the pivot entries $a_{kk}$
+\item Recall that elimination uses $m_{ik}=a_{ik}/a_{kk}$.
     \vfill
     \item This can cause issues if the pivot is zero or very small, e.g. 
 \[
@@ -713,12 +705,12 @@ A =
 1 & 1
 \end{bmatrix}
 \]
-    \item \textbf{LU factorization is the same as GE so it needs pivoting}
+\item Here $a_{11}=0$ but $\det(A)=-1$. Swapping rows avoids division by zero.
 
 \vfill
 \end{itemize}
 \keyidea{
-Pivoting is needed in LU factorization for stability and avoiding zero pivots
+Partial pivoting avoids zero pivots for nonsingular systems and bounds the multipliers in magnitude by one.
 }
 \end{frame}
 
@@ -800,68 +792,50 @@ z & z & z\\
             \[ PA = L U\]
 
     \keyidea{
-    Not all matrices have an $LU$ factorization, but all matrices have a pivoted $LU$ factorization.
+For nonsingular $A$, row pivoting gives $PA=LU$. Apply the same permutation to $b$ before solving.
     }
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile,shrink]{Pivoting with LU Factorization}
-\begin{itemize}
-    \item Matlab's \texttt{lu()} function uses partial pivoting
-\end{itemize}
+\begin{frame}[fragile]{Pivoting with LU Factorization}{Check the factors}
+Use the matrix from the preceding slide.
 \begin{lstlisting}
-[L,U,P]=lu(A)
-L =
-    1.0000         0         0         0
-    0.9917    1.0000         0         0
-    0.8920   -0.3250    1.0000         0
-    0.1390   -0.4552    0.2567    1.0000
-
-U =
-    0.9134    0.5469    0.9706    0.1419
-         0   -0.4448    0.0024    0.3447
-         0         0    0.0925    0.9426
-         0         0         0    0.6955
-
-P =
-     0     0     0     1
-     0     1     0     0
-     1     0     0     0
-     0     0     1     0
+A = [0 1 2; 2 5 8; 1 6 9];
+[L,U,P] = lu(A)
+norm(P*A - L*U,inf)
 \end{lstlisting}
+\question{Which row becomes the first pivot row?}
+\onslide<2->{
+The largest magnitude in column 1 is $2$, so row 2 moves to the top.
+The second pivot search then exchanges the remaining rows.
+\keyidea{The final $P$ records all the row exchanges. Check $PA=LU$, not just $A=LU$.}}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile,shrink]{Pivoting with LU Factorization}
-\begin{itemize}
-    \item This is how you would explicitly use the factorizations 
-    $$
-    P^{-1}LUx=b \quad \implies \quad x = U^{-1}L^{-1}Pb
-    $$
+\begin{frame}[fragile]{Pivoting with LU Factorization}{Solve and reuse}
+From $PA=LU$ and $Ax=b$, we obtain $LUx=Pb$.
 \begin{lstlisting}
->> x=U\(L\(P*b)) 
-x = 0.5326 0.5416 -1.2765 1.1315
->> A\b
-    0.5326 0.5416 -1.2765 1.1315
+b = [8; 36; 40];
+y = L\(P*b);
+x = U\y             % expected: [1; 2; 3]
+norm(b - A*x,inf)
 \end{lstlisting}
-
-\vspace{1cm}
-
-\item Here is another way, use the function \texttt{decomposition()}
+\begin{example}
+Reuse the factorization for two right-hand sides:
 \begin{lstlisting}
->> dA = decomposition(A,'lu');
->> x = dA\b
+dA = decomposition(A,'lu');
+B = [b, [1; 0; 0]];
+X = dA\B;
+norm(B - A*X,inf)
 \end{lstlisting}
-
-\end{itemize}
-
+\end{example}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Cost}
 
 \begin{block}{$LU$ cost}
-    $LU$ factorization requires partial pivoting but the extra cost is only $\mO(n^2)$. The total cost is still 
+Partial pivoting adds $\mO(n^2)$ comparisons to dense LU. The arithmetic cost remains
     $$
     \frac23 n^3+\mO(n^2)
     $$
@@ -906,11 +880,11 @@ P A P^{T} = L D L^{T}
 
 \begin{itemize}
     \item Symmetry is preserved: $(PAP^{T})^T = PAP^{T}$
-    \item Symmetric pivoting costs $\mO(n^2)$
+\item $D$ may need $1\times1$ and $2\times2$ diagonal blocks.
 \end{itemize}
 
 \keyidea{
-LDL requires a slightly more expensive form of pivoting to maintain symmetry of the matrix but it is still $\mO(n^2)$.
+Bunch--Kaufman pivoting uses $\mO(n^2)$ search comparisons. A $2\times2$ pivot can succeed where a scalar pivot fails.
 }
 \end{frame}
 
@@ -924,7 +898,7 @@ LDL requires a slightly more expensive form of pivoting to maintain symmetry of 
     \[
         A = \tilde{L}\tilde{L}^T
     \]
-    \item Unlike LU and LDL, \textbf{no pivoting is required}
+\item For SPD matrices, no pivoting is required in exact arithmetic:
     \[
         a_{kk} - \sum_{j=1}^{k-1} \ell_{kj}^2 > 0
     \]
@@ -950,14 +924,14 @@ Cholesky factorization does not require pivoting due to the structure of SPD mat
 \begin{columns}
     \begin{column}{0.45\textwidth}
 \begin{lstlisting}[mathescape]
-given $A$, $b$
+given $A$
                            
 for $k=1\dots n-1$          
     for $i = k+1\ldots n$      
-        $xmult = a_{ik}/a_{kk}$
-        $a_{ik} = xmult$      
+        $m_{ik} = a_{ik}/a_{kk}$
+        $a_{ik} = m_{ik}$      
         for $j = k+1\ldots n$      
-            $a_{ij} = a_{ij} - (xmult) a_{kj}$
+            $a_{ij} = a_{ij} - (m_{ik}) a_{kj}$
         end                      
     end                        
 end                          
@@ -967,15 +941,16 @@ end
 \end{center}
     \end{column}
     \begin{column}{0.45\textwidth}
-\begin{lstlisting}[mathescape,label=algo:chol]
-given $A$
-output $L$
+\begin{lstlisting}[mathescape,label=algo:cholcompare]
+given SPD $A$
+initialize $L=0$
                            
 for $k=1\dots n$          
-    $\ell_{kk}$ = $\left(a_{kk} - \sum_{s=1}^{k-1} \ell_{ks}^2\right)^{1/2}$
+  $t = a_{kk}-\sum_{s=1}^{k-1}\ell_{ks}^2$
+  $\ell_{kk}=\sqrt{t}$
     for $i = k+1 \ldots n$      
-        $\ell_{ik} = \left( a_{ik} - \sum_{s=1}^{k-1}
-                       \ell_{is}\ell_{ks} \right)/ \ell_{kk}$
+    $t=\sum_{s=1}^{k-1}\ell_{is}\ell_{ks}$
+    $\ell_{ik}=(a_{ik}-t)/\ell_{kk}$
     end
 end                          
 \end{lstlisting}
@@ -987,7 +962,7 @@ end
 \vspace{0.5cm}
 \begin{center}
 \begin{itemize}
-    \item $LU$ costs $\frac{2}{3}n^3+\mO(n^2)$ and needs pivoting
+\item Dense LU costs $\frac23 n^3+\mO(n^2)$ FLOPs and may need pivoting.
     \item Cholesky costs $\frac{1}{3}n^3+\mO(n^2)$ and does \textbf{not} need pivoting
 \end{itemize}
 \end{center}
@@ -996,10 +971,10 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Benchmark}
 \begin{itemize}
-\item Use Matlab's \texttt{chol} function 
+\item Use \texttt{L = chol(A,'lower')} for $A=LL^T$. The default \texttt{R = chol(A)} gives $A=R^TR$.
 \item Cholesky has two main advantages:
 \begin{itemize}
-    \item Save 50\% of the flops and many memory operations with Cholesky
+\item Roughly half the leading FLOPs of dense LU
     \item No pivoting required 
 \end{itemize}
 \end{itemize}
