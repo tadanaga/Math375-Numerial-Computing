@@ -13,15 +13,15 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item What are splines? In what way are they advantageous over standard polynomial interpolation?
+    \item Why use several low-degree polynomials instead of one high-degree polynomial?
 
     \item What makes a spline different from a piecewise polynomial? 
 
-    \item Is a degree 1 spline unique? 
+    \item What makes the linear interpolating spline unique?
 
-    \item What are the conditions on a degree 2 spline? Is it unique?
+    \item What extra information determines a quadratic spline?
 \end{itemize}
 \end{frame}
 
@@ -34,8 +34,8 @@ We will answer these questions:\\[3mm]
 
 \begin{block}{Runge's Phenomenon}
 \begin{itemize}
-\item Suppose we interpolate large data set using \textbf{a single high-degree polynomial}
-\item  Polynomial interpolation at equally spaced points can exhibit large oscillations at the boundaries
+\item Suppose we interpolate a large data set with \textbf{one high-degree polynomial}.
+\item Equally spaced nodes can lead to large oscillations near the ends of the interval.
 
 \end{itemize}
 \end{block}
@@ -64,7 +64,7 @@ We will answer these questions:\\[3mm]
 \end{figure}
 
 \keyidea{
-Fitting a high-degree polynomial on a data set can lead to disappointing results.
+Adding more equally spaced nodes can increase the error near the ends.
 }
 \end{frame}
 
@@ -72,36 +72,36 @@ Fitting a high-degree polynomial on a data set can lead to disappointing results
 
 \begin{frame}{Non-differentiable Functions}
     \begin{itemize}
-    \item Real data is often:, noisy, piecewise-defined, or non-smooth
+    \item Data may come from a function with corners or jumps.
     \item But a  polynomial is infinitely differentiable
-    \item This forces \textbf{artificial smoothness} everywhere
+    \item A single polynomial cannot reproduce a sharp corner exactly.
 \end{itemize}
 
 \begin{figure}
     \centering
     \includegraphics[width=0.5\linewidth]{figs/problem2.png}
-    \caption{Interpolation on $f(x) = |x|$ has large errors at the boundaries}
+    \caption{A polynomial approximation to $|x|$ smooths out the corner at $x=0$.}
 \end{figure}
 
 \end{frame}
 
 %%%%%%%%%%%%%
 
-\begin{frame}{Instability}
+\begin{frame}{A Local Change Has a Global Effect}
     \begin{itemize}
     \item Polynomial interpolation is a \textbf{global} method.
-    \item Changing one data point affects the entire polynomial.
+    \item Changing one data value changes the curve between nodes throughout the interval.
 \end{itemize}
 
 
 \begin{figure}
     \centering
     \includegraphics[width=0.7\linewidth]{figs/problem3.png}
-    \caption{A local change in data causes global error}
+    \caption{The other data points stay fixed while the curve changes.}
 \end{figure}
 
-\begin{block}{Instability}
-A small local perturbation affects the entire interpolation.
+\begin{block}{Sensitivity}
+Changing $y_k$ by $\delta$ changes $p_n(x)$ by $\delta\,\ell_k(x)$. The change is amplified wherever $|\ell_k(x)|>1$.
 \end{block}
 
 \end{frame}
@@ -116,9 +116,9 @@ A small local perturbation affects the entire interpolation.
 
 \begin{block}{Issues}
     \begin{itemize}
-        \item Polynomial degree grows with number of data points
+        \item With $n+1$ nodes the degree can be as high as $n$.
         \item Runge's phenomenon 
-        \item Not good for non-differentiable functions 
+        \item A single polynomial cannot reproduce corners.
         \item Local change in data causes global changes
     \end{itemize}
 \end{block}
@@ -126,7 +126,7 @@ A small local perturbation affects the entire interpolation.
 
 \onslide<2>{
 \begin{block}{The Fix}
-\textbf{splines} - create \emph{multiple little polynomials} 
+Use \textbf{splines}: fit low-degree polynomials on adjoining intervals.
 \end{block}
 }
 
@@ -155,7 +155,7 @@ A small local perturbation affects the entire interpolation.
 \begin{itemize}
   \item Used for smooth lines and surfaces\\[3mm]
   \vfill 
-  \item Truetype fonts, smooth textures\\[3mm]
+  \item TrueType font outlines and curved surfaces\\[3mm]
   \vfill 
   \item Use low-degree \textbf{piecewise polynomials}\\[3mm]
   \vfill 
@@ -166,9 +166,9 @@ A small local perturbation affects the entire interpolation.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Piecewise Polynomial}
-A function $f(x)$ is a \textbf{piecewise polynomial} on $[a,b]$ if
-there exists a (finite) partition $P$ of $[a,b]$ such that $f(x)$ is a
-polynomial on each $[t_i,t_{i+1}]\in P$.
+A \textbf{piecewise polynomial} uses a polynomial on each open interval
+$(t_i,t_{i+1})$ of a partition $a=t_0<\cdots<t_n=b$.
+Values at the knots $t_i$ can be specified separately; jumps are allowed.
 
 \begin{block}{Example}
 \begin{equation*}
@@ -187,11 +187,11 @@ x & x \in (1,2)\\
 
 \begin{frame}{Piecewise Polynomial vs. Spline}
 
-\question{What makes a spline different from a piecewise function?}
+\question{How do we join neighboring polynomial pieces?}
 
 {
 \define{Spline}{
-A \textbf{spline function} $S(x)$ is a piecewise function consisting of polynomials joined together with certain "smoothness" conditions. 
+A \textbf{spline} is a piecewise polynomial with prescribed matching conditions at the interior knots. For a continuous spline,
 $$
 S(x) = \begin{dcases}
     S_0(x), &x\in[t_0,t_1]\\
@@ -203,35 +203,35 @@ $$
 }
 }
 \begin{itemize}
-    \item Splines consist of polynomials of the same degree
-    \item Must interpolate a data set $(x_i,y_i)$
-    \item Must satisfy a global "smoothness" condition
+    \item Each piece has degree at most $d$.
+    \item For $d\ge1$, we match values and derivatives through order $d-1$.
+    \item An \textbf{interpolating} spline also satisfies $S(t_i)=y_i$.
 \end{itemize}
 
 % \method{Spline Interpolation}{Set of points $(t_i,y_i)$, Degree of smoothness.}{Continuous piecewise polynomial $S(x)$}{Degree of the polynomial is fixed, yet we can still satisfy $S(t_i)=y_i$ for all points}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[shrink]{Notations}
+\begin{frame}[shrink]{Notation}
 \begin{block}{Data Set}
-    Use $t$ and $y$ for the given data set
+    Let $t_0<t_1<\cdots<t_n$ be the knots. The data are
     $$
         (t_i,y_i),\quad \text{for }i=0,1,2,\dots, n
     $$
 \end{block}
 
 \begin{block}{Objective}
-    Construct spline function $S(x)$ such that 
+    Construct a spline $S$ satisfying
     $$
         S(t_i)=y_i
     $$
-    and is composed of polynomials
+    with polynomial pieces
     $$
-        S_i(x),\quad \text{for } x\in[t_i,t_{i+1})
+        S(x)=S_i(x),\quad t_i\le x\le t_{i+1},\quad i=0,\ldots,n-1.
     $$
 \end{block}
 
-\method{Spline Interpolation}{Set of points $(t_i,y_i)$, Degree of smoothness.}{Continuous piecewise polynomial $S(x)$}{Degree of the polynomial is fixed, yet we can still satisfy $S(t_i)=y_i$ for all points}
+\method{Spline Interpolation}{Data $(t_i,y_i)$ and degree $d\ge1$}{An interpolating spline $S$}{Keep the degree fixed as the number of intervals grows.}
 
 \end{frame}
 
@@ -268,7 +268,7 @@ What is the simplest piecewise function that interpolates these data?
     % Data points
     \foreach \x/\y/\i in {0/1/0,1/3/1,2/2/2,3/3/3}{
         \fill[red] (\x,\y) circle (2.5pt);
-        \node[below] at (\x,0) {$x_{\i}$};
+        \node[below] at (\x,0) {$t_{\i}$};
     }
 \end{tikzpicture}
 \end{center}
@@ -287,7 +287,7 @@ What is the simplest piecewise function that interpolates these data?
 % \end{block}
 % }
 \begin{itemize}
-    \item This is called a \textbf{Degree Zero Spline}
+    \item This \textbf{degree-zero spline} holds $y_i$ on $[t_i,t_{i+1})$ and takes the value $y_n$ at $t_n$.
 \end{itemize}
 
 
@@ -297,7 +297,7 @@ What is the simplest piecewise function that interpolates these data?
 \begin{frame}{What's the next simplest idea?}
 
 \begin{itemize}
-    \item Degree Zero splines has \textbf{jumps}.
+    \item The piecewise constant interpolant has \textbf{jumps}.
 \end{itemize}
 
 \begin{center}
@@ -326,7 +326,7 @@ What is the simplest piecewise function that interpolates these data?
     % Data points
     \foreach \x/\y/\i in {0/1/0,1/3/1,2/2/2,3/3/3}{
         \fill[red] (\x,\y) circle (2.5pt);
-        \node[below] at (\x,0) {$x_{\i}$};
+        \node[below] at (\x,0) {$t_{\i}$};
     }
 \end{tikzpicture}
 \end{center}
@@ -370,7 +370,7 @@ A function $S(x)$ is a \textbf{spline of degree 1} if it satisfies all of the fo
 \end{enumerate}
 }
 \begin{itemize}
-    \item First-degree spline is made up of lines that are connected end-to-end
+    \item A linear spline connects line segments end to end.
 \end{itemize}
 \begin{example}
 Is this function a spline of degree 1?
@@ -408,24 +408,24 @@ Is this function a spline of degree 1?
     \item Is it continuous at $x=0$? yes 
     \item Is it continuous at $x=1$? yes 
     \item Is each component a line? yes 
-    \item Therefore $f(x)$ a first-degree spline
+    \item Therefore $f$ is a first-degree spline.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Formula for $S_i(x)$}
 
-There are three conditions on $S_i$
+Each line segment must satisfy two endpoint conditions:
 \begin{enumerate}
   \item $S_i(t_i) = y_i$
   \item $S_i(t_{i+1})=y_{i+1}$
-  \item $S_i(x) = m(x-x_0) +y_0$ 
+  \item[] Its slope is $m_i=(y_{i+1}-y_i)/(t_{i+1}-t_i)$.
 \end{enumerate}
 
 \cols{  
 Write $S_i(x)$ in point-slope form
 \begin{align*}
-  S_i(x) & = y_0 + m(x-x_0)\\
+  S_i(x) &= y_i + m_i(x-t_i)\\
          & = y_i + \frac{y_{i+1}-y_i}{t_{i+1}-t_i}(x-t_i)
 \end{align*}
 }{
@@ -466,7 +466,7 @@ Write $S_i(x)$ in point-slope form
 \node[right] at (yip) {$(t_{i+1},y_{i+1})$};
 \end{tikzpicture}
 \end{center}
-s}
+}
 
 \end{frame}
 
@@ -611,10 +611,10 @@ S_1(x) = 3 - \tfrac12(x-1), \quad 1 \le x \le 3.
 \end{center}
 \begin{itemize}
     \item Each component has the form 
-    $$S_i(x) = m_ix + b_i,\qquad i=1,2,3,4$$
+    $$S_i(x)=m_ix+b_i,\qquad i=0,1,2,3.$$
     \item Therefore there are $4\times2 =$ \textbf{8 unknowns}
     \begin{block}{General Number of Unknowns}
-        In general, a first-degree spline with $n+1$ nodes will require computing $2n$ unknown coefficients.
+        Before imposing constraints, there are $2n$ coefficients for $n$ lines.
     \end{block}
 \end{itemize}
 \end{frame}
@@ -710,11 +710,11 @@ S_1(x) = 3 - \tfrac12(x-1), \quad 1 \le x \le 3.
 \end{center}
 
 \begin{itemize}
-    \item For each of the $n=4$ components $S_i(x)$, we have $two$ constraints 
+    \item Each of the four pieces must pass through two endpoints.
     \item Therefore there are $4\times2 = $\textbf{8 constraints}
     
-    \begin{block}{General Number of Unknowns}
-        In general, a first-degree spline with $n+1$ nodes will have $2n$ number of constraints.
+    \begin{block}{General Number of Constraints}
+        There are $2n$ endpoint equations for $n$ pieces.
     \end{block}
     
 \end{itemize}
@@ -743,14 +743,14 @@ S_1(x) = 3 - \tfrac12(x-1), \quad 1 \le x \le 3.
 
 
 \keyidea{
-Since we have 
+Why is the interpolant unique?
 \begin{center}
 \fbox{\parbox{0.75\textwidth}{
 \centering
-\textbf{Number of unknowns = number of constraints}
+\textbf{Two distinct nodes determine exactly one line.}
 }}
 \end{center}
-the first-degree spline $S(s)$ is unique.
+This fixes every piece, and adjacent lines meet at their shared data point.
 }
 
 % \onslide<2>{
@@ -781,7 +781,7 @@ A function $S(x)$ is a \textbf{spline of degree 1} if it satisfies all of the fo
 \end{itemize}
 
 {
-\keyidea{If there are $n+1$ nodes, then the continuity condition requires $2n$ constraints.}
+\keyidea{The $2n$ endpoint equations already enforce continuity at the $n-1$ interior knots. No extra equations are needed.}
 }
 
 \end{frame}
@@ -826,11 +826,11 @@ A function $S(x)$ is a \textbf{spline of degree 1} if it satisfies all of the fo
 \end{center}
 
 \begin{itemize}
-    \item The issue with a first degree polynomial is the \textit{smoothness}
-    \item Splines have applications in graphics 
+    \item A linear spline is continuous, but its slope can jump at a knot.
+    \item In graphics these jumps appear as corners.
 \end{itemize}
 
-\keyidea{We need to increase the degree of the polynomial for visual smoothness.}
+\keyidea{To change direction smoothly, use pieces that can bend and match their slopes at the knots.}
 \end{frame}
 
     
@@ -848,11 +848,11 @@ A function $S(x)$ is a \textbf{spline of degree 2} if all conditions are satisfi
   \item $S(x)$ is continuous on $[a,b]$
   \item $S'(x)$ is continuous on $[a,b]$
   \item There is a partition $a=t_0<t_1<\dots<t_n=b$ such that $S(x)$ is
-\emph{quadratic} on each subinterval $[t_i,t_{i+1}]$.
+a polynomial of degree at most two on each $[t_i,t_{i+1}]$.
 \end{enumerate}
 }
 
-Second degree splines have the form
+A quadratic spline has the form
 \begin{equation*}
   S(x) = \begin{cases}
   S_0(x) &  x\in[t_0,t_1]\\
@@ -895,7 +895,7 @@ Second degree splines have the form
     \item Each component is a quadratic $\checkmark$
     \item $S(x)$ is continuous $\checkmark$
 \end{itemize}
-\question{What's the problem here?}
+\question{At $x=0$, the slopes are $0$ and $-2$. Is $S$ differentiable there?}
 \end{center}
 \end{frame}
 
@@ -924,7 +924,7 @@ Second degree splines have the form
 \end{tikzpicture}
 
 \keyidea{
- Unlike degree 1 splines, degree 2 splines must be smooth
+ Now both pieces are $x^2-1$, so $S_0'(0)=S_1'(0)=0$. The corner is gone.
 }
 \end{center}
 \end{frame}
@@ -959,9 +959,9 @@ Second degree splines have the form
     coordinates {(-1, 0) (0, -1) (1, 0)};
 
 % Label nodes
-\node[above left] at (axis cs:-1,0) {$x_0$};
-\node[below right] at (axis cs:0,-1) {$x_1$};
-\node[above right] at (axis cs:1,0) {$x_2$};
+\node[above left] at (axis cs:-1,0) {$t_0$};
+\node[below right] at (axis cs:0,-1) {$t_1$};
+\node[above right] at (axis cs:1,0) {$t_2$};
 
 % Highlight the junction
 \draw[dashed] (axis cs:0,-2) -- (axis cs:0,2);
@@ -978,10 +978,10 @@ Second degree splines have the form
 \end{center}
 
 \begin{itemize}
-    \item The node $x_1$ separates the spline pieces $S_0(x)$ and $S_1(x)$
+    \item The node $t_1$ separates the spline pieces $S_0(x)$ and $S_1(x)$
     \item To enforce smoothness, we require matching derivatives
     $$
-        S_0'(x_1) = S_1'(x_1)
+        S_0'(t_1) = S_1'(t_1)
     $$
 \end{itemize}
 
@@ -1010,15 +1010,15 @@ Second degree splines have the form
 }
 % Quadratic spline segments (schematic curves)
 \draw[thick,blue]
-    (P0) .. controls (0.75,1.3) .. (P1)
+    (P0) .. controls (0.5,1.3) and (1,1.466667) .. (P1)
     node[midway,above] {$S_0$};
 
 \draw[thick,blue]
-    (P1) .. controls (2.25,1.5) .. (P2)
+    (P1) .. controls (2,1.533333) and (2.5,1.366667) .. (P2)
     node[midway,above] {$S_1$};
 
 \draw[thick,blue]
-    (P2) .. controls (3.6,0.5) .. (P3)
+    (P2) .. controls (3.5,0.633333) and (4,0.9) .. (P3)
     node[midway,above] {$S_2$};
 % Data points
 \foreach \p in {P0,P1,P2,P3} {
@@ -1027,12 +1027,12 @@ Second degree splines have the form
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item Since each component has the form $S_i(x) = a_i x^2 + b_i x + c_i$, each have 3 unknown coefficients 
-    \item If there are $n$ of them then there are 
+    \item Each piece $S_i(x)=a_ix^2+b_ix+c_i$ has three coefficients.
+    \item For the three intervals shown, we have
     $$
-    3\times3=\textbf{9 unknowns} 
+    3\times3=9\text{ unknowns}.
     $$
-    for a spline of degree 2
+    In general there are $3n$ coefficients for $n$ intervals.
 \end{itemize}
 
 \end{frame}
@@ -1060,15 +1060,15 @@ Second degree splines have the form
 }
 % Quadratic spline segments (schematic curves)
 \draw[thick,blue]
-    (P0) .. controls (0.75,1.3) .. (P1)
+    (P0) .. controls (0.5,1.3) and (1,1.466667) .. (P1)
     node[midway,above] {$S_0$};
 
 \draw[thick,blue]
-    (P1) .. controls (2.25,1.5) .. (P2)
+    (P1) .. controls (2,1.533333) and (2.5,1.366667) .. (P2)
     node[midway,above] {$S_1$};
 
 \draw[thick,blue]
-    (P2) .. controls (3.6,0.5) .. (P3)
+    (P2) .. controls (3.5,0.633333) and (4,0.9) .. (P3)
     node[midway,above] {$S_2$};
 % Data points
 \foreach \p in {P0,P1,P2,P3} {
@@ -1077,13 +1077,13 @@ Second degree splines have the form
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item For each component $S_i(x)$  must satisfy endpoints so there are 
+    \item Each piece interpolates its two endpoints, giving
     $$3 \times 2 = \textbf{6 constraints}$$
     \item We require smoothness at the \textbf{two interior nodes} where quadratics meet
     $$
     S'_0(t_1) = S_1'(t_1), \quad S_1'(t_2) = S_2'(t_2)
     $$
-    \item Total constraints is 
+    \item In total we have
         $$ 6 + 2 = \textbf{8 constraints}$$
 \end{itemize}
 \end{frame}
@@ -1111,15 +1111,15 @@ Second degree splines have the form
 }
 % Quadratic spline segments (schematic curves)
 \draw[thick,blue]
-    (P0) .. controls (0.75,1.3) .. (P1)
+    (P0) .. controls (0.5,1.3) and (1,1.466667) .. (P1)
     node[midway,above] {$S_0$};
 
 \draw[thick,blue]
-    (P1) .. controls (2.25,1.5) .. (P2)
+    (P1) .. controls (2,1.533333) and (2.5,1.366667) .. (P2)
     node[midway,above] {$S_1$};
 
 \draw[thick,blue]
-    (P2) .. controls (3.6,0.5) .. (P3)
+    (P2) .. controls (3.5,0.633333) and (4,0.9) .. (P3)
     node[midway,above] {$S_2$};
 % Data points
 \foreach \p in {P0,P1,P2,P3} {
@@ -1131,8 +1131,8 @@ Second degree splines have the form
     \item Number of unknowns: $9$
     \item Number of constraints: $8$
     \item<2-> \textbf{We are one constraint short}
-    \item<3> Just make one up!
-    $$S_0''(t_0)=0$$
+    \item<3> One choice is to make the first piece linear:
+    $$S_0''(t_0)=0\quad\Longrightarrow\quad a_0=0.$$
 \end{itemize}
 \end{frame}
 
@@ -1162,8 +1162,8 @@ Second degree splines have the form
 
 \keyidea{
 \begin{itemize}
-    \item Second-degree splines are \textbf{NOT} unique
-    \item We need \textbf{ONE} extra condition such as $S'_0(t_0)=0$ or $S''_0(t_0)=0$
+    \item The data alone leave one free parameter: the initial slope.
+    \item Prescribe $S_0'(t_0)$ or make the first piece linear with $S_0''(t_0)=0$.
 \end{itemize}
 }
 \end{frame}
@@ -1178,9 +1178,9 @@ Second degree splines have the form
     \includegraphics[width=0.8\linewidth]{figs/problem1b.png}
 \end{figure}
     \begin{itemize}
-        \item \textbf{Runge's phenomenon} is a notorious polynomial interpolation issue
+        \item Increasing the degree on equally spaced nodes can make interpolation less accurate.
 
-        \item There are large fluctuations at the endpoints 
+        \item The largest oscillations often occur near the endpoints.
     \end{itemize}
 \end{frame}
 
@@ -1238,15 +1238,15 @@ Second degree splines have the form
 }
 % Quadratic spline segments (schematic curves)
 \draw[thick,blue]
-    (P0) .. controls (0.75,1.3) .. (P1)
+    (P0) .. controls (0.5,1.3) and (1,1.466667) .. (P1)
     node[midway,above] {$S_0$};
 
 \draw[thick,blue]
-    (P1) .. controls (2.25,1.5) .. (P2)
+    (P1) .. controls (2,1.533333) and (2.5,1.366667) .. (P2)
     node[midway,above] {$S_1$};
 
 \draw[thick,blue]
-    (P2) .. controls (3.6,0.5) .. (P3)
+    (P2) .. controls (3.5,0.633333) and (4,0.9) .. (P3)
     node[midway,above] {$S_2$};
 % Data points
 \foreach \p in {P0,P1,P2,P3} {
@@ -1255,7 +1255,7 @@ Second degree splines have the form
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item Splines are piecewise polynomial interpolations with smoothness conditions
+    \item Splines are piecewise polynomials with matching conditions at the knots.
     \item Each spline piece is a low-degree polynomial
 \end{itemize}
 \keyidea{Instead of one big high-degree polynomial, use multiple low-order polynomials.}
@@ -1282,21 +1282,21 @@ Second degree splines have the form
     \begin{itemize}
         \item Degree 1 splines require
         \begin{itemize}
-            \item continuity: $2n$ conditions
+            \item endpoint interpolation: $2n$ conditions, including continuity
         
         \end{itemize} 
         \vfill 
         \item Degree 2 Splines require 
         \begin{itemize}
-            \item continuity: $2n$ conditions
-            \item smoothness: $n-1$ conditions 
+            \item endpoint interpolation: $2n$ conditions, including continuity
+            \item matching slopes: $n-1$ conditions
             \item total: $3n-1$ conditions
         \end{itemize}
     \end{itemize}
     \keyidea{
 \begin{itemize}
-    \item There is one unique degree 1 spline 
-    \item Degree 2 splines are not unique because they are missing a condition
+    \item The linear interpolant is unique for the given knots.
+    \item The quadratic interpolant needs one additional condition.
 \end{itemize}
     }
 \end{frame}
@@ -1309,7 +1309,7 @@ Second degree splines have the form
     \vfill
     \item Degree 3 splines
     \vfill 
-    \item Cost of constructing degree splines
+    \item Cost of constructing quadratic and cubic splines
 \end{itemize}
 \end{frame}
 \end{document}
