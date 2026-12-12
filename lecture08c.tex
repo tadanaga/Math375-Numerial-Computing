@@ -13,12 +13,12 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item What are gradient methods?
-    \item What are some drawbacks of gradient descent?
-    \item What is conjugate gradient? 
-    \item What makes conjugate gradient such a powerful algorithm?
+\item How can we turn an SPD linear system into a minimization problem?
+\item Why can gradient descent converge slowly?
+\item How do we choose a step size and a search direction?
+\item What makes conjugate gradient (CG) efficient for sparse SPD systems?
 \end{itemize}
 \end{frame}
 
@@ -55,7 +55,7 @@ Start with an approximation $x^{(0)}$ and update it:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Why Is Newton Faster?}
+\begin{frame}{When Can Newton's Method Be Faster?}
 
 \begin{block}{Newton's Method}
 \[
@@ -66,17 +66,17 @@ Start with an approximation $x^{(0)}$ and update it:
 \end{block}
 
 \begin{itemize}
-    \item Bisection utilizes the continuity of the function to converge
+\item Bisection halves a sign-changing bracket for a continuous function.
 
     \vfill
 
-    \item Newton uses the \textbf{derivative} to converge even faster
+\item Near a simple root of a sufficiently smooth function, Newton's method converges quadratically.
 \end{itemize}
 
 \vfill
 
 \onslide<2->{
-    \question{How can we create a method that converges faster than Jacobi and GS?}
+\question{Can derivative information help us solve a linear system iteratively?}
 }
 
 \end{frame}
@@ -107,7 +107,7 @@ How can we use the gradient to help solve $Ax=b$?
 
 \onslide<2->{
 \keyidea{
-Rewrite $Ax=b$ as a minimization problem.
+For symmetric positive definite (SPD) $A$, rewrite $Ax=b$ as a minimization problem.
 }
 }
 
@@ -139,7 +139,7 @@ The \textbf{gradient operator} $\nabla$ is a differential operator that returns 
     \[
         \nabla f(x)=0.
     \]
-    The vector $x$ are critical points.
+Such an $x$ is a critical point. A zero gradient alone does not guarantee a minimum.
 \end{enumerate}
 \end{block}
 
@@ -150,19 +150,17 @@ The \textbf{gradient operator} $\nabla$ is a differential operator that returns 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{The $\phi(x)$ function}
 
-{\define{Objective function
-}{
-We define the \textbf{objective function} or \textbf{phi function} to be 
+{\define{Quadratic Objective}{For the linear system $Ax=b$, define
 \[
 \phi(x) = \frac{1}{2} x^T A x - x^T b, 
 \]
-where $x$ and $b$ are $n\times 1$ vectors, and $A$ is a $n\times n$ SPD matrix.
+where $x,b\in\mathbb{R}^n$ and $A$ is an $n\times n$ SPD matrix.
 }}
 
 \begin{itemize}
     \item For $n=1$: an upward-opening parabola.
     \item For $n=2$: a bowl-shaped surface.
-    \item SPD means $x^TAx>0$ for every $x\ne0$.
+\item SPD means $A=A^T$ and $x^TAx>0$ for every $x\ne0$.
 \end{itemize}
 
 \begin{block}{Main Property}
@@ -199,16 +197,16 @@ $$
 \begin{frame}{Local Minimum = Absolute Minimum}
 
 \begin{itemize}
-    \item Consider a simple 1D example of the $\phi(x) = \frac{1}{2} x^T A x - x^T b,$:
+\item Set $A=[8]$ and $b=[2]$. Then our objective is
     $$
     \phi(x)=4x^2 - 2x
     $$
         \vfill 
     \item Since $\phi''(x)=8>0$, its critical point is the unique absolute minimum.
         \vfill 
-    \item We can find the local minimum calculus:
+\item Set the derivative equal to zero:
     \begin{align*}
-    \phi'(x) &= 8x-2 \equiv 0\\
+\phi'(x) &= 8x-2=0\\
             &\implies x =1/4
     \end{align*}
 
@@ -283,7 +281,7 @@ In higher dimensions, the derivative of $\phi(x)$ is
 $\updownarrow$  reformulation
 \end{center} \vspace{-2mm}
 \begin{block}{Problem B}
-    Find the absolute minimum of $\phi(x) = \frac{1}{2} x^T A x - x^T b$ where $A$ is SPD.
+Find the minimizer of $\phi(x)=\frac12 x^TAx-x^Tb$ for SPD $A$.
 \end{block}
 \vfill 
 \begin{itemize}
@@ -358,7 +356,7 @@ to a minimizer of $\phi(x)$.
 
 \begin{itemize}
     \item Choose a fixed step size $\alpha>0$.
-    \item The step size must be small enough for convergence.
+\item For SPD $A$, $0<\alpha<2/\lambda_{\max}(A)$ guarantees convergence from any initial guess.
 \end{itemize}
 
 \method{Gradient Descent}
@@ -374,8 +372,7 @@ to a minimizer of $\phi(x)$.
         \centering
         \includegraphics[scale=0.1]{figs/GD_cartoon.png}
     \end{figure}
-Gradient descent is like a blind person trying to reach the bottom of a pit.
-At each step they feel the slope and move in the steepest downhill direction.
+Imagine walking downhill in fog. The local slope tells you which way to move, but how far should you go?
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -387,8 +384,8 @@ At each step they feel the slope and move in the steepest downhill direction.
     \begin{itemize}
         \item This is a simple example for $2 \times 2$ matrix 
         \item blue curves = contour map for $\phi(x)$
-        \item The minimum is at the center of the innermost circle
-        \item red arrows = vectors indicating $-\nabla \phi (x_k)$
+\item The contours are centered at the minimizer.
+\item The red arrows show the direction $-\nabla\phi(x^{(k)})$.
     \end{itemize}
 \end{frame}
 
@@ -410,12 +407,13 @@ Pros:
     
 }
     \begin{lstlisting}
-alpha = 0.8/max(eigs(A));
+x = x0;
+alpha = 0.8/norm(A,inf); % SPD: lambda_max <= norm(A,inf)
 rnorms = zeros(N,1);
 for i = 1:N
-    r = b - A*x;         % residue 
-    rnorms(i) = norm(r); % compute norm 
-    x = x + alpha*r;     % update 
+    r = b - A*x;
+    rnorms(i) = norm(r);
+    x = x + alpha*r;
 end
     \end{lstlisting}
 \end{frame}
@@ -429,14 +427,14 @@ end
         2 & 1.001
     \end{bmatrix}$$
 
-    \item This matrix is SPD, but \texttt{cond(A)=   6.2501e+03}
+\item This matrix is SPD, but $\kappa_2(A)\approx 6250$.
 
 
     \begin{figure}
         \centering
         \includegraphics[width=0.4\linewidth]{figs/gd_for_illcond.png}
     \end{figure}
-    \item The error cannot achieve machine precision
+\item The residual drops quickly, then barely changes over the next 90 iterations. This plot does not measure the solution error.
     
 \end{itemize}
     
@@ -468,14 +466,14 @@ Can we choose a better step size and search direction?
 \begin{frame}{Step Size}
         \begin{itemize}
 
-\item One issue with the Gradient Descent is that $\alpha$ is fixed 
+\item So far we have used one fixed step size:
 
 $$ x^{(k+1)} = x^{(k)} + \underbrace{\alpha}_{\footnotesize \text{fixed} } s^{(k)} $$
 \vfill 
-\item It's suboptimal
+\item A step that works well in one direction can be slow in another.
 
 \vfill 
-\item Annoying to tune
+\item Can we minimize the objective along the current direction?
 
 \vfill 
 \item It would be better to make $\alpha$ dynamic: 
@@ -492,11 +490,11 @@ $$
 % \begin{itemize}
 
 % \begin{block}{Goal}
-% Derive a formula for dynamic stepsize $\alpha$ in the gradient descent 
+% Derive a formula for dynamic step size $\alpha$ in the gradient descent 
 %     \[
 %     x^{(k+1)} = x^{(k)} + \alpha_k \, s^{(k)}
 %     \]
-% where the stepsize is chosen optimally.
+% where the step size is chosen optimally.
 % \end{block}
 
 % \item[1.]  Choose $\alpha$ so that $\phi(x^{(k)} + \alpha \,s^{(k)} )$ is minimized
@@ -527,7 +525,7 @@ $$
 % \end{itemize}
 
 % \keyidea{
-% The dynamic stepsize 
+% The dynamic step size 
 % $$\alpha_k = \frac{(r^{(k)})^T s^{(k)}}{(s^{(k)})^T A\, s^{(k)}}$$
 % bypasses the need for tuning and ensures optimal use of each step. 
 % }
@@ -537,7 +535,7 @@ $$
 \begin{frame}{Improving $\alpha$}{Choosing the Best Step}
 
 \begin{block}{Goal}
-Given the search direction $s^{(k)}$, choose the stepsize $\alpha_k$
+Given a nonzero search direction $s^{(k)}$, choose the step size $\alpha_k$
 optimally in
 \[
 x^{(k+1)} = x^{(k)} + \alpha_k s^{(k)}.
@@ -558,7 +556,7 @@ g(\alpha)
 \alpha_k = \arg\min_{\alpha} g(\alpha).
 \]
 
-\item[3.] Therefore, at the optimal stepsize,
+\item[3.] Therefore, at the optimal step size,
 \[
 g'(\alpha_k)=0.
 \]
@@ -568,16 +566,10 @@ g'(\alpha_k)=0.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Improving $\alpha$}{The Optimality Condition}
 \begin{itemize}
-    \item[4.] Using the chain rule,
+\item[4.] Apply the chain rule, then evaluate at the minimizing step:
 \begin{align*}
-0
-&= g'(\alpha) \\[1mm]
-&=
-\nabla\phi\!\left(x^{(k)}+\alpha s^{(k)}\right)^T
-\frac{d}{d\alpha}
-\left(x^{(k)}+\alpha s^{(k)}\right) \\[1mm]
-&=
-\nabla\phi(x^{(k+1)})^T s^{(k)}.
+g'(\alpha)&=\nabla\phi(x^{(k)}+\alpha s^{(k)})^Ts^{(k)},\\
+0=g'(\alpha_k)&=\nabla\phi(x^{(k+1)})^T s^{(k)}.
 \end{align*}
 
 \item[5.] Recall that the gradient and residual are related
@@ -596,36 +588,36 @@ or equivalently,
 \end{itemize}
 
 \keyidea{
-At the optimal stepsize, the new residual is orthogonal
+At the optimal step size, the new residual is orthogonal
 to the search direction.
 }
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Improving $\alpha$}{Solving for the Stepsize}
+\begin{frame}{Improving $\alpha$}{Solving for the Step Size}
 
 \begin{itemize}
     \item[7.] Rewrite $r^{(k+1})$ in terms of $r^{(k)}$
 \begin{align*}
 r^{(k+1)}
 &= b-Ax^{(k+1)} \\
-&= b-A\left(x^{(k)}+\alpha s^{(k)}\right) \\
-&= r^{(k)}-\alpha As^{(k)}.
+&= b-A\left(x^{(k)}+\alpha_k s^{(k)}\right) \\
+&=r^{(k)}-\alpha_k As^{(k)}.
 \end{align*}
 
 \item[8.] Substitute this into
 \[
 (r^{(k+1)})^Ts^{(k)}=0:
 \]
-and then solve for $\alpha$.
+and solve for $\alpha_k$.
 
 \begin{align*}
 0
 &=
-\left(r^{(k)}-\alpha As^{(k)}\right)^Ts^{(k)} \\[1mm]
+\left(r^{(k)}-\alpha_k As^{(k)}\right)^Ts^{(k)} \\[1mm]
 &=
 (r^{(k)})^Ts^{(k)}
--\alpha(s^{(k)})^TAs^{(k)}.
+-\alpha_k(s^{(k)})^TAs^{(k)}.
 \end{align*}
 
 Thus,
@@ -643,43 +635,31 @@ Thus,
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Search Direction}
 \begin{itemize}
-    \item Gradient Descent with variable step size
-    $$
-    x^{(k+1)} = x^{(k)} + \alpha_k \, s^{(k)}
-    $$
-    is still not good enough 
-    \vfill 
-    \item It cannot prevent zig-zagging 
+\item Steepest descent uses $s^{(k)}=r^{(k)}$. An exact line search gives
+\[
+(r^{(k+1)})^Tr^{(k)}=0.
+\]
+\item Even with perpendicular consecutive steps, the iterates can zigzag across a narrow valley.
     \vfill
 \end{itemize}
 
 \begin{block}{Goal}
-Derive a formula for search direction $s^{(k)}$ in the gradient method 
-    \[
-    x^{(k+1)} = x^{(k)} + \alpha_k \, s^{(k)}
-    \]
-which eliminates the zigzagging behavior in GD. 
+Choose the next direction so that moving along it preserves the minimum we just found along the previous direction.
 \end{block}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{How to improve $s^{(k)}$: Orthogonal Directions}
-
-\begin{itemize}
-
-    \item \textbf{Key Issue:} 
-    \begin{itemize}
-        \item Redundant search directions
-        \item New directions are nearly parallel to old directions  
-    \end{itemize}
-    \vfill
-    \item \textbf{Fix:} Force new directions to be \textit{perpendicular} to previous directions
-
-\end{itemize}
+\begin{frame}{Which Kind of Orthogonality?}
+After a line search along $u$, the new residual satisfies $r^Tu=0$.
+A step of length $\alpha$ along $v$ changes the residual:
+\[
+(r-\alpha Av)^Tu=r^Tu-\alpha u^TAv=-\alpha u^TAv.
+\]
+\question{What condition keeps this quantity zero for every step length?}
     {
     \define{Orthogonality}{
         \begin{itemize}
         \item Two vectors are \textbf{orthogonal} if \( u^T v = 0 \).
-        \item Two vectors are \textbf{A-orthogonal (A-conjugate)} if \( u^T A v = 0 \) where $A$ is $n\times n$.
+\item For SPD $A$, they are \textbf{$A$-conjugate} if $u^TAv=0$.
 
     \end{itemize}
     }
@@ -742,7 +722,7 @@ Using the exact line search and CG orthogonality:
 \end{block}
 
 \keyidea{
-Only a scalar correction is needed to update the search direction.
+Since $r^{(k)}$ is orthogonal to the previous direction, $(r^{(k)})^Ts^{(k)}=(r^{(k)})^Tr^{(k)}$. This simplifies the numerator of $\alpha_k$.
 }
 
 \end{frame}
@@ -752,36 +732,24 @@ Only a scalar correction is needed to update the search direction.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Orthogonal Steps}
+\begin{frame}{Conjugate Directions Need Not Be Perpendicular}
+\[
+A=\begin{bmatrix}1&0\\0&4\end{bmatrix},\qquad
+u=\begin{bmatrix}2\\1\end{bmatrix},\quad
+v=\begin{bmatrix}-2\\1\end{bmatrix}.
+\]
 \begin{center}
-\begin{tikzpicture}[scale=1, >=latex]
-
-    % Axes
-    \draw[->] (-1,0) -- (5,0) node[right] {\small $x$};
-    \draw[->] (0,-0.2) -- (0,3) node[above] {\small $y$};
-
-    % Initial point
-    \filldraw[blue] (0,0) circle (2pt) node[above left] {\small start};
-
-    % First step: right 2, up 1
-    \draw[thick, ->] (0,0) -- (2,1) node[midway, left] {\small step 1};
-
-    % Second step (non-orthogonal) right 3, up 1 
-    \draw[dashed, ->] (2,1) -- (5,2) node[midway, right] {\small step 2};
-
-    % Orthogonal correction
-    \draw[thick, ->, red] (2,1) -- ++(-0.25,0.5) node[above] {\small \textbf{step 2 (corrected)}};
-
-    % % Labels
-     \node[align=left, anchor=west] at (5,2.5) {\small \textbf{Naive:} step 2 \\ is too similar to step 1};
-     \node[align=left, anchor=west] at (5,1.0) {\small \textbf{Fix:} Remove redundant \\ component for efficiency};
-
+\begin{tikzpicture}[>=latex,scale=0.95]
+\draw[->,gray] (-2.6,0)--(2.6,0);
+\draw[->,gray] (0,-0.3)--(0,1.7);
+\draw[->,very thick,blue] (0,0)--(2,1) node[right] {$u$};
+\draw[->,very thick,cherry] (0,0)--(-2,1) node[left] {$v$};
 \end{tikzpicture}
 \end{center}
-
-\keyidea{
-Instead of searching in a near-identical direction, we remove the redundant component to make progress in an independent \textbf{A-orthogonal} direction.
-}
+\[
+u^Tv=-4+1=-3,\qquad u^TAv=-4+4=0.
+\]
+\keyidea{These directions are conjugate for this quadratic, even though they do not meet at a right angle.}
 
 \end{frame}
 
@@ -793,12 +761,7 @@ Instead of searching in a near-identical direction, we remove the redundant comp
 
 \begin{itemize}
 \item \textbf{Reuse \(A s^{(k)}\).}  
-      The product \(p^{(k)} = A\,s^{(k)}\) is needed  
-      \(
-        \bigl(s^{(k)}\bigr)^{\!\top}p^{(k)}
-      \)
-      for \(\alpha_k\) \emph{and} again in the residual update.  
-      Compute it \emph{once}, store in a temporary, and the loop needs only \(\operatorname{nnz}(A)\) flops per iteration.
+Compute $p^{(k)}=As^{(k)}$ once. Use it in the step size and residual update. The iteration costs $\mO(\operatorname{nnz}(A)+n)$ FLOPs.
 
 \item \textbf{Short residual recurrence.}
 \[
@@ -808,10 +771,8 @@ r^{(k+1)} \;=\; r^{(k)} - \alpha_k\,p^{(k)}
       \(b - A x^{(k+1)}\) would require.
 
 \item \textbf{Dot-product recycling.}  
-      The numerator \(r^{(k+1)^{\!\top}}r^{(k+1)}\) is already computed for \(\beta_{k+1}\).  
-      Reuse it for the stopping test \(\|r^{(k+1)}\|_2 < \varepsilon\).
-
-\item \textbf{Minimal storage.}  With those tricks, CG needs only four \(n\)-vectors in memory: \(x^{(k)}, r^{(k)}, s^{(k)}, p^{(k)}\).
+Use $\rho_{k+1}=(r^{(k+1)})^Tr^{(k+1)}$ for both $\beta_k$ and the stopping test $\rho_{k+1}\le\delta^2$.
+\item \textbf{Storage.} Beyond the input data, keep four working vectors: $x$, $r$, $s$, and $p$.
 
 \end{itemize}
 
@@ -822,25 +783,21 @@ r^{(k+1)} \;=\; r^{(k)} - \alpha_k\,p^{(k)}
 \begin{frame}[fragile]{Conjugate Gradient}
 
 \begin{lstlisting}[mathescape]
-$x_0 = $ initial guess
-$r_0 = b-Ax_0$
-$s_0 = r_0$
-for $k = 0, 1, 2, \dots$
-  $\alpha_k = \frac{r_k^T r_k}{s_k^T A s_k}$
-  $x_{k+1} = x_k + \alpha_k s_k$
-  $r_{k+1} = r_k - \alpha_k A s_k$
-  $\beta_{k+1} = r_{k+1}^T r_{k+1} / r_k^T r_k$
-  $s_{k+1} = r_{k+1} + \beta_{k+1} s_k$
+$r=b-Ax$,  $s=r$,  $\rho=r^Tr$
+for $k=0,\ldots,k_{\max}-1$
+    if $\rho\le\delta^2$, stop
+    $p=As$
+    $\alpha_k=\rho/(s^Tp)$
+    $x=x+\alpha_k s$
+    $r=r-\alpha_k p$
+    $\rho_{\rm new}=r^Tr$
+    $\beta_k=\rho_{\rm new}/\rho$
+    $s=r+\beta_k s$,  $\rho=\rho_{\rm new}$
+end
 \end{lstlisting}
-
-\method{Conjugate Gradient}{Given $A$, $b$, tolerance}{Approximation to $Ax=b$}{ Very efficient iterative method
-\begin{itemize}
-    \item Utilize sparsity of $A$
-    \item $\alpha$ is optimized 
-    \item $s_k$ are chosen to be A-orthogonal to each other
-\end{itemize}
-}
-\bigskip
+\method{Conjugate Gradient}{SPD $A$, $b$, initial $x$, tolerance $\delta$, limit $k_{\max}$}
+{Approximation to $Ax=b$}
+{Use one matrix-vector product per step. Check the final residual if the iteration limit is reached.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Conjugate Gradient Visualized}
@@ -857,7 +814,7 @@ for $k = 0, 1, 2, \dots$
         \item red = conjugate gradient
     \end{itemize}
     \vspace{3mm}
-    For a simple $2 \times 2$, CG will converge in just 2 iterations.
+For a $2\times2$ SPD system, CG needs at most two iterations in exact arithmetic.
     \vspace{3mm}
     }
 
@@ -885,21 +842,21 @@ in \textbf{at most $n$ iterations}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Performance: CG vs. Jacobi}
+\begin{frame}{Residual History: Jacobi, Gradient Descent and CG}
 
 \cols{
-    \includegraphics[scale=0.3]{figs/cg_res.png}
+\includegraphics[width=\linewidth]{figs/cg_res.png}
 }{
 \begin{itemize}
-    \item The error for Jacobi and CG are shown on a log-linear plot
-    \item CG converges much faster than GD
+\item The vertical axis shows $\|r^{(k)}\|/\|r^{(1)}\|$ on a logarithmic scale.
+\item In this example, CG reaches $10^{-6}$ by iteration 5.
 \end{itemize}
 }
 
 \keyidea{
 \begin{itemize}
-    \item CG is a go-to algorithm to solve $Ax=b$ but $A$ must be SPD
-    \item CG is better than GD because it uses optimal stepsize and A-orthogonal search directions
+\item CG combines exact line searches with $A$-conjugate directions for SPD systems.
+\item Compare total time to a common tolerance, not just iteration counts.
 \end{itemize}
 }
     
