@@ -1,12 +1,13 @@
 \documentclass[10pt]{beamer}
 %\documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 03 - B}
 \subtitle{\S 4.3 Extrapolation}
+\author[Takahashi]{T. Takahashi}
 
 \begin{document}
 % -------------------------------------------------
@@ -21,7 +22,7 @@ We will answer these questions:\\[3mm]
     \item What exactly is truncation error?
     \item What is Richardson extrapolation?
     \item What are the two sources of error when implementing a finite difference scheme on the computer?
-    \item How do you approximate the 2nd derivative $f''(x)?$
+    \item How do you approximate the 2nd derivative $f''(x)$?
 \end{itemize}
 \end{frame}
 
@@ -43,7 +44,7 @@ We will answer these questions:\\[3mm]
     \end{itemize}
     \begin{block}{Truncation Error}
     The truncation error is an \textit{infinite} series
-        $$E=\frac{h}{2}f''(x) + \frac{h^2}{6}f'''(x)+\frac{h^3}{24}f''''(x)\cdots$$
+        $$E=\left|\frac{h}{2}f''(x) + \frac{h^2}{6}f'''(x)+\frac{h^3}{24}f''''(x)\cdots\right|$$
     \end{block}
 \end{frame}
 
@@ -58,7 +59,7 @@ We will answer these questions:\\[3mm]
     $$f(n) = \frac{n^2}{2}-\frac{n}{2}$$
     but we express this in Big-O notation as $\mO(n^2)$ as $n\rightarrow\infty$
     \vfill 
-    \item When $n\gg0$, the $n^2/2$ term dominates the $n/2$ term
+    \item When $n\gg1$, the $n^2/2$ term dominates the $n/2$ term
 \end{itemize}
 \end{block}
 
@@ -68,7 +69,7 @@ We will answer these questions:\\[3mm]
 \begin{itemize}
     \item  In the forward difference error        
     $$E=\frac{h}{2}f''(x) + \frac{h^2}{6}f'''(x)+\frac{h^3}{24}f''''(x)\cdots$$
-    the term $h^2/2f''(x)$ dominates as $h\rightarrow0$ 
+    the term $\frac{h}{2}f''(x)$ dominates as $h\rightarrow0$ 
 \end{itemize}
 \end{block}
 }
@@ -78,7 +79,7 @@ We will answer these questions:\\[3mm]
 
 \begin{itemize}
     \item  If $h$ is small, then
-    $$E=\underbrace{\frac{h}{2}f''(x)}_{\text{small}} + \underbrace{\frac{h^2}{6}f'''(x)}_{\text{tiny}}+\underbrace{\frac{h^3}{24}f''''(x)}_{very\; tiny}\cdots$$
+    $$E=\underbrace{\frac{h}{2}f''(x)}_{\text{small}} + \underbrace{\frac{h^2}{6}f'''(x)}_{\text{tiny}}+\underbrace{\frac{h^3}{24}f''''(x)}_{\text{very tiny}}\cdots$$
     \vfill 
     \item In the limit $h\rightarrow0$ the term that dominates is 
     $$\frac{h}{2}f''(x)$$
@@ -119,7 +120,7 @@ When considering truncation error (small $h$) the term that vanishes the slowest
             \underbrace{\frac{f(x+h) -f(x)}{h}}_{\text{approx}}=  \underbrace{f'(x)}_{\text{true}} + \underbrace{\frac{h}{2}f''(x) + \frac{h^2}{6}f'''(x)+\frac{h^3}{24}f''''(x)\cdots}_{\text{error}}
             \end{equation*}
     \item<3-> In the limit as $h\rightarrow 0$, the lowest power of $h$ dominates
-        $$E=\underbrace{\frac{h}{2}f''(x)}_{\text{dominant}} + \underbrace{\frac{h^2}{6}f'''(x)+\frac{h^3}{24}f''''(x)\cdots}_{\text{asympototically insignificant}}=\mO(h)$$
+        $$E=\underbrace{\frac{h}{2}f''(x)}_{\text{dominant}} + \underbrace{\frac{h^2}{6}f'''(x)+\frac{h^3}{24}f''''(x)\cdots}_{\text{asymptotically insignificant}}=\mO(h)$$
     \vfill 
 \end{itemize}
     
@@ -142,8 +143,8 @@ When considering truncation error (small $h$) the term that vanishes the slowest
     \item For example $\phi(h)=\tfrac{f(x+h)-f(x)}{h}$
     \vfill
     \question{
-  Can you develop an improvement $\psi(x)$ over the original $\phi$ using a linear combination, e.g. 
-        $$\psi (h) = w_1 \phi(c_1 h) + w_2 \varphi(c_2 h)$$
+  Can you develop an improvement $\psi(h)$ over the original $\phi$ using a linear combination, e.g. 
+        $$\psi (h) = w_1 \phi(c_1 h) + w_2 \phi(c_2 h)$$
 
     }
 \end{itemize}
@@ -185,17 +186,17 @@ When considering truncation error (small $h$) the term that vanishes the slowest
     \end{equation*}
     \item<3->Dividing by $-3$, and regrouping terms,
     \begin{equation*}
-       \phi(h/2) + (1/3) \left( \phi(h/2) - \phi(h) \right) =  f'(x) + (1/4)c_4 h^4 + (5/16)c_6 h^6 - \dots
+       \phi(h/2) + (1/3) \left( \phi(h/2) - \phi(h) \right) =  f'(x) + (1/4)c_4 h^4 + (5/16)c_6 h^6 + \cdots
     \end{equation*}
     \item <4->Result: 
     \begin{equation*}
-       \underbrace{\phi(h/2) + (1/3) \left( \phi(h/2) - \phi(h) \right)}_{\text{scheme}} =  \underbrace{f'(x)}_{\text{true}} + \underbrace{(1/4)c_4 h^4 + (5/16)c_6 h^6 - \dots}_{\text{error}}
+       \underbrace{\phi(h/2) + (1/3) \left( \phi(h/2) - \phi(h) \right)}_{\text{scheme}} =  \underbrace{f'(x)}_{\text{true}} + \underbrace{(1/4)c_4 h^4 + (5/16)c_6 h^6 + \cdots}_{\text{error}}
     \end{equation*}
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Improvement in Accuracy}
+\begin{frame}[shrink]{Improvement in Accuracy}
 
     \begin{block}{Original Scheme}
     We started with $\phi(h)$ 2nd order accurate
@@ -206,10 +207,10 @@ When considering truncation error (small $h$) the term that vanishes the slowest
     \end{block}
 
     \begin{block}{Fourth Order Richardson Extrapolation}
-    We obtained $\psi(x)$ 4th order accurate
+    We obtained $\psi(h)$ 4th order accurate
     \begin{align*}
-     f'(x) &= \phi(h/2) + (1/3) (\phi(h/2) - \phi(h)) + (1/4)c_4 h^4 + (5/16)c_6 h^6 - \dots\\
-    &= \psi(x) +\mO(h^4)
+     f'(x) &= \phi(h/2) + (1/3) (\phi(h/2) - \phi(h)) - (1/4)c_4 h^4 - (5/16)c_6 h^6 - \dots\\
+    &= \psi(h) +\mO(h^4)
     \end{align*}
     \end{block}
 
@@ -220,9 +221,7 @@ When considering truncation error (small $h$) the term that vanishes the slowest
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{And better?}
 
-{
 \question{What's stopping us from doing Richardson extrapolation again?}
-}
 
 \onslide<2->{
 \begin{itemize}
@@ -272,7 +271,7 @@ When considering truncation error (small $h$) the term that vanishes the slowest
     $$E = \mO(h^4) \approx Ch^4 $$
 
     \item If we halve $h$ then 
-    $$E_{1/2} = O((h/2)^4) \approx C \frac{h^4}{2^4}=C\frac{h^4}{16}$$
+    $$E_{1/2} = \mO((h/2)^4) \approx C \frac{h^4}{2^4}=C\frac{h^4}{16}$$
 
     \item Since $E=Ch^4$ we have 
     $$E_{1/2} = \frac{Ch^4}{16} = \frac{E}{16}$$
@@ -298,13 +297,13 @@ When considering truncation error (small $h$) the term that vanishes the slowest
     $$h=0.01$$
     \bigskip
     
-    \item<2-> We see that $p\approx 3.9999$, so its $O(h^4)$ accurate!
+    \item<2-> We see that $p\approx 3.9999$, so it's $\mO(h^4)$ accurate!
     
-    \item<3-> Next lower stepsize to $h=0.001$ 
+    \item<3-> Next lower the stepsize to $h=10^{-3}$, and then to $h=10^{-5}$
 \end{itemize}
 \onslide<4>{
 \begin{alertblock}{!!!}
-    Decreasing $h$ to $0.001$ made the error \emph{worse} instead of improving it!
+    Decreasing $h$ from $10^{-3}$ to $10^{-5}$ made the error \emph{worse} instead of improving it!
 \end{alertblock}
 }
 \end{frame}
@@ -338,7 +337,7 @@ The term $- \frac{h}{2} f''(\xi)$ represents truncation error.
 
 \item \textbf{Example:} If $h$ is too small, subtracting nearly equal numbers (e.g., $f(x+h) - f(x)$) can lead to significant loss of precision due to floating-point rounding errors.
 
-\item \textbf{How to Reduce:} Choose an optimal step size $h$—not too large (to minimize truncation error) and not too small (to minimize rounding error).
+\item \textbf{How to Reduce:} Choose an optimal step size $h$---not too large (to minimize truncation error) and not too small (to minimize rounding error).
     \end{itemize}
 \end{block}
 \begin{center}
@@ -357,19 +356,20 @@ The term $- \frac{h}{2} f''(\xi)$ represents truncation error.
 \begin{itemize}
     \item Richardson error converges to zero the \underline{most rapidly} 
     \item Richardson error starts to \underline{rise} after going lower than critical value of $h$
-    \item The error computed in Matlab contains a mix of truncation error \underline{AND} rounding error
+    \item The error computed in MATLAB contains a mix of truncation error \underline{AND} rounding error
 \end{itemize}
 \end{frame}
 %-------------------
 \begin{frame}{Total Error}
 
 \begin{itemize}
-    \item \textbf{Truncation Error} is theoretical 
-    $$ E_{\text{trunc}} = \left|f'(x) - \frac{f(x+h)-f(x)}{h}\right|$$
-    \item \textbf{Round-off Error} happens when you use floating-point numbers
-    $$ E_{\text{round}} = \left|\frac{f(x+h)-f(x)}{h} - \textrm{fl}\left(\frac{f(x+h)-f(x)}{h}\right)\right|$$
-    \item The total error is the sum of both errors 
-    $$ E_{\text{total}} = E_{\text{trunc}} + E_{\text{round}}$$
+    \item \textbf{Truncation Error} is theoretical. With $q(h)=\frac{f(x+h)-f(x)}{h}$,
+    $$ E_{\text{trunc}} = \left|f'(x) - q(h)\right|$$
+    \item \textbf{Round-off Error} happens when $f$ is evaluated in floating-point. The computer actually uses $\hat q(h)=\frac{\fl(f(x+h))-\fl(f(x))}{h}$
+    $$ E_{\text{round}} = \left|q(h) - \hat q(h)\right| \lesssim \frac{2\epsilon_m |f(x)|}{h}$$
+    which \textbf{grows} as $h\to0$
+    \item The total error is at most the sum of both errors 
+    $$ E_{\text{total}} = \left|f'(x) - \hat q(h)\right| \le E_{\text{trunc}} + E_{\text{round}}$$
 \end{itemize}
 
     
@@ -422,7 +422,7 @@ The truncation error decreases as we make the parameter $h$ smaller. However, wh
 
 \question{
 \begin{center}
-How do we approximate $f''(x)?$
+How do we approximate $f''(x)$?
 \end{center}
 }
 
@@ -436,35 +436,35 @@ How do we approximate $f''(x)?$
       f(x-h) & = f(x) - h f'(x) + \frac{h^2}{2}f''(x) - \frac{h^3}{6}f'''(x) + \frac{h^4}{24}f''''(\xi_{-})\\
     \end{align*}
 
-    \item<2-> Add them:
+    \item<2-> Add them (the two $\xi$ terms combine into a single $\xi\in[x-h,x+h]$):
     \begin{equation*}
       f(x+h) + f(x-h) = 2 f(x) + h^2f''(x) + \frac{h^4}{12}f''''(\xi)
     \end{equation*}
-    \item<3-> Subtract
+    \item<3-> Subtract $2f(x)$ from both sides
     \begin{equation*}
       f(x+h) + f(x-h) -2f(x)= h^2f''(x) + \frac{h^4}{12}f''''(\xi)
     \end{equation*}
-    \item<4-> Divide
+    \item<4-> Divide by $h^2$
     \begin{equation*}
       \frac{f(x+h) + f(x-h) -2f(x)}{h^2}= f''(x) + \frac{h^2}{12}f''''(\xi)
     \end{equation*}
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{2nd Order Central Difference}
+\begin{frame}{Central Difference for $f''$}
 
 \begin{block}{Scheme}
-    $$f''(x) = \underbrace{\frac{f(x+h)-2f(x)+f(x-h)}{h^2}}_{\text{scheme}} + \underbrace{\frac{h^2}{12}f''''(\xi)}_{\text{error}}$$
+    $$f''(x) = \underbrace{\frac{f(x+h)-2f(x)+f(x-h)}{h^2}}_{\text{scheme}} - \underbrace{\frac{h^2}{12}f''''(\xi)}_{\text{error}}$$
 \end{block}
 
-\method{2nd Order Central Difference}
+\method{Central Difference for $f''$}
 {function $f(x)$, step parameter $h$}
 {approximation to $f''(x)$}
 {This scheme approximates $f''(x)$ knowing nothing about $f'(x)$}
 
 \vfill
 \textbf{Note:}
-Since the error term contains $f''''(\xi)$ this formula has \textit{zero error} if $f(x)$ is a 3rd order polynomial.
+Since the error term contains $f''''(\xi)$ this formula has \textit{zero error} if $f(x)$ is a polynomial of degree 3 or less.
 \end{frame}
 
 
@@ -507,7 +507,7 @@ Approximate $f'(1)$ for $f(x)=x^3$ using the forward difference with $h=\tfrac12
 \end{frame}
 
 
-\begin{frame}{1st Order Central Difference}
+\begin{frame}{Central Difference for $f'$}
 \begin{example}
 Approximate $f'(1)$ for $f(x)=x^3$ using the central difference with $h=\tfrac12$.
 \end{example}
@@ -518,7 +518,7 @@ Approximate $f'(1)$ for $f(x)=x^3$ using the central difference with $h=\tfrac12
     f'(1) \approx \frac{f(1+h)-f(1-h)}{2h}
     \]
 
-    \item Compute:
+    \item Compute (here $2h=1$):
     \[
     \frac{(3/2)^3 - (1/2)^3}{1}
     = \frac{\frac{27}{8}-\frac{1}{8}}{1}
@@ -539,7 +539,7 @@ Approximate $f'(1)$ for $f(x)=x^3$ using the central difference with $h=\tfrac12
 
 \begin{frame}{Comparison}
 \begin{block}{Problem}
-    Approximate $f'(1)$ for $f(x)$ using $h=1/2$.
+    Approximate $f'(1)$ for $f(x)=x^3$ using $h=1/2$.
 \end{block}
 \begin{center}
 \begin{tabular}{c|c|c}
@@ -556,9 +556,9 @@ Central Difference & $\frac{13}{4}$ & $0.25$
 \end{frame}
 
 
-\begin{frame}{2nd Order Central Difference}
+\begin{frame}{Central Difference for $f''$}
 \begin{example}
-Approximate $f''(1)$ for $f(x)=x^3$ using the second-order central difference with $h=\tfrac12$.
+Approximate $f''(1)$ for $f(x)=x^3$ using the central difference for $f''$ with $h=\tfrac12$.
 \end{example}
 
 \begin{itemize}
@@ -583,15 +583,15 @@ Approximate $f''(1)$ for $f(x)=x^3$ using the second-order central difference wi
 \end{itemize}
 \onslide<2>{
 \begin{center}
-    There is NO error for approximating the derivative!
+    There is NO error in approximating the second derivative!
 \end{center}
 }
 \end{frame}
 
-\begin{frame}{Why is there no error?}
+\begin{frame}[shrink]{Why is there no error?}
 
 \begin{block}{Scheme}
-    $$f''(x) = \underbrace{\frac{f(x+h)-2f(x)+f(x-h)}{h^2}}_{\text{scheme}} + \underbrace{\frac{h^2}{12}f''''(\xi)}_{\text{error}}$$
+    $$f''(x) = \underbrace{\frac{f(x+h)-2f(x)+f(x-h)}{h^2}}_{\text{scheme}} - \underbrace{\frac{h^2}{12}f''''(\xi)}_{\text{error}}$$
 \end{block}
 \begin{itemize}
     \item The leading order term contains $f''''(\xi)$
@@ -608,7 +608,7 @@ Approximate $f''(1)$ for $f(x)=x^3$ using the second-order central difference wi
 \end{itemize}
 \onslide<2>{
 \keyidea{
-The central difference will never have any truncation error if the function is a polynomial of degree 3 or less.
+The central difference formula for $f''$ has no truncation error if the function is a polynomial of degree 3 or less. (The one for $f'$ is exact only up to degree 2.)
 }
 }
 \end{frame}

@@ -1,10 +1,11 @@
 \documentclass[10pt]{beamer}
 % \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 04 - B}
-\subtitle{\S 3.2  Newton’s Method}
+\subtitle{\S 3.2  Newton's Method}
+\author[Takahashi]{T. Takahashi}
 
 \begin{document}
 % -------------------------------------------------
@@ -27,12 +28,12 @@ We will answer these questions:\\[3mm]
 \begin{frame}{Linearization of a Function}
 
     \vspace{0.3cm}
-    {\define{Linearization}{
+    \define{Linearization}{
     The \textbf{linearization} of a function \( f(x) \) at \( x = a \) is the equation of the tangent line to \( f(x) \) at that point:
     \[
     L(x) = f(a) + f'(a)(x - a)
     \]
-    }}
+    }
     
     \vspace{0.5cm}
     \textbf{Steps to Find the Linearization:}
@@ -55,7 +56,7 @@ We will answer these questions:\\[3mm]
          &= f\left(\frac{\pi}{2}\right) + f'\left(\frac{\pi}{2}\right)(x-\frac{\pi}{2})\\
          &= \left(-\frac{\pi}{2}\right) +\left(-\sin\left(\frac{\pi}{2}\right)-1\right)(x-\frac{\pi}{2})\\
          &= -\frac{\pi}{2}- 2(x-\frac{\pi}{2})\\
-         &= - 2x + \frac{\pi}{2}\\
+         &= - 2x + \frac{\pi}{2}
     \end{align*}
 Therefore, near $x=\frac{\pi}{2}$,
 \[
@@ -184,11 +185,11 @@ x=\frac{\pi}{4}\approx0.785.
 \end{frame}
 
 
-\begin{frame}{Linearization}
+\begin{frame}[shrink]{Linearization}
 \begin{block}{Nonlinear Problem}
 Solving 
 $$\cos(x)-x=0$$
-is \textit{impossible}.
+is \textit{hard}: it has no closed-form solution.
 \end{block}
 
 \begin{block}{Linearized Problem}
@@ -425,7 +426,7 @@ coordinates {(2.0873,0)};
 
 \vfill
 
-\item Linearize $f$ around $x_k$ is
+\item The linearization of $f$ around $x_k$ is
 \[
 f(x)\approx L(x)=
 f(x_k)+f'(x_k)(x-x_k).
@@ -463,7 +464,7 @@ x_k-\frac{f(x_k)}{f'(x_k)}.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile]{Newton's Method}
+\begin{frame}{Newton's Method}
 
 
     \begin{block}{Formula}
@@ -474,22 +475,18 @@ x_k-\frac{f(x_k)}{f'(x_k)}.
 
     \end{block}
 
-{
 \method{Newton's Method}{$f(x)$, $f'(x)$, initial guess $x_0$}{approximate solution to $f(x)=0$}{
 Leverage function's derivative to converge quickly.
-}
 }
 
 
 \medskip
-{
 \begin{block}{Why ``Newton's Method''?}
 Newton developed an early version of the method in the 1600s.
 Raphson later simplified the iteration into a form closer to
 the one used today.  For this reason, it is also called the
 \textbf{Newton-Raphson method}.
 \end{block}
-}
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -530,7 +527,7 @@ starting with $x_0 = 3$.
   \small
     \renewcommand{\arraystretch}{1.3}
     \begin{tabular}{cccc}
-    $k$ &    $x_k$     & $f'(x_k)$  &   $f(x)$                   \\ \hline
+    $k$ &    $x_k$     & $f'(x_k)$  &   $f(x_k)$                   \\ \hline
      0  &  3           & 0.83975005 & -0.44224957                \\
      1  &  3.52664429  & 0.85612976 &  0.00450679                \\
      2  &  3.52138015  & 0.85598641 &  $3.771\times 10^{-7}$   \\
@@ -555,7 +552,7 @@ starting with $x_0 = 3$.
   Convergence of a method is said to be of order $r$ if there is a
 constant $C>0$ 
 \begin{equation*}
-  \lim_{k\rightarrow \infty} \frac{|e_{k+1}|}{|e_k|^r} \leq C
+  \limsup_{k\rightarrow \infty} \frac{|e_{k+1}|}{|e_k|^r} \leq C
 \end{equation*}
 \end{block}
 \bigskip
@@ -580,7 +577,7 @@ Then Newton's Method converges with order $r=2$ (quadratic).
     \begin{equation*}
       f(x_{*}) = f(x_k) + (x_{*}-x_k)f'(x_k) + \frac{1}{2}(x_{*}-x_k)^2 f''(\xi) \equiv 0 
     \end{equation*}
-\item Factor out $f'(x_k)$ to get
+\item Divide by $f'(x_k)$ to get
 \begin{equation*}
    \frac{f(x_k)}{f'(x_k)} + x_{*}-x_k + (x_{*}-x_k)^2 \left(\frac{1}{2}\right) \frac{f''(\xi)}{f'(x_k)} = 0
 \end{equation*}
@@ -591,7 +588,7 @@ Then Newton's Method converges with order $r=2$ (quadratic).
 \begin{equation*}
   x_{*}-x_{k+1} + (x_{*}-x_k)^2 \left(\frac{1}{2}\right) \frac{f''(\xi)}{f'(x_k)} = 0
 \end{equation*}
-\item Factor out $(x_{*}-x_k)^2$ to get
+\item Move the last term to the right and divide by $(x_{*}-x_k)^2$ to get
 \begin{equation*}
   \frac{x_{*}-x_{k+1}}{(x_{*}-x_k)^2}  = -\left(\frac{1}{2}\right) \frac{f''(\xi)}{f'(x_k)}
 \end{equation*}
@@ -615,7 +612,7 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
 \end{itemize}
 
 \keyidea{
-    Equation $|e_{k+1}| = C|e_k|^2 $ means that errors decreases \textbf{quadratically} ($r=2$). This is an entire order faster than bisection ($r=1$).
+    The bound $|e_{k+1}| \le \frac{C}{2}|e_k|^2 $ means that errors decrease \textbf{quadratically} ($r=2$). This is an entire order faster than bisection ($r=1$).
 }
 
 \end{frame}
@@ -628,7 +625,7 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
     \item Suppose your starting error is 
     $$E_0=10^{-2}$$
 
-    \item<2-> After one iteration
+    \item<2-> After one iteration (taking $C\approx1$)
     $$
     E_1 \approx E_0^2 = 10^{-4}
     $$
@@ -679,10 +676,10 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
   \begin{tabular}{cccc}
     \(k\) & \(x_k\) & \(f'(x_k)\) & \(f(x_k)\) \\ \hline
      0   &  0      & -2         & 2         \\
-     1   & -1      & 1          & 3         \\
-     2   &  1      & 1          & 1         \\
-     3   & -1      & 1          & 3         \\
-     4   &  1      & 1          & 1         
+     1   &  1      & 1          & 1         \\
+     2   &  0      & -2         & 2         \\
+     3   &  1      & 1          & 1         \\
+     4   &  0      & -2         & 2         
   \end{tabular}
 \end{center}
     \item Newton's method is stuck in an infinite two-stage cycle
@@ -691,7 +688,7 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Issue 3: Slow Convergence}
 
-{\define{Multiple Zeros}{
+\define{Multiple Zeros}{
 \begin{itemize}
     \item  A function has a \textbf{double zero} at \(x_*\) if \(f(x_*) = 0\) and \(f'(x_*) = 0\).
     
@@ -700,7 +697,7 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
     f^{(k)}(x_*) = 0, \quad 0 \leq k < m, \quad \text{and} \quad f^{(m)}(x_*) \neq 0.
     \]
 \end{itemize}
-}}
+}
 
 \begin{itemize}
     \item For example, \( p(x) = x^2 - 2x + 1 = (x-1)^2 \) has a double zero at \( x = 1 \)
@@ -709,11 +706,11 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
         \item $p'(1)=2-2 = 0$
         \item $p''(1)= 2 \ne 0$
     \end{itemize}
-    \item Newton's method exhibits slow convergence when the root has multiple zeros
+    \item Newton's method exhibits slow convergence when the root has multiplicity $m\ge2$
 
-{\begin{theorem}
+\begin{theorem}
     If $f(x)$ has a root at $x_*$ of multiplicity $m\ge 2$ then Newton's method converges to $x_*$ at a \textbf{linear rate}. 
-\end{theorem}}
+\end{theorem}
 \end{itemize}
 \end{frame}
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -789,9 +786,9 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
 \item[1.] \textbf{Taylor expansion of $f$}.  
       We assume that \(f\) has a double zero \(f(x_{*}) = f'(x_{*}) = 0\). Then
       \begin{align*}
-          f(x) &= f(x^{*}) + f'(x^{*})(x-x^{*}) + \tfrac12 f''(x^{*})(x-x^{*})^{2}+\cdots\\
+          f(x) &= f(x_{*}) + f'(x_{*})(x-x_{*}) + \tfrac12 f''(x_{*})(x-x_{*})^{2}+\cdots\\
                &\Longrightarrow\\
-          \,f(x) &\approx \tfrac12 f''(x^{*})(x-x^{*})^{2}
+          \,f(x) &\approx \tfrac12 f''(x_{*})(x-x_{*})^{2}
       \end{align*}
     
 
@@ -817,19 +814,19 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
         f'(x_k)  \;\approx\; f''(x_{*})(x_k-x_{*}).
       \]
 
-\item[4.] \textbf{Insert these into Newton’s update.}
+\item[4.] \textbf{Insert these into Newton's update.}
       \[
       x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}
       \;\approx\;
-      x_k - \frac{\tfrac12 f''(x^{*})(x_k-x^{*})^{2}}
-                  {f''(x^{*})(x_k-x^{*})}
+      x_k - \frac{\tfrac12 f''(x_{*})(x_k-x_{*})^{2}}
+                  {f''(x_{*})(x_k-x_{*})}
       =
-      x_k - \tfrac12(x_k-x^{*}).
+      x_k - \tfrac12(x_k-x_{*}).
       \]
 
-\item[5.] \textbf{Subtract $x^*$ both sides.}
+\item[5.] \textbf{Subtract $x_*$ from both sides.}
       \[
-        x_{k+1}-x^{*} \;\approx\; \tfrac12\,(x_k-x^{*}).
+        x_{k+1}-x_{*} \;\approx\; \tfrac12\,(x_k-x_{*}).
       \]
 \end{enumerate}
 
@@ -841,18 +838,18 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
 \begin{itemize}
 \item[6.] \textbf{Absolute value both sides.} We finally obtain an approximate relation between the new error and current error
       \[
-        |x_{k+1}-x^{*}| 
+        |x_{k+1}-x_{*}| 
         \;\approx\;
-        \frac12\,|x_k-x^{*}|.
+        \frac12\,|x_k-x_{*}|.
       \]
 
 \end{itemize}
 
 \keyidea{
 \begin{itemize}
-  \item If \(f'(x^{*})\neq 0\) (simple root), Newton’s method is \textbf{quadratic}:  
+  \item If \(f'(x_{*})\neq 0\) (simple root), Newton's method is \textbf{quadratic}:  
         \( |e_{k+1}| \propto |e_k|^{2}. \)
-  \item If \(f'(x^{*}) = 0\) (double zero), the rate drops to \textbf{linear}:  
+  \item If \(f'(x_{*}) = 0\) (double zero), the rate drops to \textbf{linear}:  
         \( |e_{k+1}| \approx \tfrac12 |e_k|. \)
 \end{itemize}
 }
@@ -861,25 +858,25 @@ $$\left|\frac{f''(\xi)}{f'(x_k)}\right| < C$$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Fix}
 \begin{itemize}
-    \item All of the issues with Newton's Method can be fixed by using an adaptive step size 
+    \item Many of the issues with Newton's Method can be mitigated by using an adaptive step size 
 
     $$ x_{k+1} = x_k - \alpha_k \frac{f(x_k)}{f'(x_k)}$$
 
-    \item Many several choices for $\alpha_k $
+    \item There are many choices for $\alpha_k $
         \begin{itemize}
-            \item $\alpha = 1/2$
-            \item $\alpha = m $ (the multiplicity) 
-            \item $\alpha = \textrm{argmin}_\alpha \left|f\left(x_k - \alpha \frac{f(x_k)}{f'(x_k)}\right) \right|$
+            \item $\alpha = 1/2$ (damping, helps with divergence and cycles)
+            \item $\alpha = m $ (the multiplicity, restores quadratic convergence)
+            \item $\alpha = \textrm{argmin}_\alpha \left|f\left(x_k - \alpha \frac{f(x_k)}{f'(x_k)}\right) \right|$ (line search)
         \end{itemize}
 \end{itemize}
 \keyidea{
-Drawbacks to the Newton's include:
+Drawbacks to Newton's method include:
 \begin{itemize}
     \item Sensitivity to small slopes
     \item Infinite cycles
     \item Slow convergence due to multiple zeros 
 \end{itemize}
-but these obstacles can be overcome with a small modification.
+but these obstacles can often be overcome with a small modification.
 }
 \end{frame}
 
@@ -889,14 +886,14 @@ but these obstacles can be overcome with a small modification.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}
 \frametitle{Fractals: What?}
-\begin{definition}{Fractal:}
+\begin{definition}[Fractal]
 A mathematical pattern (geometric object) that is reproducible at {\bf{any}}
 level of magnification or reduction.
 \end{definition}
 
-\begin{definition}{Fractal:}
+\begin{definition}[Fractal]
 A term used by Benoit Mandelbrot to refer to geometric objects with
-fractional dimensions rather than integer dimensions.  Also used "fractal"
+fractional dimensions rather than integer dimensions.  Also used ``fractal''
 to refer to shapes that are self-similar: they look the same at any zoom
 level.
 \end{definition}
@@ -905,7 +902,7 @@ level.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}
 \frametitle{Fractals: Application}
-Scientificly used to describe highly irregular objects
+Scientifically used to describe highly irregular objects
 \begin{itemize}
   \item Fractal image compression
   \item Seismology
@@ -922,7 +919,7 @@ More interesting observations:
    \item New music/New art (Jackson Pollock)
   \item Video games/graphics
   \item Chaos theory
-  \item The Butterfly effect: small changes produces large effects
+  \item The Butterfly effect: small changes produce large effects
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -930,7 +927,7 @@ More interesting observations:
 \frametitle{Fractals: Air Pressure}
 \framesubtitle{Air channels between two glued pieces of acrylic}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal1}
+\includegraphics[height=0.7\textheight]{figs/fractal1}
 \end{center}
 \end{frame}
 \begin{frame}
@@ -938,21 +935,21 @@ More interesting observations:
 \framesubtitle{Lichtenberg: Branching discharges decrease to hairlike then to
 molecular}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal2}
+\includegraphics[height=0.7\textheight]{figs/fractal2}
 \end{center}
 \end{frame}
 \begin{frame}
 \frametitle{Fractals: Microwaving a CD}
 \framesubtitle{Heat vaporizes the aluminum leaving fractal metallic islands}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal3}
+\includegraphics[height=0.7\textheight]{figs/fractal3}
 \end{center}
 \end{frame}
 \begin{frame}
 \frametitle{Fractals: Romanesco Broccoli}
 \framesubtitle{Growth follows fractal pattern}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal4}
+\includegraphics[height=0.7\textheight]{figs/fractal4}
 \end{center}
 \end{frame}
 
@@ -960,14 +957,14 @@ molecular}
 \frametitle{Fractals: Jupiter}
 \framesubtitle{Atmosphere modeled with fractals}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal7}
+\includegraphics[height=0.7\textheight]{figs/fractal7}
 \end{center}
 \end{frame}
 \begin{frame}
 \frametitle{Fractals: Caves}
 \framesubtitle{Stalactite/Stalagmite formation}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal8}
+\includegraphics[height=0.7\textheight]{figs/fractal8}
 \end{center}
 \end{frame}
 % \begin{frame}
@@ -981,21 +978,21 @@ molecular}
 % \frametitle{Fractals: Clouds}
 % \framesubtitle{Visualization}
 % \begin{center}
-% \includegraphics[height=0.9\textheight]{figs/fractal10}
+% \includegraphics[height=0.7\textheight]{figs/fractal10}
 % \end{center}
 % \end{frame}
 \begin{frame}
 \frametitle{Fractals: Ferns}
 \framesubtitle{Growth}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal11}
+\includegraphics[height=0.7\textheight]{figs/fractal11}
 \end{center}
 \end{frame}
 \begin{frame}
 \frametitle{Fractals: Big Trees}
 \framesubtitle{Growth}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal12}
+\includegraphics[height=0.7\textheight]{figs/fractal12}
 \end{center}
 \end{frame}
 
@@ -1003,49 +1000,49 @@ molecular}
 % \frametitle{Fractals: lightning}
 % \framesubtitle{Formation}
 % \begin{center}
-% \includegraphics[height=0.9\textheight]{figs/fractal14}
+% \includegraphics[height=0.7\textheight]{figs/fractal14}
 % \end{center}
 % \end{frame}
 % \begin{frame}
 % \frametitle{Fractals: cauliflower}
 % \framesubtitle{Structure}
 % \begin{center}
-% \includegraphics[height=0.9\textheight]{figs/fractal15}
+% \includegraphics[height=0.7\textheight]{figs/fractal15}
 % \end{center}
 % \end{frame}
 % \begin{frame}
 % \frametitle{Fractals: mountain}
 % \framesubtitle{Formation}
 % \begin{center}
-% \includegraphics[height=0.9\textheight]{figs/fractal16}
+% \includegraphics[height=0.7\textheight]{figs/fractal16}
 % \end{center}
 % \end{frame}
 % \begin{frame}
 % \frametitle{Fractals: mountain}
 % \framesubtitle{Visualization}
 % \begin{center}
-% \includegraphics[height=0.9\textheight]{figs/fractal19}
+% \includegraphics[height=0.7\textheight]{figs/fractal19}
 % \end{center}
 % \end{frame}
 \begin{frame}
 \frametitle{Fractals: Norwegian rivers}
 \framesubtitle{Structure}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal17}
+\includegraphics[height=0.7\textheight]{figs/fractal17}
 \end{center}
 \end{frame}
 \begin{frame}
 \frametitle{Fractals: waterfalls}
 \framesubtitle{Pattern}
 \begin{center}
-\includegraphics[height=0.9\textheight]{figs/fractal18}
+\includegraphics[height=0.7\textheight]{figs/fractal18}
 \end{center}
 \end{frame}
 % \begin{frame}
 % \frametitle{Fractals: coastlines}
 % \framesubtitle{Structure}
 % \begin{center}
-% \includegraphics[height=0.9\textheight]{figs/fractal20}
+% \includegraphics[height=0.7\textheight]{figs/fractal20}
 % \end{center}
 % \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1063,8 +1060,8 @@ Things to notice:
   \item still think of the $x$-$y$ plane, but now it's in $\mathbb{C}^1$
   instead of $\mathbb{R}^2$
   \item $f(z) = z^2 + 1$ has two roots: $z_{1,2} = \pm i$
-  \item $f(z) = z^3 + 1$ has three roots: $z_{1} = 1$, $z_{2,3}=\frac{-1\pm i \sqrt{3}}{2}$
-  \item $f(z) = z^4 + 1$ has four roots: $z_{1,2} = \pm1$, $z_{3,4}=\pm i$
+  \item $f(z) = z^3 + 1$ has three roots: $z_{1} = -1$, $z_{2,3}=\frac{1\pm i \sqrt{3}}{2}$
+  \item $f(z) = z^4 + 1$ has four roots: $z=\frac{\pm 1\pm i}{\sqrt{2}}$
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1091,7 +1088,7 @@ How to make fractal patterns:
             $$ \frac{df}{dz} = 3z^2$$
         \item The Newton method does not change at all 
             $$z_{k+1} = z_{k} - f(z_k)/f'(z_k) $$
-        \item To make a fractal, you mesh the Complex plain very finely. 
+        \item To make a fractal, you mesh the complex plane very finely. 
         \item Track where each point in the mesh converges to.
     \end{itemize}
 \end{frame}
@@ -1124,7 +1121,7 @@ How to make fractal patterns:
 %%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Extra Topic: Higher Dimensions}
 %%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Root-fining in higher dimensions}
+\begin{frame}{Root-finding in higher dimensions}
     \begin{itemize}
         \item When $x$ is in 1D, root finding $f(x)=0$ is easy \\
              \raisebox{-\height}{\includegraphics[scale=0.18]{figs/root.png}}
@@ -1199,7 +1196,7 @@ Each derivative is evaluated at $\mathbf{x}_k$. \\
 Example:
 \[
 \mathbf{f}(\mathbf{x}) = \begin{bmatrix}
-\sin(x) + y  - 4\\
+\sin(x) + y  + 4\\
 x^2 - xy
 \end{bmatrix}, \qquad 
 \mathbf{J}_{\mathbf{f}}(\mathbf{x}) = \begin{bmatrix}
@@ -1218,7 +1215,7 @@ Solve (using Gaussian elimination, CG, etc...)
 \[
 \mathbf{J}_{\mathbf{f}}(\mathbf{x}_k) \mathbf{h}_{k} =  -\mathbf{f}(\mathbf{x}_k)
 \]
-and then set $\mathbf{x}_{k+1} = \mathbf{x}_{k} + \mathbf{h}_{k} $.
+and then set $\mathbf{x}_{k+1} = \mathbf{x}_{k} + \mathbf{h}_{k} $. (We never form the inverse.)
 
 \vspace{3ex}
 
@@ -1228,12 +1225,12 @@ Example with initial guess $\mathbf{x}_0 = [1,-2]^T$ :
 0.54& 1\\
 4 & -1
 \end{bmatrix} \mathbf{h}_0 = \begin{bmatrix}
--2.8\\
+-2.84\\
 -3
 \end{bmatrix}
 \]
 
-We get $\mathbf{h}_0  = [-1.2, -2.1]^T$ and so
+We get $\mathbf{h}_0  \approx [-1.29, -2.15]^T$ and so
 \[
 \mathbf{x}_1 = 
 \begin{bmatrix}
@@ -1241,12 +1238,12 @@ We get $\mathbf{h}_0  = [-1.2, -2.1]^T$ and so
 -2
 \end{bmatrix} + 
 \begin{bmatrix}
--1.2\\
--2.1
+-1.29\\
+-2.15
 \end{bmatrix}
 = \begin{bmatrix}
--0.2\\
--4.1
+-0.29\\
+-4.15
 \end{bmatrix}
 \]
 \end{frame}
@@ -1267,7 +1264,7 @@ The method:
 
 \method{Newton's Method}
 {Nonlinear problem $\textbf{F}(\textbf{x})=\textbf{0}$, initial guess $\textbf{x}_0$}
-{Approximate root $\textbf{x*}$}
+{Approximate root $\textbf{x}_*$}
 {Generalized version of the 1D Newton's Method}
     
 \end{frame}

@@ -1,10 +1,11 @@
 \documentclass[10pt]{beamer}
 % \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 
 
 \title[Math/CS 375]{Lecture 04 - C}
 \subtitle{\S 3.3 Secant Method}
+\author[Takahashi]{T. Takahashi}
 
 \begin{document}
 % -------------------------------------------------
@@ -273,9 +274,9 @@ f'(x)
 \begin{frame}{Iterations}
 
 \begin{itemize}
-\item[\textbf{1.}] Suppose you have a sequence $x_k$ that converges to $x^*$\\
+\item[\textbf{1.}] Suppose you have a sequence $x_k$ that converges to $x_*$\\
 $$
-x_k,\; x_{k+1}, \; x_{k+2},\;\dots ,\; x^*
+x_k,\; x_{k+1}, \; x_{k+2},\;\dots ,\; x_*
 $$
 \item[\textbf{2.}] Suppose you keep $f(x_{k-1})$ in memory as you compute $f(x_k)$
 \[
@@ -584,7 +585,7 @@ coordinates {(1.4,0)};
 
 \only<1>{
 $$
-\text{1. Start with a bracket } [x_0,x_1]
+\text{1. Start with two initial guesses } x_0,\, x_1
 $$
 }
 
@@ -623,26 +624,25 @@ $$
 Newton: 
 \begin{itemize}
     \item First find the derivative: $f'(x)= 2x-3$
-    \item One iteration 
+    \item One iteration, using $f(1)=-1$ and $f'(1)=-1$
     $$
-    x_1 = x_0-\frac{f(x_0)}{f'(x_0)} = 1 - \frac{-1}{-5} = \frac{6}{5}.
+    x_1 = x_0-\frac{f(x_0)}{f'(x_0)} = 1 - \frac{-1}{-1} = 0.
     $$    
 \end{itemize}
-Secant
+Secant: 
 \begin{itemize}
-    \item One iteration 
+    \item One iteration, using $f(1)=-1$ and $f(5)=11$
     $$
-    x_2 = x_1-f(x_0)\frac{x_1-x_0}{f(x_1)-f(x_0)} = 1 - (-1)\frac{5-1}{11+1} = 1+\frac{1}{3}=\frac{4}{3}.
+    x_2 = x_1-f(x_1)\frac{x_1-x_0}{f(x_1)-f(x_0)} = 5 - 11\,\frac{5-1}{11+1} = 5-\frac{11}{3}=\frac{4}{3}.
     $$    
 \end{itemize}
+\small (The roots are $\frac{3\pm\sqrt5}{2}\approx 0.38,\ 2.62$)
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Error Analysis}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Convergence Rate}
-
-\begin{itemize}
+\begin{frame}[shrink]{Convergence Rate}
 
 \begin{block}{Goal}
 Determine the convergence order $r$ satisfying
@@ -653,16 +653,17 @@ C|e_k|^r.
 \]
 \end{block}
 
+\begin{itemize}
 \item We will use the following theorem
 \begin{theorem}
     The error $e_k = x_* - x_k$ for secant method satisfies 
-        $$ e_{k+1} = -\frac{1}{2} \left( \frac{f''(\xi_n)}{f'(\zeta_n)} \right) e_k e_{k-1}$$
+        $$ e_{k+1} = -\frac{1}{2} \left( \frac{f''(\xi_k)}{f'(\zeta_k)} \right) e_k e_{k-1}$$
 We will not prove this. See book NMC7 pg. 144
 \end{theorem}
 \vspace{5mm}
-    \item We can simplify the theorem
+    \item Near the root, the factor in front is roughly constant, so
     $$
-    |e_{k+1}| = K|e_k||e_{k-1}|
+    |e_{k+1}| \approx K|e_k||e_{k-1}|, \qquad K\approx\left|\frac{f''(x_*)}{2f'(x_*)}\right|
     $$
 \end{itemize}
 
@@ -697,7 +698,7 @@ C|e_{k-1}|^r.
 \item[4.]<2->Substitute old error into the theorem equation
 \[
 |e_{k+1}|
-=
+\approx
 K|e_k||e_{k-1}| 
 \]
 to obtain 
@@ -774,14 +775,14 @@ Secant is faster than bisection but slower than Newton.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Experimental Approach}
+\begin{frame}[shrink]{Experimental Approach}
 
 \begin{block}{Make a Table}
     
 \begin{enumerate}
     \item Calculate a sequence of errors $e_0$, $e_1$, $\dots$, $e_k$,$\dots$
 
-    \item Calculate a table of error ratios with $k$ and $e^{k+1}/e_{k}^r$
+    \item Calculate a table of error ratios with $k$ and $e_{k+1}/e_{k}^r$
 
     \item Numbers should be roughly constant
 \end{enumerate}
@@ -797,6 +798,9 @@ Secant is faster than bisection but slower than Newton.
      \frac{e_{k+1}}{e_k} \approx \left(\frac{e_k}{e_{k-1}}\right)^r
     $$
     \item Solve for $r$
+    $$
+     r \approx \frac{\log(e_{k+1}/e_k)}{\log(e_k/e_{k-1})}
+    $$
 \end{itemize}
 
     
@@ -824,7 +828,7 @@ Secant is faster than bisection but slower than Newton.
 
 \end{frame}
 
-\begin{frame}{Revisit Example}{Bisection}
+\begin{frame}[shrink]{Revisit Example}{Bisection}
 
 \textbf{Bisection:}
 \begin{center}
@@ -866,7 +870,7 @@ At iteration $51$, $\operatorname{fl}(f(x_{mid}))=0$.
   \small
     \renewcommand{\arraystretch}{1.3}
     \begin{tabular}{cccc}
-    $k$ &    $x_k$     & $f'(x_k)$  &   $f(x)$                   \\ \hline
+    $k$ &    $x_k$     & $f'(x_k)$  &   $f(x_k)$                   \\ \hline
      0  &  3           & 0.83975005 & -0.44224957                \\
      1  &  3.52664429  & 0.85612976 &  0.00450679                \\
      2  &  3.52138015  & 0.85598641 &  $3.771\times 10^{-7}$   \\
@@ -883,7 +887,7 @@ At iteration $51$, $\operatorname{fl}(f(x_{mid}))=0$.
         1  &  3           & 3.51734262 & $-0.00345547$               \\
         2  &  3.51734262  & 3.52141665 & $0.00003163 $              \\
         3  &  3.52141665  & 3.52137970 & $-2.034\times 10^{-9}$  \\
-        4  &  3.52137959  & 3.52137971 & $-1.332\times 10^{-15}$ \\
+        4  &  3.52137970  & 3.52137971 & $-1.332\times 10^{-15}$ \\
         5  &  3.52137971  & 3.52137971 &  0.0                      \\
         \end{tabular}
 \end{center}
@@ -968,7 +972,7 @@ advantages and disadvantages.
 \bigskip
 
 \begin{block}{Idea 2}
-    Make an algorithm that is able to find complex roots and handle roots with multiple zeros. - \textbf{companion matrix method}
+    Make an algorithm that is able to find complex roots and handle roots with multiplicity greater than one. - \textbf{companion matrix method}
 \end{block}
     
 \end{frame}
@@ -1044,7 +1048,7 @@ Can we get the speed of Secant with the reliability of Bisection?
 
 
 \vspace{3ex}
-In Matlab, use the built-in function \texttt{fzero()}
+In MATLAB, use the built-in function \texttt{fzero()}
 \begin{lstlisting}[language=matlab]
 r = fzero(fun,x0)
 r = fzero(fun,x0,options)
@@ -1186,7 +1190,7 @@ r = 3.5214
 \begin{frame}[fragile]{Another \texttt{fzero} example}
 
 \question{
-    How well does \texttt{fzero} handle multiple zeros?
+    How well does \texttt{fzero} handle a high-degree polynomial?
 }
 
 \begin{itemize}
@@ -1194,13 +1198,13 @@ r = 3.5214
         \begin{equation*}
           f(x) = x^{10} - 1
         \end{equation*}
-    \item Solution: $x=\pm 1$\\[3mm]
+    \item Real solutions: $x=\pm 1$\\[3mm]
 \begin{lstlisting}[language=matlab]
 >> f = @(x)x.^10 - 1;
 >>  options = optimset('display','iter');
 >> [x,fx]=fzero(f,0.5,options)
 \end{lstlisting}
-    \item It take \underline{35 iterations}! 
+    \item It takes \underline{35 iterations}! 
 \end{itemize}
 \end{frame}
 
@@ -1236,7 +1240,7 @@ For example, for a cubic polynomial:
 
 \begin{frame}[shrink]{\texttt{roots} - How it works}
 \begin{itemize}
-    \item Consider the matrix
+    \item Consider the matrix (the \textbf{companion matrix} of a monic polynomial of degree 4)
     \begin{equation*}
         A = \begin{bmatrix} 0 & 1 & 0 & 0 \\
                             0 & 0 & 1 & 0 \\
@@ -1261,7 +1265,7 @@ For example, for a cubic polynomial:
 
 \begin{frame}[fragile,shrink]{\texttt{roots} - Examples}
 
-Come examples
+Some examples
 \begin{align*}
     f_1(x) &= x^2 -  3x +  2    \qquad \text{two real roots}\\
     f_2(x) &= x^2 - 10x + 25    \qquad \text{repeated roots}\\

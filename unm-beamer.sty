@@ -1,0 +1,444 @@
+%% =====================================================================
+%%  unm-beamer.sty
+%%  Shared Beamer style for UNM Math & Stat slides
+%%  (Boadilla theme, UNM palette, custom boxes, math shortcuts)
+%% =====================================================================
+%%
+%%  QUICK START
+%%  -----------
+%%  1. Put this file next to your .tex file (or in your texmf tree).
+%%  2. In your .tex file:
+%%
+%%        \documentclass{beamer}          % or [handout]{beamer}
+%%        \usepackage{unm-beamer}         % options: nomedia, nofonts, nonav
+%%        \title{My Talk}
+%%        \author{Your Name}              % NOT set here -- set your own
+%%        \begin{document}
+%%        \begin{frame}{Hello}
+%%          \keyidea{Boxes are one-liners.}
+%%        \end{frame}
+%%        \end{document}
+%%
+%%  3. Compile with pdfLaTeX (recommended; LuaLaTeX/XeLaTeX also work,
+%%     but the Euler/Palatino math fonts are skipped there).
+%%
+%%  OPTIONS
+%%  -------
+%%    nomedia  Do not load media9 / multimedia / pdfpc (video support).
+%%    nofonts  Do not load pxfonts + eulervm (use Beamer's default fonts).
+%%    nonav    Hide Beamer's navigation symbols (bottom-right corner).
+%%
+%%  CONTENTS
+%%  --------
+%%    0. Options
+%%    1. Packages
+%%    2. Colors
+%%    3. Title-slide defaults
+%%    4. Theme and presentation/handout modes
+%%    5. Code listings (MATLAB)
+%%    6. Math shortcuts
+%%    7. Layout helpers      \cols  \sectionframe  \red  \xxcancel
+%%    8. Boxes               \define  \keyidea  \question  \method
+%%
+%%  CONVENTIONS (please follow when editing)
+%%  ----------------------------------------
+%%    * Colors:   snake_case names (main_bg, dark_fg, ex_color, ...).
+%%    * Macros:   short lowercase names; internal helpers use the prefix
+%%                \unm@ so they cannot clash with your own macros.
+%%    * Every new macro gets a "usage:" comment right above it.
+%%    * Use \newcommand (not \renewcommand) so a name clash is reported
+%%      instead of silently overwriting something.
+%%    * Slides that need a macro the group doesn't share belong in the
+%%      slides' own preamble, not here.
+%%
+%%  CHANGE LOG (newest first; add a line when you edit)
+%%  ---------------------------------------------------
+%%    2026-12-05  v1.0  First packaged version: options, conditional
+%%                      logo, box helper, fixes noted in the code.
+%% =====================================================================
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{unm-beamer}[2026/12/05 v1.0 UNM Beamer style]
+
+% This file only makes sense on top of the beamer class.
+\@ifclassloaded{beamer}{}{%
+  \PackageError{unm-beamer}{Load this package with \string\documentclass{beamer}}{}%
+}
+
+
+% =====================================================================
+% 0. Options
+% =====================================================================
+\newif\ifunm@media \unm@mediatrue    % load video packages?
+\newif\ifunm@fonts \unm@fontstrue    % load Palatino/Euler fonts?
+\newif\ifunm@nav   \unm@navtrue      % show navigation symbols?
+
+\DeclareOption{nomedia}{\unm@mediafalse}
+\DeclareOption{nofonts}{\unm@fontsfalse}
+\DeclareOption{nonav}{\unm@navfalse}
+\DeclareOption*{\PackageWarning{unm-beamer}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+
+
+% =====================================================================
+% 1. Packages
+% =====================================================================
+
+% ---- Encoding and fonts ---------------------------------------------
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage[T1]{fontenc}
+  \ifunm@fonts
+    \RequirePackage{pxfonts}   % Palatino-style text + math symbols
+    \RequirePackage{eulervm}   % Euler math letters (loaded last, so it wins)
+  \fi
+\fi
+
+% ---- Math -------------------------------------------------------------
+% (beamer already loads amsmath, amssymb, amsthm)
+\RequirePackage{mathtools}     % amsmath extensions: dcases, \DeclarePairedDelimiter
+\RequirePackage{systeme}       % systems of equations: \systeme{x+y=1, x-y=0}
+
+% ---- Graphics and plotting -------------------------------------------
+\RequirePackage{graphicx}      % \includegraphics
+\RequirePackage{tikz}
+\usetikzlibrary{backgrounds}                      % background layers
+\usetikzlibrary{positioning, calc}                % node placement, coordinate math
+\usetikzlibrary{shapes.geometric, arrows.meta}    % node shapes, arrow tips
+\usetikzlibrary{automata}                         % state diagrams
+\RequirePackage{pgfplots}
+\usepgfplotslibrary{fillbetween}                  % shade regions between curves
+\pgfplotsset{compat=1.18}                         % keep results stable across versions
+
+% ---- Text effects ----------------------------------------------------
+\RequirePackage{soul}                % \st{strikeout}, \hl{highlight}
+\RequirePackage[normalem]{ulem}      % \sout, \uwave; [normalem] keeps \emph italic
+\RequirePackage{cancel}              % \cancel{x} in math
+\RequirePackage{pifont}              % \ding{51} check marks etc.
+
+% ---- Verbatim and code -----------------------------------------------
+% NOTE: frames containing verbatim/listings must be [fragile]:
+%       \begin{frame}[fragile] ... \end{frame}
+\RequirePackage{listings}
+\RequirePackage{alltt}
+\RequirePackage{fancyvrb}
+
+% ---- Layout and tables -----------------------------------------------
+\RequirePackage{multicol}
+\RequirePackage{multirow}
+\RequirePackage{array}
+\RequirePackage{pdfpages}            % \includepdf, insert pages from a PDF
+
+% ---- Video / media ---------------------------------------------------
+\ifunm@media
+  \RequirePackage{media9}            % embedded video, plays in Acrobat
+  \RequirePackage{multimedia}        % Beamer's \movie, \hyperlinkmovie
+  \RequirePackage{pdfpc}             % notes for pdfpc: run `pdfpc slides.pdf`
+\fi
+
+
+% =====================================================================
+% 2. Colors
+% =====================================================================
+
+% ---- UNM palette (raw colors; use these for figures and TikZ) ---------
+\definecolor{mesa}{RGB}{214, 164, 97}    % mesa brown
+\definecolor{chile}{RGB}{168, 170, 25}   % green chile
+\definecolor{dusk}{RGB}{138, 56, 124}    % deep dusk purple
+\definecolor{cherry}{RGB}{186, 12, 47}   % cherry red
+\definecolor{sunset}{RGB}{237, 139, 0}   % Sandia sunset amber
+
+% ---- Theme roles (change these to re-skin the whole deck) -------------
+\definecolor{main_bg}{RGB}{214, 164, 97}   % header/footer + block-title fill
+\definecolor{dark_fg}{RGB}{70, 80, 85}     % text on light fills
+\definecolor{light_fg}{RGB}{225, 225, 225} % text on dark fills
+
+% ---- Box colors (one per box type in section 8) ----------------------
+\definecolor{ex_color}{RGB}{0, 122, 134}       % example blocks
+\definecolor{key_color}{RGB}{255, 49, 49}      % \keyidea
+\definecolor{method_color}{RGB}{0, 190, 0}     % \method
+\definecolor{def_color}{RGB}{255, 255, 100}    % \define
+\definecolor{question_color}{RGB}{51, 51, 255} % \question
+\definecolor{alert_color}{RGB}{160, 0, 0}      % alert blocks
+
+% ---- Code-listing colors (used in section 5) --------------------------
+\definecolor{mygray}{rgb}{0.95, 0.95, 0.95}
+\definecolor{mygreen}{RGB}{0, 128, 19}
+\definecolor{mylilas}{RGB}{167, 9, 245}
+
+
+% =====================================================================
+% 3. Title-slide defaults
+% =====================================================================
+% Anything here is only a DEFAULT: set the same command in your own
+% .tex file (after \usepackage{unm-beamer}) to override it.
+
+% Author is deliberately NOT set here. In your .tex file:
+%     \author[Short Name]{Full Name}
+% \author[Takahashi]{T. Takahashi}
+
+\institute[UNM]{%
+  Department of Mathematics and Statistics\\
+  University of New Mexico}
+
+\date{}   % empty date; use \date{\today} in your file if you want one
+
+% Logo (bottom-right corner of every slide). Only used if the file
+% exists, so a missing figs/logo.png no longer stops compilation.
+% Override in your .tex file with \logo{...} or \logo{}.
+\IfFileExists{figs/logo.png}{%
+  \logo{\includegraphics[scale=0.10]{figs/logo.png}}%
+}{%
+  \PackageInfo{unm-beamer}{figs/logo.png not found; slides will have no logo}%
+}
+
+
+% =====================================================================
+% 4. Theme and presentation / handout modes
+% =====================================================================
+% Pick the mode with the class option:
+%     \documentclass{beamer}             -> presentation
+%     \documentclass[handout]{beamer}    -> handout (black-and-white friendly)
+
+\mode<presentation>{
+  \usetheme{Boadilla}
+  \usefonttheme[onlymath]{serif}   % serif math, sans-serif text
+  \setbeamercovered{invisible}     % hidden overlay items take no color
+}
+
+\mode<handout>{
+  \usetheme{Boadilla}
+  \usecolortheme{whale}                 % print-friendly colors
+  \setbeamercolor{frametitle}{fg=black}
+  \usefonttheme[onlymath]{serif}
+  \setbeamercovered{invisible}
+}
+
+% ---- Colors for the presentation mode only ------------------------
+\mode<presentation>{
+  \setbeamercolor{structure}{fg=dark_fg}
+
+  % header / footer bars
+  \setbeamercolor{palette primary}{fg=dark_fg, bg=main_bg!90}
+  \setbeamercolor{palette secondary}{fg=dark_fg, bg=main_bg!70}
+  \setbeamercolor{palette tertiary}{fg=dark_fg, bg=main_bg!90}
+  \setbeamercolor{palette quaternary}{fg=dark_fg, bg=main_bg}
+  \setbeamercolor{titlelike}{parent=palette quaternary}
+
+  % sidebar (only matters for sidebar themes)
+  \setbeamercolor{sidebar}{bg=main_bg!70}
+  \setbeamercolor{palette sidebar primary}{fg=dark_fg}
+  \setbeamercolor{palette sidebar secondary}{fg=dark_fg!75}
+  \setbeamercolor{palette sidebar tertiary}{fg=dark_fg!75}
+  \setbeamercolor{palette sidebar quaternary}{fg=dark_fg}
+
+  % no separator lines in the header/footer
+  \setbeamercolor*{separation line}{}
+  \setbeamercolor*{fine separation line}{}
+
+  % plain \begin{block}
+  \setbeamercolor{block body}{parent=normal text, use=block title, bg=block title.bg!25!bg}
+  \setbeamercolor{block title}{fg=dark_fg, bg=main_bg}
+
+  % \begin{alertblock}
+  \setbeamercolor{block title alerted}{fg=light_fg, bg=alert_color}
+  \setbeamercolor{block body alerted}{fg=black, bg=alert_color!25}
+
+  % \begin{exampleblock}  (also used by \begin{example})
+  \setbeamercolor{block title example}{fg=light_fg, bg=ex_color}
+  \setbeamercolor{block body example}{fg=black, bg=ex_color!25}
+}
+
+\ifunm@nav\else
+  \setbeamertemplate{navigation symbols}{}   % option `nonav`
+\fi
+
+
+% =====================================================================
+% 5. Code listings (MATLAB)
+% =====================================================================
+% usage:  \begin{frame}[fragile]
+%           \begin{lstlisting}
+%           x = linspace(0, 1, 100);
+%           \end{lstlisting}
+%         \end{frame}
+% Inline code: \lstinline|x = A\b| or the bold-mono macro \cmd{ode45}.
+% To switch language for one listing: \begin{lstlisting}[language=Python]
+\lstset{
+  language=Matlab,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{mygreen},
+  stringstyle=\color{mylilas},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=5pt,
+  backgroundcolor=\color{mygray},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  frame=single,
+  tabsize=4,
+  captionpos=b,
+  breaklines=true,
+  breakatwhitespace=false,
+  escapeinside={\%*}{*)}      % LaTeX inside code:  %* $x^2$ *)
+}
+
+
+% =====================================================================
+% 6. Math shortcuts
+% =====================================================================
+% All of these work in text mode too (\ensuremath).
+
+% ---- Bold vectors / matrices:  \vx -> bold x ---------------------------
+% To add one:  \newcommand{\vq}{\ensuremath{\mathbf{q}}}
+\newcommand{\vb}{\ensuremath{\mathbf{b}}}
+\newcommand{\vc}{\ensuremath{\mathbf{c}}}
+\newcommand{\vd}{\ensuremath{\mathbf{d}}}
+\newcommand{\ve}{\ensuremath{\mathbf{e}}}
+\newcommand{\vf}{\ensuremath{\mathbf{f}}}
+\newcommand{\vg}{\ensuremath{\mathbf{g}}}
+\newcommand{\vp}{\ensuremath{\mathbf{p}}}
+\newcommand{\vr}{\ensuremath{\mathbf{r}}}
+\newcommand{\vu}{\ensuremath{\mathbf{u}}}
+\newcommand{\vv}{\ensuremath{\mathbf{v}}}
+\newcommand{\vw}{\ensuremath{\mathbf{w}}}
+\newcommand{\vx}{\ensuremath{\mathbf{x}}}
+\newcommand{\vy}{\ensuremath{\mathbf{y}}}
+\newcommand{\vz}{\ensuremath{\mathbf{z}}}
+\newcommand{\vA}{\ensuremath{\mathbf{A}}}
+\newcommand{\vB}{\ensuremath{\mathbf{B}}}
+\newcommand{\vU}{\ensuremath{\mathbf{U}}}
+
+% ---- Calligraphic ------------------------------------------------------
+% usage: \mO(n^2)  -> big-O;   \mF -> script F
+\newcommand{\mO}{\ensuremath{\mathcal{O}}}
+\newcommand{\mF}{\ensuremath{\mathcal{F}}}
+
+% ---- Numerical analysis ------------------------------------------------
+% usage: \fl(x + y)       floating-point rounding
+%        \epsm            machine epsilon
+%        \rank{A}         rank
+\newcommand{\fl}{\ensuremath{\operatorname{fl}}}
+\newcommand{\epsm}{\ensuremath{\varepsilon_m}}
+\newcommand{\rank}[1]{\ensuremath{\mathrm{rank}(#1)}}
+
+% ---- Norms and friends -------------------------------------------------
+% usage: \norm{x}      fixed size  (original behavior)
+%        \abs{x}       \abs*{\frac12} grows with its contents
+%        \inner{x,y}   angle brackets, also \inner*{...}
+\newcommand{\norm}[1]{\ensuremath{\|#1\|}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+
+% ---- Number sets ---------------------------------------------------------
+% \providecommand: skipped if your class already defines them.
+\providecommand{\R}{\ensuremath{\mathbb{R}}}
+\providecommand{\C}{\ensuremath{\mathbb{C}}}
+\providecommand{\N}{\ensuremath{\mathbb{N}}}
+\providecommand{\Z}{\ensuremath{\mathbb{Z}}}
+\providecommand{\Q}{\ensuremath{\mathbb{Q}}}
+
+% ---- Misc --------------------------------------------------------------
+% \matdim{m}{n} -> m x n         \cmd{name} -> bold monospace (code names)
+\newcommand{\matdim}[2]{\ensuremath{#1\times#2}}
+\newcommand{\cmd}[1]{{\normalfont\ttfamily\bfseries #1}}
+
+
+% =====================================================================
+% 7. Layout helpers
+% =====================================================================
+
+% Red text.   usage: \red{important}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+
+% Two columns, each 45% of the text width.
+% usage: \cols{left text}{\includegraphics[width=\linewidth]{fig.png}}
+%        \cols[T]{...}{...}      top-aligned (default is centered; also [b])
+\newcommand{\cols}[3][c]{%
+  \begin{columns}[#1]
+    \begin{column}{0.45\textwidth}
+      #2
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      #3
+    \end{column}
+  \end{columns}%
+}
+
+% Section divider slide; does not use up a slide number.
+% usage: \sectionframe{Part II: Stability}
+\newcommand{\sectionframe}[1]{%
+  \addtocounter{framenumber}{-1}%
+  \begin{frame}
+    \begin{block}{}
+      \begin{center}
+        \huge #1
+      \end{center}
+    \end{block}
+  \end{frame}%
+}
+
+% Cross out a term on a later overlay.
+% usage: \xxcancel{x}        cancels on slide 2 (default)
+%        \xxcancel<3>{x}     cancels on slide 3
+% \vphantom keeps the line height from jumping when \cancel appears.
+\newcommand<>{\unm@xxcancel}[1]{%
+  \alt#2{\cancel{#1}\vphantom{#1}}{#1}%
+}
+\newcommand{\xxcancel}{%
+  \@ifnextchar<{\unm@xxcancel}{\unm@xxcancel<2>}%
+}
+
+
+% =====================================================================
+% 8. Boxes
+% =====================================================================
+% Each box is a Beamer `block` with its own colors. The shared helper
+% \unm@box does the work, and wraps it in a group so one box's colors
+% never leak into the next plain \begin{block} on the same frame.
+%
+% Built-in Beamer boxes that follow the theme colors above:
+%     \begin{block}{Title} ... \end{block}
+%     \begin{exampleblock}{Title} ... \end{exampleblock}
+%     \begin{alertblock}{Title} ... \end{alertblock}
+%     \begin{example} ... \end{example}      (title "Example")
+
+% \unm@box{title}{title text color}{box color}{content}
+\newcommand{\unm@box}[4]{%
+  \begingroup
+    \setbeamercolor{block title}{use=structure, fg=#2, bg=#3}
+    \setbeamercolor{block body}{use=structure, fg=black, bg=#3!25}
+    \begin{block}{#1}
+      #4
+    \end{block}
+  \endgroup
+}
+
+% usage: \define{Convergence}{A sequence $x_n$ converges to ...}
+\newcommand{\define}[2]{\unm@box{Definition: #1}{dark_fg}{def_color}{#2}}
+
+% usage: \keyidea{Errors accumulate, so order matters.}
+\newcommand{\keyidea}[1]{\unm@box{Key Idea}{light_fg}{key_color}{#1}}
+
+% usage: \question{Why does the method fail for $h$ too small?}
+\newcommand{\question}[1]{\unm@box{Question}{light_fg}{question_color}{#1}}
+
+% usage: \method{Newton}{$f$, $x_0$}{root of $f$}{follow the tangent line}
+\newcommand{\method}[4]{%
+  \unm@box{Method: #1}{dark_fg}{method_color}{%
+    \begin{itemize}
+      \item \textbf{Given}: #2
+      \item \textbf{Output}: #3
+      \item \textbf{Idea}: #4
+    \end{itemize}%
+  }%
+}
+
+% To add your own box type, copy a line above, e.g.
+%   \newcommand{\warning}[1]{\unm@box{Warning}{light_fg}{cherry}{#1}}
+
+\endinput

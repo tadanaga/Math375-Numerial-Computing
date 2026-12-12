@@ -1,10 +1,10 @@
 \documentclass[10pt]{beamer}
-% \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \title[Math/CS 375]{Lecture 04 - A}
 \subtitle{\S 3.1 Nonlinear Problems and the Bisection Method}
+\author[Takahashi]{T. Takahashi}
 
 \begin{document}
 % -------------------------------------------------
@@ -27,19 +27,19 @@ We will answer these questions:\\[3mm]
 \begin{frame}{Linear vs. Nonlinear}
 \begin{itemize}
     \item We can solve a \textbf{Linear problem} $Ax=b$, e.g.
-    \begin{equation}
+    \begin{equation*}
     \begin{cases}
     \phantom{-}2x + 2y = 4 \\
     -3x + 5y = 2
     \end{cases}
-    \end{equation}
+    \end{equation*}
     \item How about this \textbf{nonlinear problem}? 
-    \begin{equation}
+    \begin{equation*}
     \begin{cases}
     x^2 + y = 4 \\
     \cos(x) + y^2 = 2
     \end{cases}
-    \end{equation}
+    \end{equation*}
 
     \question{
     \begin{itemize}
@@ -72,7 +72,7 @@ Difficulty when $f(x)$ is nonlinear:
 \begin{frame}{Strategy: Iterate}
 
 \begin{itemize}
-\item For most nonlinear equations an algebraic “one‐shot” solution \textbf{does not exist}\footnote{Few exceptions: quadratics, cubics, etc.}. Consider solving the equation: 
+\item For most nonlinear equations an algebraic ``one-shot'' solution \textbf{does not exist}\footnote{Few exceptions: polynomials of degree up to four (quadratic, cubic, quartic formulas).}. Consider solving the equation: 
 $$\cos(x) = x$$
 
 
@@ -116,8 +116,8 @@ Root-finding methods:
 
 \begin{frame}{Plotting}
 
-{\question{Nonlinear solvers require an initial guess $x_0$. What can we do get a decent starting point?
-}}
+\question{Nonlinear solvers require an initial guess $x_0$. What can we do to get a decent starting point?
+}
 \begin{itemize}
 
   \item<2-> Just plot the function
@@ -144,7 +144,7 @@ Root-finding methods:
 
 \begin{frame}{Plotting Example}
 \begin{example}
-Obtain an approximate solution $\cos{(x)} = x$ by plotting.
+Obtain an approximate solution to $\cos{(x)} = x$ by plotting.
 \end{example}
 \begin{itemize}
     \item \textbf{Option 1}: Plot $\color{blue}y_1 =  x$ and $\color{mygreen}y_2 = \cos x$ and see where they intersect
@@ -158,7 +158,7 @@ Obtain an approximate solution $\cos{(x)} = x$ by plotting.
 
 % -------------------------------------------------
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Intermediate Value Theorem}
+\begin{frame}[shrink]{Intermediate Value Theorem}
 
 \begin{block}{Intermediate Value Theorem}
 Suppose $f(x)$ is continuous on $[a,b]$. If
@@ -179,8 +179,9 @@ f(a) < 0 < f(b) \implies (f\text{ changes from negative to positive})
 \]
 then there exists at least one point $c\in(a,b)$ such that
 \[
-f(c)=0 \implies (f\text{ root lives somewhere inside }(a,b))
+f(c)=0 \implies (\text{a root of } f \text{ lives somewhere inside }(a,b))
 \]
+(The same holds if $f(a)>0>f(b)$.)
 \end{block}
 
 
@@ -202,7 +203,7 @@ f(c)=0 \implies (f\text{ root lives somewhere inside }(a,b))
 \begin{center}
 \pgfimage[height=4cm]{figs/ch6_bracket}
 \end{center}
-\keyidea{If $f$ changes signs from $a$ to $b$, then a root must exist in between.}
+\keyidea{If a continuous $f$ changes signs from $a$ to $b$, then a root must exist in between.}
 \end{frame}
 % -------------------------------------------------
 \begin{frame}[fragile]{Bracket Algorithm}
@@ -230,7 +231,7 @@ end
 \end{lstlisting}
 \end{frame}
 % -------------------------------------------------
-\begin{frame}[containsverbatim]{How to Check for a Bracket}
+\begin{frame}[fragile]{How to Check for a Bracket}
 
 \begin{block}{Option 1}
 \begin{verbatim}
@@ -252,7 +253,7 @@ end
 \medskip
 Why option 2 is better:
 \begin{itemize}
-    \item \textbf{Efficiency}: The function \texttt{sign()} only considers the sign bit
+    \item \textbf{Efficiency}: No multiplication, it only compares signs
     \item \textbf{Safety}: Avoids potential underflow for small $f(a)*f(b)$
 \end{itemize}
 
@@ -270,7 +271,7 @@ Why option 2 is better:
 \begin{itemize}
     \item For rootfinding, we need a starting point
     \item Plotting is a qualitative approach for preliminary investigation
-    \item Bracketing is quantitative and also works for higher dimensions
+    \item Bracketing is quantitative. Generalizations to higher dimensions exist but are harder
 \end{itemize}
 }
 \end{frame}
@@ -321,8 +322,8 @@ Why option 2 is better:
 % -------------------------------------------------
 \sectionframe{Bisection Method}
 % -------------------------------------------------
-\begin{frame}{High or Low}
-\begin{block}{High or Low Game}
+\begin{frame}{Higher or Lower?}
+\begin{block}{High-Low Game}
 \begin{itemize}
     \item \textbf{Goal:} Guess my number.
     \item \textbf{Rule:} The number is an integer between 1 and 100. You guess a number, and I tell you whether your guess is too low or too high.
@@ -391,11 +392,12 @@ Always maintain the bracket.
 {Approximate solution to $f(x)=0$.}
 {Reduce search interval by half each iteration.}
 \vspace{5mm}
-Why we like bracketing:
+Why we like bisection:
 \begin{itemize}
     \item Easy to implement
     \item Predictable performance 
-    \item A variant of this method can be extended to higher dimensions
+    \item Guaranteed to converge if $f$ is continuous and the bracket is valid
+    \item Variants exist for higher dimensions
 \end{itemize}
 \end{frame}
 
@@ -416,7 +418,7 @@ end
 \begin{itemize}
     \item Use \texttt{sign} to compare the sign of $f(x_m)$ and $f(a)$
     \item If they are the same, let $x_m$ be the new left end
-    \item Otherwise, let $x_m$ be the the right end
+    \item Otherwise, let $x_m$ be the right end
 \end{itemize}
 \end{frame}
 
@@ -445,8 +447,8 @@ Initial bracket: $f(a) = f(3) \approx -0.4422 \mbox{ and } f(b) = f(4) \approx 0
       4 &  3.5         & 3.625      & 3.5625      &  0.03522131 \\
       5 &  3.5         & 3.5625     & 3.53125     &  0.00845016 \\
       6 &  3.5         & 3.53125    & 3.515625    & -0.00492550 \\
-      7 &  3.51625     & 3.53125    & 3.5234375   &  0.00176150 \\
-      8 &  3.51625     & 3.5234375  & 3.51953125  & -0.00158221 \\
+      7 &  3.515625    & 3.53125    & 3.5234375   &  0.00176150 \\
+      8 &  3.515625    & 3.5234375  & 3.51953125  & -0.00158221 \\
       9 &  3.51953125  & 3.5234375  & 3.52148438  &  0.00008959 \\
      10 &  3.51953125  & 3.52148438 & 3.52050781  & -0.00074632 \\
     \end{tabular}
@@ -579,6 +581,33 @@ Start with $a=1$, and $b=5$. $f(a)= -1$ and $f(b)=11$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Error Analysis}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{High-Low Game}
+
+\question{Suppose my number is 1, and you play optimally $\mathrm{floor}(\frac{a+b}{2})$. How many guesses will you need if you play optimally?}
+\onslide<2->{
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c|c|c}
+Iteration & Your Guess & What you deduce \\ \hline
+1 & 50 &  1 to 49 \\
+2 & 25  & 1 to 24 \\
+3 & 12  & 1 to 11 \\
+4 & 6  & 1 to 5 \\
+5 & 3   & 1 to 2 \\
+6 & 2   & 1 \\
+7 & 1   & found it
+\end{tabular}
+
+\vspace{5mm}
+\onslide<3>{
+Number of iterations is related to base-2 logarithms
+$$\log_2(100)\approx 6.6439$$
+\end{center}
+}
+}
+
+\end{frame}
+
 \begin{frame}[shrink]{Analysis of Bisection}
 \begin{itemize}
     \item  Let \(\delta_n\) be the length of the \(n^{\text{th}}\) bracket:
@@ -587,7 +616,7 @@ Start with $a=1$, and $b=5$. $f(a)= -1$ and $f(b)=11$
     \delta_1 &= \frac{1}{2}\,\delta_0 \\
     \delta_2 &= \frac{1}{2}\,\delta_1 = \frac{1}{4}\,\delta_0 \\
              &\ \vdots \\
-    \delta_n &= \left( \frac{1}{2} \right)^n \delta_0 \\
+    \delta_n &= \left( \frac{1}{2} \right)^n \delta_0
 \end{align*}
 \item  Thus, the relative reduction in error is:
 \[
@@ -631,9 +660,9 @@ Example:
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Bisection Error}
 \begin{itemize}
-    \item At iteration \(n\) the true answer must be in the range
+    \item At iteration \(n\) the bracket is $[a_n,b_n]$ with midpoint $c_n=\frac{a_n+b_n}{2}$. The true answer must be in the range
     $$
-        a_n < x* < b_n
+        a_n \leq x_* \leq b_n
     $$
     so the error estimate is
     \[
@@ -656,7 +685,7 @@ Example:
 
 \begin{theorem}
     If the bisection algorithm is applied to $f\in C([a,b])$ where $f(a)f(b)<0$, then after $n$ steps the error estimate is 
-    $$ e_n < \frac{b-a}{2^{n+1}}.$$
+    $$ e_n \leq \frac{b-a}{2^{n+1}}.$$
 \end{theorem}
 \vspace{4mm}
 \begin{itemize}
@@ -683,9 +712,9 @@ Begin by setting error $e_n$ less than tolerance $\epsilon $
 &\phantom{\implies}\frac{b-a}{2^{n+1}}  < 10^{-8}\\
 &\implies\frac{5}{2^{n+1}}  < 10^{-8} \qquad\qquad \mbox{substitute $a$, $b$}\\
 &\implies{2^{-(n+1)}}  < 10^{-8}/5 \qquad\qquad \mbox{divide by 5}\\
-&\implies -(n+1)  < \log_2(10^{-8}/5)) \qquad \mbox{log base 2 both sides}\\
-&\implies n  > -\log_2(10^{-8}/5)) - 1\qquad \mbox{note the inequality flip}\\
-&\implies n > 27.89
+&\implies -(n+1)  < \log_2(10^{-8}/5) \qquad \mbox{log base 2 both sides}\\
+&\implies n  > -\log_2(10^{-8}/5) - 1\qquad \mbox{note the inequality flip}\\
+&\implies n > 27.90
 \end{align*}
 So, want at least $n = 28$ steps for a guarantee.
 \end{frame}
@@ -696,12 +725,12 @@ So, want at least $n = 28$ steps for a guarantee.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Convergence Rate}
 
-{\define{Convergence Rate}{
-Let $e_n = |x^* - x_n|$ be the error of an iterative method. The method is said to converge with rate $r$ if
+\define{Convergence Rate}{
+Let $e_n = |x_* - x_n|$ be the error of an iterative method. The method is said to converge with rate $r$ if
     \begin{equation*}
-      \lim_{n\rightarrow\infty} \frac{|e_{n+1}|}{|e_{n}|^{r}} \leq C 
+      \limsup_{n\rightarrow\infty} \frac{|e_{n+1}|}{|e_{n}|^{r}} \leq C 
     \end{equation*}
-}}
+}
 
 \begin{block}{Special Cases:}
 \begin{itemize}
@@ -717,12 +746,12 @@ Let $e_n = |x^* - x_n|$ be the error of an iterative method. The method is said 
 \begin{itemize}
 
     \item Rule of thumb: convergence rate is $r$ if
-        $$\frac{(new\; error)}{(old\; error)^r} \approx C$$
+        $$\frac{(\text{new error})}{(\text{old error})^r} \approx C$$
     \begin{block}{Linear}
-    $$ \text{If } \frac{new\; error}{old\; error}\approx C, \text{ then convergence is linear}$$
+    $$ \text{If } \frac{\text{new error}}{\text{old error}}\approx C, \text{ then convergence is linear}$$
     \end{block}
     \begin{block}{Quadratic}
-    $$ \text{If } \frac{(new\; error)}{(old\; error)^2}\approx C, \text{ then convergence is quadratic}$$
+    $$ \text{If } \frac{(\text{new error})}{(\text{old error})^2}\approx C, \text{ then convergence is quadratic}$$
     \end{block}
         
 \end{itemize}
@@ -751,14 +780,14 @@ Find the convergence rate for each of the following sequences
 \begin{itemize}
     \item We know the error estimate 
 \[ |e_n| = |x_{*} - c_n | \le \frac{\delta_0}{2^{n+1}}  \]
-\item Thus the ratio of new to old error is 
+\item Thus the ratio of new to old error \emph{bound} is 
 \[
-\frac{|e_{n+1}|}{|e_n|} \approx \frac{\frac{\delta_0}{2^{n+2}} }{\frac{\delta_0}{2^{n+1}} } = \frac{1}{2}
+\frac{\frac{\delta_0}{2^{n+2}} }{\frac{\delta_0}{2^{n+1}} } = \frac{1}{2}
 \]
 \end{itemize}
 \onslide<2>{
 \begin{block}{Convergence Rate}
-Bisection method converges linearly with rate $C=1/2$.
+Bisection method converges linearly with rate $C=1/2$ (in terms of its error bound; the actual error need not decrease at every step).
 \end{block}
 }
 

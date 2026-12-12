@@ -1,9 +1,9 @@
 \documentclass[10pt]{beamer}
-% \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 
 \title{Lecture 01}
 \subtitle{\S 1.1, 1.2 Taylor Series and Convergence}
+\author[Takahashi]{T. Takahashi}
 
 \begin{document}
 % -------------------------------------------------
@@ -40,7 +40,7 @@ We will answer these questions:\\[3mm]
 
 \item 1960s: \textbf{math coprocessors} introduced a separate chip for floating point operations called \textbf{floating-point unit (FPU)}
 
-\item 1980s: CPUs all have an integrated FPU
+\item 1980s: CPUs have integrated FPU
 
 \end{itemize}
 
@@ -143,7 +143,7 @@ where $a_n, a_{n-1}, \ldots, a_1, a_0$ are constants, and $x$ is the variable
 
 {
 \question{
-  If CPUs can only do basic arithmetic, then how do they they calculate transcendentals: $e^{x}$, $cos(x)$, $\sqrt{x}$?
+  If CPUs can only do basic arithmetic, then how do they they calculate transcendentals like $e^{x}$ and $\cos(x)$?
 }
 }
 
@@ -169,11 +169,11 @@ where $a_n, a_{n-1}, \ldots, a_1, a_0$ are constants, and $x$ is the variable
 \end{example}
 \bigskip
 \begin{itemize}
-    \item All derivatives of $y=e^x$ is simply $e^x$
+    \item All derivatives of $y=e^x$ are simply $e^x$
     \item Thus $\frac{(x-c)^n}{n!} f^{(n)}(c)$ = $\frac{(x)^n}{n!} e^0$
     \item Using the Taylor series expansion:
     \begin{align*}
-    e^x &= 1 + (x-0)\cdot 1 + \frac{(x-0)^2}{2~} \cdot 1 + \dots\\
+    e^x &= 1 + (x-0)\cdot 1 + \frac{(x-0)^2}{2!} \cdot 1 + \dots\\
           & = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \frac{x^5}{5!} + \dots
     \end{align*}
 
@@ -206,31 +206,6 @@ where $a_n, a_{n-1}, \ldots, a_1, a_0$ are constants, and $x$ is the variable
 
 \end{itemize}
 \end{frame}
-% -------------------------------------------------
-
-% \begin{frame}{Exponentials}
-
-% \question{What does the computer do when I enter $2^{1.5}$?}
-
-% \begin{itemize}
-% \item Computers use the identity:
-% \[
-% a^b = e^{b \ln(a)}
-% \]
-
-% \item So computing $2^{1.5}$ becomes:
-% \[
-% e^{1.5 \ln(2)}
-% \]
-
-% \begin{itemize}
-%     \item Approximate $c=\ln(2)$ with Taylor
-%     \item Then approximate $e^{1.5 c}$ with Taylor
-% \end{itemize}
-
-% \end{itemize}
-% \vspace{3mm}
-% \end{frame}
 
 % -------------------------------------------------
 \begin{frame}[fragile]{Taylor Approximation}{Implementation}
@@ -346,9 +321,9 @@ If we have a Taylor expansion of the form
 then we have the following error estimate 
 \begin{equation*}
   E_n(x) = \left| R_n(x)\right| =\left|\frac{(x-c)^{n+1}}{(n+1)!}f^{(n+1)}(\xi)\right| \le 
-            \left|\frac{M (x-c)^{n+1})}{(n+1)!}\right|,
+            \left|\frac{M (x-c)^{n+1}}{(n+1)!}\right|,
 \end{equation*}
-where $M$ is a bound $|f^{(n+1)}(x)|\le M$ for all $x$. 
+where $M$ is a bound $|f^{(n+1)}(a)|\le M$ for all $a\in(x,c)$ . 
 \end{block}
 \end{frame}
 % -------------------------------------------------
@@ -370,80 +345,6 @@ where $M$ is a bound $|f^{(n+1)}(x)|\le M$ for all $x$.
 
 \end{frame}
 
-% -------------------------------------------------
-% \begin{frame}{Truncation Error}
-% The Taylor series expansion of $\sin{(x)}$ is 
-% \begin{equation*}
-%   \sin{(x)} = x 
-%   -\frac{x^3}{3!}
-%   +\frac{x^5}{5!}
-%   -\frac{x^7}{7!}
-%   +\frac{x^9}{9!} -\dots
-% \end{equation*}
-% If $x \ll 1$, then the remaining terms are small. Suppose we drop all terms of order $x^7$ and beyond. If we neglect these terms
-% \begin{equation*}
-%   \sin{(x)} = \underbrace{x 
-%   -\frac{x^3}{3!}
-%   +\frac{x^5}{5!}}_{\text{approximation to sin}}
-%   \underbrace{-\frac{x^7}{7!}
-%   +\frac{x^9}{9!} -\dots}_{\text{truncation error}}
-% \end{equation*}
-
-% \begin{block}{Approximation}
-% \begin{itemize}
-%     \item We can approximate $\sin(x) \approx x  -\frac{x^3}{3!} +\frac{x^5}{5!}$
-%     \item We know the error bound $|e| \le \frac{\xi^7}{7!}$
-% \end{itemize}
-% \end{block}
-% \end{frame}
-% -------------------------------------------------
-
-
-
-
-% -------------------------------------------------
-% \begin{frame}
-% \frametitle{Taylor Series: Computations}
-% \begin{itemize}
-%   \item How do we evaluate $f(x) = \frac{1}{1-x}$ computationally?
-%   \item Taylor Series Expansion:
-% \begin{equation*}
-%     f(x) = f(c) + (x-c) f'(c) + \frac{(x-c)^2}{2!} f''(c) + \dots +
-% \frac{(x-c)^n}{n!} f^{(n)}(\xi),
-% \end{equation*}
-%   \item Thus with c = 0
-%   \begin{equation*}
-%   \frac{1}{1-x} = 1 + x + x^2 + x^3 + \dots
-% \end{equation*}
-%   \item Second order approximation:
-%   \begin{equation*}
-%   \frac{1}{1-x} \approx 1 + x + x^2
-% \end{equation*}
-% \end{itemize}
-% \end{frame}
-
-
-
-% -------------------------------------------------
-% -------------------------------------------------
-
-% \begin{frame}{Geometric Series}
-% \begin{block}{Geometric Series}
-%     For $|x|<1$, 
-%         $$f(x) = \frac{1}{1-x} = 1 + x + x^2 + x^3 + \cdots$$
-% \end{block}
-% \begin{itemize}
-%     \item The derivatives are 
-%         $$f^{(n)}(x) = \frac{n!}{(1-x)^{n+1}}$$
-%     \item Therefore, the remainder is 
-%         \begin{align*}
-%             R_n(x) &= \frac{x^{n+1}}{(n+1)!}f^{(n+1)}(\xi) = \frac{x^{n+1}}{(n+1)!} \frac{(n+1)!}{(1-\xi)^{n+2}}\\
-%                    &= \frac{x^{n+1}}{(1-\xi)^{n+2}}
-%         \end{align*}
-% \end{itemize}
-% \end{frame}
-
-% -------------------------------------------------
 % -------------------------------------------------
 
 \begin{frame}{Using the Taylor Inequality}{Part 1}
@@ -492,7 +393,7 @@ How many Taylor terms are required to approximate $e^2$ with an error less than 
     \item By brute force...  $n=16$
         $$\frac{2^{16+1}e^2}{(16+1)!} \approx 2.31 \times 10^{-9}$$
 
-    \item \textbf{Answer:} $n=16$ is enough to guaranty an error less than $2\times 10^{-8}$
+    \item \textbf{Answer:} $n=16$ is enough to guarantee an error less than $2\times 10^{-8}$
 
 \end{itemize}
 \begin{block}{Choosing $n$}
@@ -531,7 +432,7 @@ Choosing $n$ for the Taylor approximation depends on the desired tolerance level
     \item There are 4 different scales to plot this function
     \begin{itemize}
         \item x linear, y linear
-        \item x logarithm, y liner
+        \item x logarithm, y linear
         \item x linear, y logarithm
         \item x logarithm, y logarithm
     \end{itemize}
@@ -617,42 +518,6 @@ Choosing $n$ for the Taylor approximation depends on the desired tolerance level
 \end{tikzpicture}
 \end{center}
 \end{frame}
-
-% -----------------------------------------
-
-% \begin{frame}{What Do We Observe?}
-
-% \begin{itemize}
-% \item Linear-Linear: exponential growth appears curved
-
-% \vspace{2mm}
-
-% \item Linear-Log: 
-% \begin{align*}
-% y &= e^x\\
-% \log(y) &= \log(e^x)\\
-% \log(y) &= x
-% \end{align*}
-% \begin{itemize}
-%     \item Appears as a \textbf{straight line}
-% \end{itemize}
-
-% \vspace{2mm}
-
-% \item Log-Linear: still curved
-
-% \vspace{2mm}
-
-% \item Log-Log: still curved
-% \end{itemize}
-
-% \vspace{4mm}
-
-% \keyidea{
-% Any exponential function $y=ae^{bx}+c$ become linear on a \textbf{log-linear plot}.
-% }
-
-% \end{frame}
 
 % -----------------------------------------
 
@@ -745,28 +610,6 @@ How many Taylor terms are required to approximate $e^2$ with an error less than 
 \sectionframe{Big O Notation}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% \begin{frame}{Errors}
-% \begin{itemize}
-%   \item How do I classify my method?
-%   \item Goal: determine how the error $|f(x) - p_n(x)|$ behaves relative to $n$
-% (and $f$).
-%   \item Goal: determine how the cost of computing $p_n(x)$ behave relative to
-% $n$ (and $f$).
-%   \item for $f(x) = \frac{1}{1-x}$ we have
-% \[
-%   p_n = \sum_{k=0}^{n} x^k = 1 + x + x^2 + \dots
-% \]
-%   \item so
-%     \[
-%     e_n = |f(x) - p_n(x)|
-% \]
-%   \item Is $e_n \sim 1/n^{r}$?
-%   \item Is $e_n \sim 1/\sqrt{n}$?
-%   \item Is $e_n \sim 1/e^n$?
-% \end{itemize}
-% \end{frame}
-% -------------------------------------------------
-
 \begin{frame}{Big O}
 \define{Big-O}{
 Let $g(n)$ be a function of $n$.  Then define
@@ -835,8 +678,7 @@ n\geq n_0,\; 0\leq f(n)\leq cg(n)\}
 % O(n^2)
 \addplot[red,domain=0:10] {x^2};
 \addlegendentry{$\mO(n^2)$}
-% O(sqrt(n))
-\addplot[green,domain=0:10] {x^3};
+\addplot[green!60!black,domain=0:10] {x^3};
 \addlegendentry{$\mO(n^3)$}
 \end{axis}
 \end{tikzpicture}
@@ -1008,7 +850,7 @@ The \textbf{Algebraic Index of Convergence} $\alpha$ is the largest number for w
 \end{itemize}
 
 \define{Exponential Convergence}{
-If the algebraic index $\alpha$ is unbounded (i.e. $a_{n}$ decrease faster than
+If the algebraic index $\alpha$ is unbounded (i.e. $e_{n}$ decrease faster than
 $1/n^{\alpha}$ for any finite $\alpha$), then the sequence converges \textbf{exponentially} (a.k.a. \textbf{spectrally}).
 \bigskip
 
@@ -1034,7 +876,7 @@ A sequence $a_{n}$ has \textbf{supergeometric}, \textbf{geometric}, or \textbf{s
 \[
 \lim_{n\rightarrow\infty} \log(|e_{n}|)/n =
 \begin{cases}
-\infty, & \textnormal{supergeometric}\\
+-\infty, & \textnormal{supergeometric}\\
 constant, & \textnormal{geometric}\\
 0, & \textnormal{subgeometric}\\
 \end{cases}
@@ -1110,9 +952,9 @@ Error vs. $n$ will show up as a straight line on a \textbf{log-linear plot}.
 \begin{itemize}
     \item Suppose the error converges geometrically $E = \mO(e^{-qn})$
     \item For large $n$ we have 
-    $$ E = C n^{-n}$$
+    $$ E = C e^{-qn}$$
     \item Take log both sides 
-    $$\log(E) = \log (Cn^{-qn})$$
+    $$\log(E) = \log (Ce^{-qn})$$
     \item Using the properties of logarithms 
     \begin{align*} 
     \log(E) &= \log (Ce^{-qn}) \\

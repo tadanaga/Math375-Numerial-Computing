@@ -1,12 +1,12 @@
 \documentclass[10pt]{beamer}
-%\documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 03 - A}
 \subtitle{\S 4.3 Numerical Differentiation}
+\author[Takahashi]{T. Takahashi}
 
 \begin{document}
 % -------------------------------------------------
@@ -95,7 +95,7 @@ Regular Taylor Series
 \end{block}
 
 \begin{center}
-    v.s.
+    vs.
 \end{center}
 
 \begin{block}{ Alternate Taylor Series }
@@ -114,11 +114,11 @@ Regular Taylor Series
 \begin{itemize}
     \item Use Taylor Series
     \begin{align*}
-        f(x+h) &= f(x) + h f'(x) + \frac{h^2}{2}f''(\xi),\;\;\;\;\;\;\;\;\; \mbox{ for } \xi \in [x, x+h]\\
-        f(x-h) &= f(x) - h f'(x) + \frac{h^2}{2}f''(\xi),\;\;\;\;\;\;\;\;\; \mbox{ for } \xi \in [x-h, x]
+        f(x+h) &= f(x) + h f'(x) + \frac{h^2}{2}f''(\xi_{+}),\;\;\;\;\;\;\;\;\; \mbox{ for } \xi_{+} \in [x, x+h]\\
+        f(x-h) &= f(x) - h f'(x) + \frac{h^2}{2}f''(\xi_{-}),\;\;\;\;\;\;\;\;\; \mbox{ for } \xi_{-} \in [x-h, x]
     \end{align*}
-    \item Don't worry about $\xi$, some unknown point in the interval
-    \item Manipulate, add, and then subtract the above Taylor Series to obtain a formula for $f'(x)$
+    \item Don't worry about $\xi_{\pm}$, unknown points in the intervals
+    \item Rearrange one series (forward or backward difference), or subtract the two series (central difference), to obtain a formula for $f'(x)$
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -149,7 +149,7 @@ Let's find an approximate formula for $f'(x)$\\[4mm]
 \begin{frame}{Approximation and Error}
 
     \begin{equation*}
-      \underbrace{f'(x)}_{\textrm{true value}} = \underbrace{\frac{f(x+h)-f(x)}{h}}_{\textrm{approximation}} - \underbrace{\frac{h}{2}f''(\xi)}_{igonre}
+      \underbrace{f'(x)}_{\textrm{true value}} = \underbrace{\frac{f(x+h)-f(x)}{h}}_{\textrm{approximation}} - \underbrace{\frac{h}{2}f''(\xi)}_{\text{ignore}}
     \end{equation*}
     
     \begin{itemize}
@@ -159,7 +159,7 @@ Let's find an approximate formula for $f'(x)$\\[4mm]
         \begin{align*}
         E &= |\text{true} - \text{approx}|\\
            &= \left|f'(x) - \tfrac{f(x+h)-f(x)}{h} \right|\\
-           &= \left|-\frac{h}{2}f''(\xi) \right|\\
+           &= \left|-\frac{h}{2}f''(\xi) \right| = \frac{h}{2}\left|f''(\xi)\right|
         \end{align*}
     \end{itemize}
 \end{frame}
@@ -175,7 +175,7 @@ with an absolute error of
   E=\frac{h}{2}|f''(\xi)| 
 \end{equation*}
 
-\method{Forward Difference}{function $f(x)$, step parameter $h$}{approximation to $f'(x)$}{Obtain a parameterized value for $f'(x_0)$ mechanically.}
+\method{Forward Difference}{function $f(x)$, step parameter $h$}{approximation to $f'(x)$}{Drop the limit in the definition of the derivative and use a small, finite $h$ instead.}
 
 \end{frame}
 
@@ -198,8 +198,8 @@ with an absolute error of
     \item What happens if we decrease $h$? 
     \item Does the error decrease slowly?
     \item Does the error decrease quickly?
-    \item How do you quantify such a thing?\
-    \item<2> \textbf{How do we describe the algorithm's perform?}
+    \item How do you quantify such a thing?
+    \item<2> \textbf{How do we describe the algorithm's performance?}
 \end{itemize}
 } 
 \end{frame}
@@ -222,8 +222,8 @@ with an absolute error of
     height=7cm,
     xtick=\empty,
     ytick=\empty]
-\addplot[green,domain=0:1,samples=100] {sqrt(x)};
-\addlegendentry{$\mO(\sqrt{x})$}
+\addplot[green!60!black,domain=0:1,samples=100] {sqrt(x)};
+\addlegendentry{$\mO(\sqrt{h})$}
 \addplot[blue,domain=0:1,samples=100] {x};
 \addlegendentry{$\mO(h)$}
 \addplot[red,domain=0:1,samples=100] {x^2};
@@ -235,7 +235,7 @@ with an absolute error of
 \end{center}
 
 \begin{itemize}
-    \item We know error decreases with respect  $h\rightarrow 0$. 
+    \item We know the error decreases as $h\rightarrow 0$. 
     \item For the time being let's assume that error is algebraic 
     $$E = \mO(h^p)$$
     \item Bigger $p$ $\implies$ better algorithm
@@ -318,15 +318,13 @@ with an absolute error of
         \item For each $h$, use your code to approximate $f'(x)$ and compute the error
         \item Tabulate the results
 
-    \begin{table}[]
-        \centering
+    \begin{center}
         \begin{tabular}{c|c|c|c|c}
             $h$ & 1/2 & 1/4 & 1/8 & 1/16\\\hline
             Error &   &     &     & 
         \end{tabular}
-        \label{tab:my_label}
-    \end{table}
-        \item Plot Error versus $h$ on a log-log plot or a log-linear plot
+    \end{center}
+        \item Plot Error versus $h$ on a log-log plot
     \end{enumerate}
 
         \vspace{3mm}
@@ -361,7 +359,7 @@ with an absolute error of
     \begin{itemize}
         \item If $E=Ch^p$, then $\log(E) = p\log(h)+K$ so the slope must be $p$
     \end{itemize}
-    \keyidea{Count the slope on the log-log plot to find $p$. Forward difference plot shows $p=1$.}
+    \keyidea{Measure the slope on the log-log plot to find $p$. Forward difference plot shows $p=1$.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -370,7 +368,7 @@ with an absolute error of
 \begin{itemize}
     \item Experimentally, we have found that the forward difference has an error
     $$
-    E = \mO(h^P), \quad p=1
+    E = \mO(h^p), \quad p=1
     $$
     \define{Order of Accuracy}{
     The integer $p$ in $E=\mO(h^p)$ is called the \textbf{order of accuracy}. 
@@ -378,7 +376,7 @@ with an absolute error of
 
     \item We say that forward difference scheme is 
     $$
-    \text{"first-order accurate"}
+    \text{``first-order accurate''}
     $$
 
 \end{itemize}
@@ -390,18 +388,18 @@ with an absolute error of
     \item The term ignored in the Taylor expansion \textit{is} the error term
 
     \begin{equation*}
-      \underbrace{f'(x)}_{\textrm{true value}} = \underbrace{\frac{f(x+h)-f(x)}{h}}_{\textrm{approximation}} - \underbrace{\frac{h}{2}f''(\xi)}_{igonre}
+      \underbrace{f'(x)}_{\textrm{true value}} = \underbrace{\frac{f(x+h)-f(x)}{h}}_{\textrm{approximation}} - \underbrace{\frac{h}{2}f''(\xi)}_{\text{ignore}}
     \end{equation*}
     
     \vfill
     
     \item The error depends on $f''$, $\xi$ and $h$
         but $f''(\xi)$ is roughly constant if $f$ is smooth so we write
-        $$error =\frac{h}{2} \left|f''(\xi)\right|\approx Ch=\mO(h)$$
+        $$\text{error} =\frac{h}{2} \left|f''(\xi)\right|\approx Ch=\mO(h)$$
         \vfill
         
     \keyidea{
-    The theoretical error terms is called the truncation error. The truncation error tells use the order of accuracy.
+    The theoretical error term is called the truncation error. The truncation error tells us the order of accuracy.
     }
 \end{itemize}
 \end{frame}
@@ -420,7 +418,7 @@ f(x-h) &= f(x) - h f'(x) + \frac{h^2}{2}f''(\xi)\\
 \end{align*}
     \item<5> We have a new scheme 
     $$
-    \underbrace{\frac{f(x)-f(x-h)}{h}}_{approx} =  \underbrace{f'(x)}_{true} - \underbrace{\frac{h}{2}f''(\xi)}_{ignore}
+    \underbrace{\frac{f(x)-f(x-h)}{h}}_{\text{approx}} =  \underbrace{f'(x)}_{\text{true}} - \underbrace{\frac{h}{2}f''(\xi)}_{\text{ignore}}
     $$
     \end{itemize}
 \end{frame}
@@ -434,7 +432,7 @@ f(x-h) &= f(x) - h f'(x) + \frac{h^2}{2}f''(\xi)\\
     \item Error is also first-order accurate
 \end{itemize}
 \begin{equation*}
-  \text{error} = \frac{h}{2}f''(\xi) = \mathcal{O}(h)
+  \text{error} = \frac{h}{2}\left|f''(\xi)\right| = \mathcal{O}(h)
 \end{equation*}
 
 \method{Backward Difference}
@@ -468,7 +466,7 @@ f(x-h) &= f(x) - h f'(x) + \frac{h^2}{2}f''(\xi)\\
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Truncation Error}
     \begin{itemize}
-        \item Subtracting $f(x+h)$ and $f(x-h)$ cancels out even powers and odd powers 
+        \item Subtracting $f(x+h)$ and $f(x-h)$ cancels the even powers of $h$ and doubles the odd powers 
             \begin{align*}
       f(x+h) & = f(x) + h f'(x) + \frac{h^2}{2}f''(x) + \frac{h^3}{6}f'''(x) + \frac{h^4}{24}f''''(\xi_{+})\\
       f(x-h) & = f(x) - h f'(x) + \frac{h^2}{2}f''(x) - \frac{h^3}{6}f'''(x) + \frac{h^4}{24}f''''(\xi_{-})\\
@@ -487,9 +485,9 @@ f(x-h) &= f(x) - h f'(x) + \frac{h^2}{2}f''(\xi)\\
 \begin{frame}{Central Difference - The Method}
 Approximation
 \begin{equation*}
-  f'(x) = \frac{f(x+h) - f(x-h)}{2 h} + \frac{h^2}{6}f'''(x) + \mathcal{O}(h^3)
+  f'(x) \approx \frac{f(x+h) - f(x-h)}{2 h}
 \end{equation*}
-with truncation error of
+with truncation error (true $-$ approx) of
 \begin{equation*}
   \text{error} = - \frac{h^2}{6}f'''(\xi) = \mathcal{O}(h^2)
 \end{equation*}
@@ -572,7 +570,7 @@ Same test as before
     \includegraphics[width=0.6\linewidth]{figs/fd_cd_comparison.png}
 \end{figure}
 
-\keyidea{Since central difference is 2nd-order accurate, its error plummets to much faster as $h\to0^+$.}
+\keyidea{Since central difference is 2nd-order accurate, its error plummets much faster as $h\to0^+$.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%
 

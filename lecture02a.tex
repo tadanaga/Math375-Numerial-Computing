@@ -1,9 +1,9 @@
 \documentclass[10pt]{beamer}
-% \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 
 \title{Lecture 02 - A}
 \subtitle{\S 1.2 Introduction to Floating Point Numbers}
+\author[Takahashi]{T. Takahashi}
 
 \begin{document}
 % -------------------------------------------------
@@ -11,9 +11,7 @@
   \titlepage
 \end{frame}
 
-
 \begin{frame}{Goals}
-
 Today we will explore:\\[3mm]
 \begin{itemize}
     \item How does a computer represent real numbers?
@@ -28,8 +26,6 @@ Today we will explore:\\[3mm]
 %-------------------------------------------------------------------------------
 \sectionframe{Floating Point Numbers}
 % -------------------------------------------------
-
-
 
 \begin{frame}{How Do We Represent Numbers?}
 \begin{itemize}
@@ -50,13 +46,13 @@ Today we will explore:\\[3mm]
 \begin{align*}  
 \pi & = 3.14159\dots\\
 1/9 & = 0.11111\dots\\
-\sqrt{2} & = 1.41421\dots\\  
+\sqrt{2} & = 1.41421\dots
 \end{align*}
 \end{itemize}
 \end{frame}
 
-
 % -------------------------------------------------
+
 \begin{frame}{Base $\beta$ Number System}
     \define{Base $\beta$-system}{
         In the $\beta$-system, numbers are represented as:
@@ -64,7 +60,7 @@ Today we will explore:\\[3mm]
         (a_n a_{n-1} \ldots a_1 a_0 . b_1 b_2 b_3 \ldots)_{\beta} = \sum_{k=0}^{n} a_k \beta^{k} + \sum_{k=1}^{\infty} b_k \beta^{-k}
         \end{equation*}
         The \textbf{base} $\beta$ is an integer.
-        The \textbf{digits} $a_k$,$b_k$ are integers that range from 0 to $\beta-1$. The subscripts $n$, $n-1$,$\dots$,$0$,1,2,3 are called \textbf{positions}. 
+        The \textbf{digits} $a_k$,$b_k$ are integers that range from 0 to $\beta-1$. The exponents of $\beta$, namely $n$, $n-1$, $\dots$, $0$, $-1$, $-2$, $\dots$, are called \textbf{positions}. 
     }
   \begin{itemize}
     \item The following is an example of  $\beta=10$ format
@@ -76,9 +72,10 @@ Today we will explore:\\[3mm]
 
   \end{itemize}
 \end{frame}
-% ------------------------------------------------------
-\begin{frame}{Binary to Base 10}
 
+% ------------------------------------------------------
+
+\begin{frame}{Binary to Base 10}
 \begin{example}
 Convert $(1001.01)_2$ to base 10.
 \end{example}
@@ -102,23 +99,22 @@ Convert $(1001.01)_2$ to base 10.
 
 \end{itemize}
 \end{frame}
+
 % -------------------------------------------------
+
 \begin{frame}{Base 10 to Binary}
 \begin{example}
 Convert $(12.5)_{10}$ to base 2.
 \end{example}
-
 \begin{itemize}
     \item Write the number as a sum of powers of 2:
     \[
     12.5 = 8+4+\frac12
     \]
-
     \item Therefore,
     \[
     12.5=2^3+2^2+2^{-1}.
     \]
-
     \item Place a 1 in those positions and a 0 everywhere else:
     \[
     (12.5)_{10}=(1100.1)_2.
@@ -127,8 +123,8 @@ Convert $(12.5)_{10}$ to base 2.
 \end{frame}
 
 % -------------------------------------------------
-\begin{frame}{Decimal Location}
 
+\begin{frame}{Decimal Location}
 \begin{itemize}
     \item Issue with the $\beta$ system: \textbf{location of the decimal is arbitrary}
         \begin{equation*}
@@ -140,12 +136,12 @@ Convert $(12.5)_{10}$ to base 2.
 &= (0.01234)_{10}10^5\\
 &=(0.001234)_{10}10^6.
 \end{align*}
-
     \item We need a standard convention 
 \end{itemize}
-
 \end{frame}
+
 % -------------------------------------------------
+
 \begin{frame}{Normalized Floats}
 \define{Normalized Floating-Point Representation}{
 
@@ -166,6 +162,7 @@ Convert $(12.5)_{10}$ to base 2.
 \end{frame}
 
 % -------------------------------------------------
+
 \begin{frame}{Normalized Floats}
 \begin{example}
   Write the following numbers in normalized floating-point representation.
@@ -186,8 +183,8 @@ Convert $(12.5)_{10}$ to base 2.
 \end{frame}
 
 % -------------------------------------------------
-\begin{frame}{Why Do We Need Binary?}
 
+\begin{frame}{Why Do We Need Binary?}
 \begin{itemize}
     \item Computers store information using \textbf{bits}
     \[
@@ -218,12 +215,14 @@ understand how numbers are represented in binary.
 }
 
 \end{frame}
+
 % -------------------------------------------------
+
 \begin{frame}{Bit Sequence}
 
-{\define{Bit Sequence}{
+\define{Bit Sequence}{
 A \textbf{bit sequence} is an ordered series of finite binary digits that encode information.
-}}
+}
 \begin{block}{The Number}
     $$x  = 12.5$$
 \end{block}
@@ -244,7 +243,7 @@ $\downarrow$
 
 \begin{block}{Bit Sequence}
     $$
-    \begin{tabular}{|c|c|c|c||c| c|}\hline
+    \begin{tabular}{|c|c|c|c||c|}\hline
       $1$ & $1$ & $0$ & $0$ & $1$\\\hline
     \end{tabular}
     $$
@@ -253,7 +252,7 @@ $\downarrow$
 
 % -------------------------------------------------
 
-\begin{frame}{The Fundamental Flaw}
+\begin{frame}[shrink]{The Fundamental Flaw}
 \begin{example}
     Write the number $x=\frac{1}{5} = 0.2$ as a binary floating-point number. 
 \end{example}
@@ -262,7 +261,7 @@ $\downarrow$
     \begin{align*}
     (0.2)_{10} &= 0.125 + 0.075 \\ 
                &= 2^{-3} + 0.0625 + 0.0125 \\ 
-               &= 2^{-3} + 2^{-4} + 2^{-7} + 0.00446875\\
+               &= 2^{-3} + 2^{-4} + 2^{-7} + 0.0046875\\
                & \vdots \\
                &=  (.0011\, 0011\, 0011\, \ldots)_2\\
                &\approx \begin{tabular}{|c||c|c|c|c|c|c|c|}\hline
@@ -279,8 +278,7 @@ The computer is not able to perfectly represent $x=(0.2)_{10}$ in finite memory.
 
 \begin{frame}{Main Idea}
 
-\begin{block}
-{Ideal Goal}
+\begin{block}{Ideal Goal}
 We want to be able to express \textbf{any} $x\in\mathbb{R}$ on the computer.    
 \end{block}
 
@@ -306,20 +304,20 @@ In the majority of cases, we will have \textbf{rounding errors} $E = |x-\hat{x}|
 \begin{frame}{Mantissa and Exponent}
 
 
-{\question{We have a limited number of bits to express $x\in\mathbb{R}$. How can we use those bits efficiently?}}
+\question{We have a limited number of bits to express $x\in\mathbb{R}$. How can we use those bits efficiently?}
 
 \begin{block}{Idea: Normalize and Truncate}
 \begin{itemize}
     \item Express $x$ in normalized binary form  
     $ x =  (0.d_1 d_2 d_3 \dots )_2 \times 2^{e}. $
     \item Keep only a finite number of mantissa bits:
-    $ m = (0.d_1 d_2 \dots d_m)_2. $
+    $ (0.d_1 d_2 \dots d_m)_2. $
     \item Store exponent bits separately:
     $ e = (e_1 e_2 \dots e_n)_2.$
     \item Compact storage
-    \begin{center}$x\approx\mathrm{fl}(x)=\hat{x}=$
+    \begin{center}$x\approx\fl(x)=\hat{x}=$
     \begin{tabular}{|c|c|c||c|c| c|}\hline
-      $.d_1$ & $\cdots$ & $d_m$ & $e_1$ & $\cdots$&$e_2$\\\hline
+      $.d_1$ & $\cdots$ & $d_m$ & $e_1$ & $\cdots$&$e_n$\\\hline
     \end{tabular}
     \end{center}
 \end{itemize}
@@ -327,7 +325,7 @@ In the majority of cases, we will have \textbf{rounding errors} $E = |x-\hat{x}|
 
 \define{Parts of a Float}{
 \begin{itemize}
-    \item $m$ is the mantissa (significant bits).
+    \item $d_1, \dots, d_m$ is the mantissa (significant bits).
     \item $e$ is the exponent (stored in binary).
 \end{itemize}}
 \end{frame}
@@ -384,7 +382,7 @@ In the majority of cases, we will have \textbf{rounding errors} $E = |x-\hat{x}|
 \end{frame}
 
 % -------------------------------------------------
-\begin{frame}{Problems with the 5-bit Float}{Part 1}
+\begin{frame}[shrink]{Problems with the 5-bit Float}{Part 1}
 \begin{itemize}
     \item 1. \textbf{Loss due to Normalization}:  
       If we require the leading mantissa bit to be $1$, then values like  
@@ -398,11 +396,11 @@ In the majority of cases, we will have \textbf{rounding errors} $E = |x-\hat{x}|
 
     \item 2. \textbf{Overflow}:  
       Maximum value is $7/4$. Multiplying $\hat{x}=7/4$ by itself yields
-      $$ \hat{x} \times \hat{x} =7/4\times 7/4 = 28/16 = ???$$
+      $$ \hat{x} \times \hat{x} =7/4\times 7/4 = 49/16 = ???$$
 
-    \item 3. \textbf{Underflow}: There is no representable value between $0$ and $1/8$. Multiplying 
-      $\hat{x}_1=1/8$ by $\hat{x}_2=1/2$ yields
-      $$ \hat{x}_1 \times \hat{x}_2 =1/8\times 1/2 = 1/16 = ???$$
+    \item 3. \textbf{Underflow}: There is no representable value between $0$ and $1/16$. Multiplying 
+      $\hat{x}_1=1/16$ by $\hat{x}_2=1/2$ yields
+      $$ \hat{x}_1 \times \hat{x}_2 =1/16\times 1/2 = 1/32 = ???$$
       
 
 \end{itemize}
@@ -437,7 +435,7 @@ These are exactly the issues the IEEE-754 standard solves.
     \item \textbf{Limitation}: Computers can use a finite number of bits
     \begin{center}$x\approx \hat{x}=$
     \begin{tabular}{|c|c|c||c|c| c|}\hline
-      $.d_1$ & $\cdots$ & $d_m$ & $e_1$ & $\cdots$&$e_2$\\\hline
+      $.d_1$ & $\cdots$ & $d_m$ & $e_1$ & $\cdots$&$e_n$\\\hline
     \end{tabular}
     \end{center}
 \end{itemize}
@@ -456,7 +454,7 @@ These are exactly the issues the IEEE-754 standard solves.
 % -------------------------------------------------
 \begin{frame}{IEEE-754}
 \begin{itemize} 
-\item In 19870s all computer companies \textbf{had their own representation} which lead to \textbf{different results} even with the same software
+\item In the 1970s all computer companies \textbf{had their own representation} which led to \textbf{different results} even with the same software
 
 \bigskip
 
@@ -464,14 +462,14 @@ These are exactly the issues the IEEE-754 standard solves.
     \begin{itemize}
        \item Scientists gathered to establish a memory-efficient way to represent numbers
       \item Defines the floating point distribution for our computation
-      \item Offers several rounding modes which effect accuracy
+      \item Offers several rounding modes which affect accuracy
     \end{itemize}
     \bigskip
 
     \keyidea{  
       \begin{itemize}
       \item \textbf{Unified} floating points and arithmetic across all computers
-      \item Rounding errors have became more predictable and easier to study
+      \item Rounding errors have become more predictable and easier to study
     \end{itemize}
     }
 \end{itemize}
@@ -492,7 +490,7 @@ These are exactly the issues the IEEE-754 standard solves.
 \begin{center}
   \pgfimage[width=8cm]{figs/ieee_double}
 \end{center}
-  \item Matlab uses double precision
+  \item MATLAB uses double precision
 \end{itemize}
 \end{frame}
 % -------------------------------------------------
@@ -500,13 +498,13 @@ These are exactly the issues the IEEE-754 standard solves.
 \begin{frame}{IEEE Single Precision Floating Point Format}
 
 
-{\define{IEE Single Precision Float (FP32)}{
+\define{IEEE Single Precision Float (FP32)}{
 The \textbf{single precision float} has the form
 \begin{equation*}
   x = \pm q \times 2^m.
 \end{equation*}
-It occupies 32 bits of memory. It is a specific standard format set by IEEE 755.
-}}
+It occupies 32 bits of memory. It is a specific standard format set by IEEE 754.
+}
 \begin{center}
   \pgfimage[width=8cm]{figs/ieee_single}
 \end{center}
@@ -521,7 +519,7 @@ It occupies 32 bits of memory. It is a specific standard format set by IEEE 755.
 \end{block}
 \end{frame}
 % -------------------------------------------------
-\begin{frame}{IEE Mantissa}
+\begin{frame}{IEEE Mantissa}
 \begin{center}
   \pgfimage[width=9cm]{figs/ieee_single}
 \end{center}
@@ -539,7 +537,7 @@ It occupies 32 bits of memory. It is a specific standard format set by IEEE 755.
 
 \end{frame}
 % -------------------------------------------------
-\begin{frame}{IEE Exponent}
+\begin{frame}[shrink]{IEEE Exponent}
 \begin{center}
   \pgfimage[width=9cm]{figs/ieee_single}
 \end{center}
@@ -563,7 +561,7 @@ It occupies 32 bits of memory. It is a specific standard format set by IEEE 755.
     \end{itemize}
 \end{frame}
 % -------------------------------------------------
-\begin{frame}{Why Biased?}
+\begin{frame}[shrink]{Why Biased?}
     \begin{block}{Consider the non-biased signed integer}
         $$
         m_1 =  \begin{tabular}{|c|c|c|c|c|c|c|c|}\hline
@@ -624,13 +622,13 @@ It occupies 32 bits of memory. It is a specific standard format set by IEEE 755.
 % -------------------------------------------------
 \begin{frame}{IEEE Double Precision Floating Point Format}
 
-{\define{IEE Double Precision Float (FP64)}{
+\define{IEEE Double Precision Float (FP64)}{
 The \textbf{double precision float} has the form
 \begin{equation*}
   x = \pm q \times 2^m.
 \end{equation*}
-It occupies 64 bits of memory. It is a specific standard format set by IEEE 755.  
-}}
+It occupies 64 bits of memory. It is a specific standard format set by IEEE 754.  
+}
 \begin{center}
   \pgfimage[width=8cm]{figs/ieee_double}
 \end{center}
@@ -656,7 +654,8 @@ It occupies 64 bits of memory. It is a specific standard format set by IEEE 755.
 \textbf{Exponent Bits}      & 8                  & 11 \\
 \textbf{Mantissa Bits}      & 23                 & 52 \\
 \textbf{Exponent Bias}      & 127                & 1023 \\
-\textbf{Significant Digits (approx)} & 7           & 15–16 \\
+\textbf{Normal Exponent Range} & $-126$ to $127$ & $-1022$ to $1023$ \\
+\textbf{Significant Digits (approx)} & 7           & 15--16 \\
 \textbf{Machine Epsilon}    & $2^{-23} \approx 1.19\times10^{-7}$ & $2^{-52} \approx 2.22\times10^{-16}$ \\
 \textbf{Used In}            & GPUs, mobile devices & Scientific computing \\
 \hline
@@ -665,28 +664,28 @@ It occupies 64 bits of memory. It is a specific standard format set by IEEE 755.
 
 \vspace{2mm}
 \keyidea{
-FP64 offers much higher precision and range, at the cost of memory and performance. Matlab uses FP64.
+FP64 offers much higher precision and range, at the cost of memory and performance. MATLAB uses FP64.
 }
 
 \end{frame}
 
-\begin{frame}[fragile]{Real Numbers vs. Matlab Numbers}
+\begin{frame}[fragile]{Real Numbers vs. MATLAB Numbers}
 
-\define{Floating point representation}{Let $x\in\mathbb{R}$. The \textbf{floating-point representation} of $x$ is denoted $\mathrm{fl}(x)$ is the nearest representable number in the working precision. }
+\define{Floating point representation}{Let $x\in\mathbb{R}$. The \textbf{floating-point representation} of $x$, denoted $\fl(x)$, is the nearest representable number in the working precision. }
 \begin{example}
-    If $x = 0.2$, then what is $\mathrm{fl}(x)$ in Matlab? 
+    If $x = 0.2$, then what is $\fl(x)$ in MATLAB? 
 \end{example}
-\begin{itemize}
-    \begin{lstlisting}
+\begin{lstlisting}
 >> fprintf('%.25f',0.2)
 0.2000000000000000111022302
 \end{lstlisting}
+\begin{itemize}
     \item On paper, $x=0.2\in\mathbb{R}$
-    \item In Matlab, $\mathrm{fl}(x)=0.2000000000000000111022302\ldots$
+    \item In MATLAB, $\fl(x)=0.2000000000000000111022302\ldots$
 \end{itemize}
 \end{frame}
 
-\begin{frame}{IEE-754}
+\begin{frame}{IEEE-754}
 
 \begin{figure}
     \centering
@@ -695,7 +694,7 @@ FP64 offers much higher precision and range, at the cost of memory and performan
 
 \keyidea{
 \begin{itemize}
-    \item Standardized floats was important for reproducibility 
+    \item Standardized floats were important for reproducibility 
     \item Important milestone for \textbf{numerical error analysis}
 \end{itemize}
 }
@@ -715,7 +714,7 @@ FP64 offers much higher precision and range, at the cost of memory and performan
 \begin{frame}[shrink]{Intel}
 \pgfimage[width=\textwidth]{figs/intel2}\\[5mm]
 \begin{itemize}
-    \item A small error was discovered in the floating point arithmetic\\[3mm]
+    \item A small error was discovered in the floating point division\\[3mm]
 
     \item Intel's response: don't worry about it
 \end{itemize}
@@ -743,7 +742,7 @@ errors are not the cause.  The problem is in the Intel Processor.
 \end{frame}
 % -------------------------------------------------
 % -------------------------------------------------
-\begin{frame}[containsverbatim,shrink]
+\begin{frame}[fragile,shrink]
 \frametitle{Intel Timeline}
 \framesubtitle{from emery.com}
 \begin{center}
@@ -772,18 +771,18 @@ processors.
 
 In short, the Pentium FPU is returning erroneous values 
 for certain division operations. For example,
-     0001/824633702441.0
+     1/824633702441.0
 is calculated incorrectly (all digits beyond the eighth
 significant digit are in error). This can be verified in
 compiled code, an ordinary spreadsheet such as Quattro Pro
 or Excel, or even the Windows calculator (use the
 scientific mode), by computing
-     00(824633702441.0)*(1/824633702441.0),
+     (824633702441.0)*(1/824633702441.0),
 which should equal 1 exactly (within some extremely small
 rounding error; in general, coprocessor results should 
 contain 16 significant decimal digits).  However, the
 Pentiums tested return
-     0000.999999996274709702
+     0.999999996274709702
 .
 .
 .
@@ -793,13 +792,12 @@ Pentiums tested return
 \end{frame}
 % -------------------------------------------------
 % -------------------------------------------------
-\begin{frame}
+\begin{frame}[shrink]
 \frametitle{Intel Timeline}
 \framesubtitle{from emery.com}
 \begin{description}
 \item[Nov 1, 1994]  Software company Phar Lap Software receives Nicely's
 email.  Sends to colleagues at Microsoft, Borland, Watcom, etc.
-decide the error will not impact many people.  Keep the issue internal.
 \item[Nov 2, 1994]  Email with description goes global.
 \item[Nov 15, 1994] USC reverse-engineers the chip to expose the problem.
 Intel still denies a problem.  Stock falls.
@@ -839,7 +837,6 @@ application.
 
 \keyidea{Rounding error can lead to large errors if not handled properly. Scientists and engineers rely on numerical computations for applications.}
 \end{frame}
-% -------------------------------------------------
 % -------------------------------------------------
 \begin{frame}{Our Mission as Numerical Analysts}
 

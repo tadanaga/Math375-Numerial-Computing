@@ -1,10 +1,10 @@
 \documentclass[10pt]{beamer}
-% \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{unm-beamer}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \title[Math/CS 375]{Lecture 02 - B}
 \subtitle{\S 1.3 Floating-Point Errors}
+\author[Takahashi]{T. Takahashi}
 \date{}
 
 \begin{document}
@@ -17,7 +17,7 @@
 
 We will answer these questions:\\[3mm]
 \begin{itemize}
-    \item What is overflow, underflow, and demormalization? 
+    \item What are overflow, underflow, and denormalization? 
     
     \item What is the significance of machine epsilon? 
     
@@ -36,13 +36,13 @@ We will answer these questions:\\[3mm]
 % -------------------------------------------------
 \begin{frame}{IEEE Double}
 
-{\define{IEE Double Precision Float (FP64)}{
+\define{IEEE Double Precision Float (FP64)}{
 The \textbf{double precision float} has the form
 \begin{equation*}
   x = \pm q \times 2^m.
 \end{equation*}
-It occupies 64 bits of memory. It is a specific standard format set by IEEE 755.  
-}}
+It occupies 64 bits of memory. It is a specific standard format set by IEEE 754.  
+}
 \begin{center}
   \pgfimage[width=8cm]{figs/ieee_double}
 \end{center}
@@ -135,7 +135,7 @@ ans = 2.2251e-308
     \item \textbf{Overflow}:  
     When a computation produces a value larger than \texttt{realmax},  
     \[
-    x > \texttt{realmax} \quad \Longrightarrow \quad \mathrm{fl}(x) = \infty.
+    x > \texttt{realmax} \quad \Longrightarrow \quad \fl(x) = \infty.
     \]
 \end{itemize}
 
@@ -154,15 +154,15 @@ ans = 2.2251e-308
     0 < |x| < \texttt{realmin},
     \]
     then it may round down to \underline{0 OR \textit{denormalize}}.
-    \item \textbf{Denormalization}: The hidden bit becomes 0, allowing $x$ to be have representable numbers below \texttt{realmin}.
+    \item \textbf{Denormalization}: The hidden bit becomes 0, allowing us to represent numbers below \texttt{realmin}.
 \end{itemize}
 
 \end{frame}
 % -------------------------------------------------
-\begin{frame}[fragile]{Matlab Examples}
+\begin{frame}[fragile]{MATLAB Examples}
 \begin{itemize}
 
-\item Overflow - number is set to "infinity" 
+\item Overflow - number is set to ``infinity'' 
 \begin{lstlisting}
 >> realmax*realmax
 ans = Inf
@@ -272,7 +272,7 @@ x_1+x_2 = 1.11111111\times2^1.
 
 \begin{itemize}
     \item Suppose our floating-point system only stores
-          \textbf{5 binary digits}.
+          \textbf{5 binary digits after the binary point}.
 
     \item The exact answer does not fit:
     \[
@@ -281,7 +281,7 @@ x_1+x_2 = 1.11111111\times2^1.
 
     \item If we truncate to 5 digits,
     \[
-    \mathrm{fl}(x_1+x_2)
+    \fl(x_1+x_2)
     =
     1.11111\times2^1.
     \]
@@ -379,17 +379,16 @@ Let's start gradually\ldots Add $1/2$, $1/4, 1/8,$ and so on:
 \end{center}
 \begin{itemize}
   \item $2^{-53}$ doesn't fit in the mantissa! 
-  \item $\mathrm{fl}(1+2^{-52}) \ne 1$, but $\mathrm{fl}(1+2^{-53}) = 1$
+  \item $\fl(1+2^{-52}) \ne 1$, but $\fl(1+2^{-53}) = 1$
 \end{itemize}
 \end{frame}
 % -------------------------------------------------
 
-\begin{frame}{}
-\frametitle{$\epsilon_m$ -- Machine epsilon}
+\begin{frame}{$\epsilon_m$ -- Machine epsilon}
 \begin{center}
     \includegraphics[scale=0.4]{figs/meme-epsilon.jpg}
 \end{center}
-\keyidea{Adding $1+2^{-53}$ in Matlab results in $1$. The quantity $\epsilon_m=2^{-52}$ is the cutoff.}
+\keyidea{Adding $1+2^{-53}$ in MATLAB results in $1$. The quantity $\epsilon_m=2^{-52}$ is the cutoff.}
 \end{frame}
 
 % -------------------------------------------------
@@ -407,7 +406,7 @@ Let's start gradually\ldots Add $1/2$, $1/4, 1/8,$ and so on:
     \begin{block}{On Computers}
     Even if
     $$
-    \mathrm{fl}(x+\epsilon) = x,
+    \fl(x+\epsilon) = x,
     $$
     $\epsilon$ may be \textbf{non-zero}. This is very bad!
     \end{block}
@@ -419,20 +418,20 @@ Let's start gradually\ldots Add $1/2$, $1/4, 1/8,$ and so on:
 
 % -------------------------------------------------
 
-\begin{frame}[fragile]{$\epsilon_m$ -- Machine epsilon}
+\begin{frame}{$\epsilon_m$ -- Machine epsilon}
 
-{\define{Machine Epsilon}{
-The \textbf{machine epsilon }$\epsilon_m$ is the smallest number such that
+\define{Machine Epsilon}{
+The \textbf{machine epsilon} $\epsilon_m$ is the gap between $1$ and the next larger floating-point number. Equivalently, it is the smallest power of 2 such that
 \begin{equation*}
-  \mathrm{fl}(1+\epsilon_m) \ne 1,
+  \fl(1+\epsilon_m) \ne 1,
 \end{equation*}
-where $\mathrm{fl}(x)$ represents the floating point representation of $x$.
-}}
+where $\fl(x)$ represents the floating point representation of $x$.
+}
 \begin{itemize}
   
   \item In English, 
     \begin{center}
-    ``\textit{Machine epsilon is the smallest number that can be added to 1 without being lost to rounding.}"
+    ``\textit{Machine epsilon is roughly the smallest number that can be added to 1 without being lost to rounding.}''
     \end{center}
     \vspace{3mm}
     
@@ -443,7 +442,7 @@ where $\mathrm{fl}(x)$ represents the floating point representation of $x$.
 
 \end{frame}
 % -------------------------------------------------
-\begin{frame}[fragile]{Machine epsilon in Matlab}
+\begin{frame}[fragile]{Machine epsilon in MATLAB}
 \begin{itemize}
     \item \texttt{eps} is a built-in variable 
 \begin{lstlisting}
@@ -475,22 +474,22 @@ ans = 1
 \begin{frame}[fragile]{Rounding Problem}
 
 \begin{example}
-    What is the smallest number $a$ such that $\mathrm{fl}(a+32) \ne 32$ in FP64?
+    What is the gap between $32$ and the next larger number in FP64? (An increment $a$ much smaller than this gap is rounded away: $\fl(32+a) = 32$.)
 \end{example}
 
 \begin{itemize}
 
-  \item $a$ is so small relative to 32 that just barely avoids rounding
-  \item Some use the notation $a = \epsilon(32)$ to describe the number $a$
+  \item The gap near $x$ scales with the size of $x$
+  \item Some use the notation $\epsilon(32)$ for the gap near 32
     $$
-    \epsilon(32)  = \epsilon_m \cdot |32| = 2^{-52} \cdot |x|
+    \epsilon(32)  = \epsilon_m \cdot |32| = 2^{-52} \cdot 32
     $$
   \item Since $32 = 2^5$
     $$
-    a < 2^{-52} \cdot 32 = \frac{2^5}{2^{52}} = 2^{-47} \approx 7.1\times10^{-15}
+    \epsilon(32) = 2^{-52} \cdot 32 = \frac{2^5}{2^{52}} = 2^{-47} \approx 7.1\times10^{-15}
     $$
 
-    \item You can also do this in Matlab 
+    \item You can also do this in MATLAB 
 \begin{lstlisting}
 >> eps(32)
 ans = 7.1054e-15
@@ -534,20 +533,20 @@ value}}\right| \times 100 \%
 \begin{frame}{Floating Point Rules}
 \begin{block}{Rule 1.} 
 
-\[\mathrm{fl}(x) = x (1 + \epsilon), \quad \mbox{where} \quad 
+\[\fl(x) = x (1 + \epsilon), \quad \mbox{where} \quad 
 |\epsilon| < \epsilon_m\]
 \end{block}
 
 \begin{block}{Rule 2.} 
 For all operations $\odot$ (one of $+, -, *, / $)
 
-\[\mathrm{fl}(x \odot y ) = (x \odot y) 
+\[\fl(x \odot y ) = (x \odot y) 
 (1 + \epsilon_{\odot} ), \quad \mbox{where} \quad 
 |\epsilon_\odot | < \epsilon_m\]
 \end{block}
 
 \begin{block}{Rule 3.}
-For $+, *$  operations \[\mathrm{fl}(a \odot b) = \mathrm{fl}(b \odot a)\]
+For $+, *$  operations \[\fl(a \odot b) = \fl(b \odot a)\]
 \end{block}
 
 There were many discussions on what conditions/ rules
@@ -561,13 +560,13 @@ CPU manufacturers.
 
 \begin{itemize}
     \item The number $x\in \mathbb{R}$ stored as FP64 is 
-    $$ \mathrm{fl}(x) = \underbrace{x}_{\text{the number}} \underbrace{(1+\epsilon)}_{\text{close to 1}}$$
+    $$ \fl(x) = \underbrace{x}_{\text{the number}} \underbrace{(1+\epsilon)}_{\text{close to 1}}$$
     where $|\epsilon| \le 2^{-52}$
 
     \item We can use the rule to find \textbf{relative error}
         \begin{align*}
-            \mathrm{Rel}(x) &= \frac{| true - approx|}{|true|}\\ 
-             &= \frac{| x - \mathrm{fl}(x)|}{|x|}\\ 
+            \mathrm{Rel}(x) &= \frac{| \text{true} - \text{approx}|}{|\text{true}|}\\ 
+             &= \frac{| x - \fl(x)|}{|x|}\\ 
              &= \frac{| x - x(1+\epsilon)|}{|x|}\\  
               & = |  \epsilon| \le 2^{-52}
         \end{align*}
@@ -577,20 +576,20 @@ CPU manufacturers.
 % -------------------------------------------------
 \begin{frame}{Absolute Error for Floats}
 \begin{example}
-    Use the floating point rules to find the \textbf{absolute error} between $x$ and fl$(x)$.
+    Use the floating point rules to find the \textbf{absolute error} between $x$ and $\fl(x)$.
 \end{example}
 
 \begin{itemize}
-    \item By rule 1, we have fl$(x)=x(1+\epsilon),$ where $|\epsilon|<\epsilon_m$.
+    \item By rule 1, we have $\fl(x)=x(1+\epsilon),$ where $|\epsilon|<\epsilon_m$.
     \item The absolute error is 
             \begin{align*}
-            \mathrm{Rel}(x) &= {| true - approx|}\\ 
-             &= {| x - \mathrm{fl}(x)|}\\ 
+            \mathrm{Error}(x) &= {| \text{true} - \text{approx}|}\\ 
+             &= {| x - \fl(x)|}\\ 
              &= | x - x(1+\epsilon)|\\  
               & = |  x\epsilon|\\
               &\le |x|\epsilon_m
         \end{align*}
-    \item This calculation says that the error between $x$ and fl$(x)$ depends on the \textit{magnitude of $x$}
+    \item This calculation says that the error between $x$ and $\fl(x)$ depends on the \textit{magnitude of $x$}
  \end{itemize}
 \end{frame}
 % -------------------------------------------------
@@ -602,39 +601,40 @@ What is the error?
 }  
 
 \bigskip
-Done as $ \mathrm{fl}( \mathrm{fl}(a+b) + c) $
-\begin{eqnarray*} 
-\eta & = & \mathrm{fl}(a+b) = (a+b)(1+\epsilon_1) \\
-y_1  & = & \mathrm{fl}( \eta+ c) =  (\eta+c)(1+\epsilon_2) \\
-     & = & \left[ (a+b)(1+\epsilon_1)   +c \right] (1+\epsilon_2) \\ 
-     & = & \left[ (a+b +c) + (a+b) \epsilon_1)  \right] (1+\epsilon_2) \\ 
-     & = &  (a+b +c) \left[1 + \frac{a+b}{a+b+c} \epsilon_1
+Done as $ \fl( \fl(a+b) + c) $
+\begin{align*} 
+\eta & = \fl(a+b) = (a+b)(1+\epsilon_1) \\
+y_1  & = \fl( \eta+ c) =  (\eta+c)(1+\epsilon_2) \\
+     & = \left[ (a+b)(1+\epsilon_1)   +c \right] (1+\epsilon_2) \\ 
+     & = \left[ (a+b +c) + (a+b) \epsilon_1  \right] (1+\epsilon_2) \\ 
+     & =  (a+b +c) \left[1 + \frac{a+b}{a+b+c} \epsilon_1
 (1+\epsilon_2) + \epsilon_2
   \right]
-\end{eqnarray*}
+\end{align*}
 
 So disregarding the high order term $\epsilon_1 \epsilon_2 $ 
-\[ \mathrm{fl}( \mathrm{fl}(a+b) + c) = (a+b+c) (1 + \epsilon_3) 
+\[ \fl( \fl(a+b) + c) = (a+b+c) (1 + \epsilon_3) 
 \quad \mbox{with} \quad \epsilon_3 \approx \frac{a+b}{a+b+c} \epsilon_1 +
 \epsilon_2\]
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Addition Error for Floats}
 
-If we redid the computation as $ y_2 = \mathrm{fl}( a + \mathrm{fl}(b+c)) $
+If we redid the computation as $ y_2 = \fl( a + \fl(b+c)) $
 we would find 
 
 \[
-\mathrm{fl}( a + \mathrm{fl}(b+c)) = (a+b+c) (1 + \epsilon_4) 
-\quad \mbox{with} \quad \epsilon_4 \approx \frac{b+c}{a+b+c} \epsilon_1
-+ \epsilon_2\]
+\fl( a + \fl(b+c)) = (a+b+c) (1 + \epsilon_4) 
+\quad \mbox{with} \quad \epsilon_4 \approx \frac{b+c}{a+b+c} \tilde{\epsilon}_1
++ \tilde{\epsilon}_2\]
+where $\tilde{\epsilon}_1, \tilde{\epsilon}_2$ are the (new) rounding errors of the two additions.
 
 The first error is \underline{amplified} by the factor $(a+b)/y$ in the
    first case and $(b+c)/y$ in the second case. ($y = a+b+c$) 
 
 \bigskip
 \keyidea{
-Order matters. To optimize accuracy, add numbers from least to greatest. However, sorting before adding is usually not worth the cost! 
+Order matters. For positive numbers, accuracy is best when adding from least to greatest. However, sorting before adding is usually not worth the cost! 
 }
 \end{frame}
 
@@ -647,14 +647,14 @@ What happens to floating point error when we compute $x^n$?
 
 \bigskip
 
-On a computer, exponentiation is performed via repeated multiplication:
+Naively, exponentiation can be performed via repeated multiplication:
 \[
-x^n = \underbrace{x \cdot x \cdot \dots \cdot x}_{n-1 \text{ times}}
+x^n = \underbrace{x \cdot x \cdot \dots \cdot x}_{n \text{ factors},\; n-1 \text{ multiplications}}
 \]
 
 Using the floating point rule for multiplication,
 \[
-\mathrm{fl}(x \cdot y) = (x y)(1+\epsilon), \quad |\epsilon| \le \epsilon_m
+\fl(x \cdot y) = (x y)(1+\epsilon), \quad |\epsilon| \le \epsilon_m
 \]
 
 \bigskip
@@ -662,7 +662,7 @@ Using the floating point rule for multiplication,
 Each multiplication introduces a small relative error.
 After $n-1$ multiplications, the computed result is
 \[
-\mathrm{fl}(x^n) = x^n (1+\epsilon_1)(1+\epsilon_2)\cdots(1+\epsilon_{n-1})
+\fl(x^n) = x^n (1+\epsilon_1)(1+\epsilon_2)\cdots(1+\epsilon_{n-1})
 \]
 
 \end{frame}
@@ -679,7 +679,7 @@ Ignoring higher-order terms (products of $\epsilon_i$),
 
 Therefore,
 \[
-\mathrm{fl}(x^n) = x^n (1 + \epsilon_n),
+\fl(x^n) = x^n (1 + \epsilon_n),
 \quad
 |\epsilon_n| \lesssim (n-1)\epsilon_m
 \]
@@ -715,19 +715,19 @@ Exponentiation amplifies floating point error as the power increases.
 
 Example: Measurement from a ruler which goes from 0.0 to 9.0 (in cm):  
 \begin{itemize}
-\item $x=.23 \times 10^{1}cm$
+\item $x=.23 \times 10^{1}\,\text{cm}$
 \item two significant digits
 \item 2 is the most significant digit
 \item 3 is the least significant digit
 \end{itemize}
 \bigskip
 \begin{itemize}
-\item $x=.40 \times 10^{1}cm$
+\item $x=.40 \times 10^{1}\,\text{cm}$
 \item still two significant digits
 \end{itemize}
 \bigskip
 \begin{itemize}
-\item $x=.400 \times 10^{1}cm$
+\item $x=.400 \times 10^{1}\,\text{cm}$
 \item  The last zero is meaningless. From now on, we will never write it
 \end{itemize}
 \end{frame}
@@ -769,10 +769,8 @@ Example: Measurement from a ruler which goes from 0.0 to 9.0 (in cm):
 % -------------------------------------------------
 \begin{frame}{Precision/Significance}
 
-{
 \define{Precision}{
 The \textbf{degree of precision} or \textbf{significance} of a floating point number is the number of significant digits it contains. 
-}
 }
 
 \vspace{0.5cm}
@@ -807,7 +805,7 @@ In normalized form, it is easy to count precision
 \textbf{Format} & \textbf{Mantissa Bits} & \textbf{Approx. Digits} & \textbf{Machine Epsilon} \\
 \hline
 Single (FP32)   & 23    & $\sim$7    & $2^{-23} \approx 1.19\times10^{-7}$ \\
-Double (FP64)   & 52    & $\sim$15–16 & $2^{-52} \approx 2.22\times10^{-16}$ \\
+Double (FP64)   & 52    & $\sim$15--16 & $2^{-52} \approx 2.22\times10^{-16}$ \\
 Quad (FP128)    & 112   & $\sim$34   & $2^{-112} \approx 1.93\times10^{-34}$ \\
 \hline
 \end{tabular}
@@ -866,7 +864,7 @@ orders of magnitude, digits from the \textbf{smaller} number may be lost.
 % -------------------------------------------------
 \begin{frame}{Error with Subtraction}
 \begin{block}{Loss of precision via cancellation}
-Subtracting $fl(a-b)$ can lead to large loss of significance if $a \approx b$.
+Computing $\fl(a-b)$ can lead to large loss of significance if $a \approx b$.
 \end{block}
 \begin{itemize}
     \item  Example: let $a$ and $b$ be numbers with 16 significant digits 
@@ -878,12 +876,12 @@ Subtracting $fl(a-b)$ can lead to large loss of significance if $a \approx b$.
 \begin{tabular}{c l l}
 & $0.xxxx\,xxxx\,xxxx\,xxx1$& \\
 $-$& $0.xxxx\,xxxx\,xxxx\,xxx0$\\\hline
-=& $0.\underbrace{0000\,0000\,0000\,000}_{\text{not significant}}1$ & \\
+=& $0.\underbrace{0000\,0000\,0000\,000}_{\text{15 digits cancel}}1$ & \\
 \end{tabular}
 \end{itemize}
 
 \define{Catastrophic Cancellation}{
-\textbf{Catastrophic cancellation} refers to a phenomenon that occurs when subtracting two nearly equal numbers results in a loss of significant digits
+\textbf{Catastrophic cancellation} refers to a phenomenon that occurs when subtracting two nearly equal numbers results in a loss of significant digits.
 }
 
 \end{frame}
@@ -923,7 +921,7 @@ $x>y>0$.
 \bigskip
 
 If $2^{-p} \,\leq\, 1-\frac{y}{x} \,\leq\, 2^{-q}$ for positive integers $p$
-and $q$, the significant binary digits lost in calculating $x-y$ is between $q$ and $p$.
+and $q$, the significant binary digits lost in calculating $x-y$ are between $q$ and $p$.
 Note: $q < p$
 \end{theorem}
 
@@ -931,8 +929,8 @@ Note: $q < p$
 \textbf{How to use:}
 \begin{itemize}
     \item Calculate $f = 1-y/x$.
-    \item $\log_2(f)$ gives number of lost binary digits 
-    \item $\log_{10}(f)$ gives number of lost significant digits
+    \item $-\log_2(f)$ gives number of lost binary digits 
+    \item $-\log_{10}(f)$ gives number of lost significant digits
 \vspace{5mm}
     \item Note: you can't take the log of a negative number so 1-x/y won't work
     \item Tip: memorize $f = 1-\frac{small}{big}$
@@ -992,14 +990,14 @@ y1 = 5.000000055588316e-05
             \[
             x^2 + 2 p x - q = 0.
             \] 
-        \item We expect the value of $\epsilon_1$ to close to machine precision  
+        \item We expect the value of $\epsilon_1$ to be close to machine precision  
         \[
         \epsilon_1 = y_1^2 + 2 p y_1 - q 
         \] 
         \item However, it is \underline{8 orders of magnitude} away from $\epsilon_m$
 \begin{lstlisting} 
 >> p = 10000; q = 1;
->> y = -p+sqrt(p^2 + q) 
+>> y1 = -p+sqrt(p^2 + q) 
 y1 = 5.000000055588316e-05  
 >> y1^2 + 2*p*y1 - q  
 ans = 1.361766321927860e-08
@@ -1012,15 +1010,15 @@ ans = 1.361766321927860e-08
 \begin{frame}{Conjugation}
 
 \define{Conjugate}{
-For the binomial $a+b$, is its \textbf{conjugate} is $a-b$.
+For the binomial $u+v$, its \textbf{conjugate} is $u-v$.
 }
 
 \begin{itemize}
-    \item When you multiply two conjugates, you always $(a+b)(a-b) = a^2 - b^2$
-    \item When calculating $a-b$, we may employ the \textbf{conjugation method}:
-        $$a-b = (a-b)\frac{a+b}{a+b} = \frac{a^2-b^2}{a+b} $$
-    \item This is particularly useful for the quadratic formula 
-        $$ x = \frac{-b + \sqrt{b^2-4ac}}{2a} $$
+    \item When you multiply two conjugates, you always get $(u+v)(u-v) = u^2 - v^2$
+    \item When calculating $u-v$, we may employ the \textbf{conjugation method}:
+        $$u-v = (u-v)\frac{u+v}{u+v} = \frac{u^2-v^2}{u+v} $$
+    \item This is particularly useful for the quadratic formula. In our example,
+        $$ -p + \sqrt{p^2+q} = \frac{(p^2+q) - p^2}{p+\sqrt{p^2+q}} = \frac{q}{p+\sqrt{p^2+q}} $$
 
 \end{itemize}
 
