@@ -13,7 +13,7 @@
 % -------------------------------------------------
 
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item What is the benefit of nesting polynomials? 
     \item What are the Newton polynomial basis functions?
@@ -33,7 +33,7 @@ We will answer these questions:\\[3mm]
     \item Consider the polynomial   
     $$p_3(x) = 5 + 4x +7x^2 + 2x^3$$
 
-    \item When implemented in Matlab, it is 
+    \item For a scalar $x$, a direct MATLAB implementation is
         $$p_3(x) = \texttt{5 + 4*x + 7*x*x + 2*x*x*x}$$
 
     \item 3 additions AND (1+2+3) multiplications = 9 FLOPs\\[3mm]
@@ -56,12 +56,12 @@ We will answer these questions:\\[3mm]
     \vfill 
     \item The first term has one multiplication... 
     \vfill 
-    \item The second term has two multiplication... 
+    \item The quadratic term uses two multiplications.
     \vfill 
 \end{itemize}
 \begin{block}{Number of FLOPs}
     
-    In general, evaluating $p_n(x)$ costs $n$ additions and $\sum_{i=1}^n i$ multiplications or 
+    Computing each term separately by repeated multiplication costs
     $$\text{Total} = n+\left(\frac{n(n+1)}{2}\right) \text{ FLOPs}$$
 \end{block}
 \end{frame}
@@ -76,7 +76,7 @@ We will answer these questions:\\[3mm]
            &= 5 + x(4 +x(7 + 2x))
     \end{align*}
 
-    \item When implemented in Matlab, it is 
+    \item When implemented in MATLAB, it is 
         $$p_3(x) = \texttt{5 + x*(4 + x*(7 + 2*x))}$$
 
     \item 3 additions AND 3 multiplications = 6 FLOPs\\[3mm]
@@ -85,7 +85,7 @@ We will answer these questions:\\[3mm]
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Optimal polynomial representation}
+\begin{frame}{Horner's Method}
 \begin{itemize}
     \item Given a polynomial
 \begin{equation*}
@@ -97,7 +97,7 @@ we can write this equivalently as
 \end{equation*}
 
 \item This technique is called \textbf{nesting polynomials} or \textbf{Horner's Method}
-\method{Nesting}{Standard polynomial}{Nested polynomial}{Factor out x to minimize the number of multiplications.}
+\method{Nesting}{Monomial coefficients}{Nested polynomial}{Factor out $x$ repeatedly, then evaluate from the inside out.}
 
 \end{itemize}
 \end{frame}
@@ -105,26 +105,26 @@ we can write this equivalently as
 \begin{frame}{Nesting}
 
 \begin{itemize}
-    \item The standard polynomial costs $\mO(n^2)$ FLOPs to evaluate 
+    \item Recomputing each power by repeated multiplication costs $\mO(n^2)$ FLOPs.
     \item The fully nested polynomial costs exactly $2n$ FLOPs
     \item Compare $$ p(x) = -5 + 4x -7x^2 + 2x^3 + 3x^4,$$ versus $$ p(x) = -5 + x(4 + x(-7 + x(2 + 3x)))$$
 \end{itemize}
 
-    \keyidea{Nested polynomials are evaluated more optimally.}
+    \keyidea{Horner's method uses one multiplication and one addition per step.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Summary so far:}
 \begin{itemize}
   
-   \item \textbf{Monomial basis}: $p(x) = a_0 + a_1 x +\dots+a_n x^n$ results in a poorly conditioned Vandermonde matrix that can lead to inaccurate coefficients.\bigskip
+   \item \textbf{Monomial basis}: The Vandermonde system can be ill-conditioned, making the coefficients sensitive to small errors.\bigskip
 
-  \item \textbf{Nesting}: It is trivial to minimize the cost of polynomial evaluation. \bigskip
+  \item \textbf{Nesting}: Horner's method evaluates $p_n$ in $2n$ FLOPs.\bigskip
   
-  \item \textbf{Lagrange basis}: $p(x) = \ell_0(x) y_0 + \dots + \ell_n(x) y_n$. There is no error in the coefficients. It's easy to compute by hand.  \bigskip
+  \item \textbf{Lagrange basis}: The coefficients in $p_n(x)=\sum_{i=0}^n y_i\ell_i(x)$ are the data values. Evaluation can still introduce rounding errors.\bigskip
 
   \begin{itemize}
-    \item When adding an additional data point, you cannot re-use previous polynomial easily (for monomials and Lagrange)
+    \item Adding a node changes every $\ell_i$. Can we choose a basis that lets us keep our previous work?
   \end{itemize}
 
 \end{itemize}
@@ -208,7 +208,7 @@ What if we use this basis instead?
             \begin{align*}
                 y_0=p_2(x_0)\\ 
                 y_1=p_2(x_1)\\ 
-                y_1=p_2(x_2) 
+                y_2=p_2(x_2) 
             \end{align*}
     \item If $p_2(x) = a + b(x-x_0) + c(x-x_0)(x-x_1)$ then
     $$
@@ -286,7 +286,7 @@ What if we use this basis instead?
 \end{itemize}
 
 \keyidea{
-This is a \textbf{triangular system}! This is great news!
+Distinct nodes give a \textbf{lower triangular system} with nonzero diagonal entries.
 }
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -313,7 +313,7 @@ $$
       y_2\\
     \end{bmatrix}
 $$ 
-Costs $\mO(n^3)$ to solve
+Dense elimination: $\mO(n^3)$ FLOPs
 \end{block}
 
 
@@ -333,7 +333,7 @@ Costs $\mO(n^3)$ to solve
     y_0\\ y_1\\ y_2\\
   \end{bmatrix}
 \end{equation*}
-Costs $\mO(n^2)$ to solve
+Forward substitution: $\mO(n^2)$ FLOPs
 \end{block}
 
 
@@ -343,13 +343,13 @@ Costs $\mO(n^2)$ to solve
 \begin{itemize}
 \item \textbf{Newton Polynomials} are of the form
   \begin{equation*}
-    p_n(x) = a_0 + a_1(x-x_0) + a_2(x-x_0)(x-x_1) + a_3(x-x_0)(x-x_1)(x-x_2) + \dots
+    p_n(x)=\sum_{k=0}^n a_k N_k(x)
   \end{equation*}
 
 \item The \textbf{Newton basis functions} have the form:
 \begin{center}
   \begin{tabular}{l | c}
-  Function & Order \\
+  Function & Degree \\
   \hline
   $1$ & 0\\
   $x-x_0$ & 1\\
@@ -360,15 +360,15 @@ Costs $\mO(n^2)$ to solve
 \vspace{3mm}
 \define{Newton Basis}{
 
-The \textbf{Newton basis functions } are the family of polynomials 
-    $$\mathcal{F} = \{ 1, x-x_0, (x-x_0)(x-x_1), \ldots  \} $$
-where $x_k$ are distinct data points.
+For distinct nodes $x_0,\dots,x_n$, define
+    $$N_0(x)=1,\qquad N_k(x)=\prod_{j=0}^{k-1}(x-x_j),\quad 1\le k\le n.$$
+Each new $N_k$ vanishes at all earlier nodes.
 }
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Newton Interpolation Method}
-    \method{Newton Interpolation}{Data $n+1$ points $(x_i,y_i)$ for $i=0,\ldots,n$}{Interpolating polynomial $p_n(x)$}{The system obtained with the Newton interpolation is triangular.}
+    \method{Newton Interpolation}{$n+1$ points $(x_i,y_i)$ with distinct nodes}{Interpolating polynomial $p_n$}{Solve the lower triangular system for the Newton coefficients.}
 
 \begin{itemize}
     \item Monomial vs. Newton 
@@ -457,7 +457,7 @@ a_0 + (x_2-x_0) a_1 + (x_2-x_0)(x_2-x_1)a_2&= y_2\\
     $$  f[a,b] = \frac{f(a) - f(b)}{a - b}$$
 
 \item Notice that $a$ and $b$ can be switched 
-$$ f[b,a] = \frac{f(b)-f(a)}{b-a} = \frac{-(f(a) - f(b)))}{-(a-b)} = \frac{f(a) - f(b)}{a - b} = f[a,b]$$
+$$ f[b,a] = \frac{f(b)-f(a)}{b-a} = \frac{-(f(a) - f(b))}{-(a-b)} = \frac{f(a) - f(b)}{a - b} = f[a,b]$$
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -466,7 +466,7 @@ $$ f[b,a] = \frac{f(b)-f(a)}{b-a} = \frac{-(f(a) - f(b)))}{-(a-b)} = \frac{f(a) 
     \item The \textbf{zeroth order divided difference} is just a base case 
       $$a_0= f[x_0] = f(x_0)$$ 
     \item The \textbf{first order divided difference} is defined to be
-     $$ a_1 = f[x_1,x_0] = \frac{f[x_1]-f[x_0]}{x_1-x_0} $$
+     $$ a_1 = f[x_0,x_1] = \frac{f[x_1]-f[x_0]}{x_1-x_0} $$
     \item The \textbf{second order divided difference} is 
      $$ a_2 = f[x_0,x_1,x_2] = \frac{f[x_1,x_2]-f[x_0,x_1]}{x_2-x_0} $$
     \item For higher order terms we use recursion
@@ -482,7 +482,7 @@ $$ f[x_0,\dots,x_k] = \frac{f[x_1,\dots,x_k]-f[x_0,\dots,x_{k-1}]}{x_k - x_0}$$
 $$ f[x_0,\dots,x_k] = \frac{f[x_1,\dots,x_k]-f[x_0,\dots,x_{k-1}]}{x_k - x_0}$$
 \end{block}
 
-$$ f\underbrace{[x_0,\dots,x_k]}_{0 \text{ to } k} = \frac{\underbrace{[x_1,\dots,x_k]}_{1 \text{ to } k}-f\underbrace{[x_0,\dots,x_{k-1}]}_{0 \text{ to }k-1}}{x_k - x_0}$$
+$$ f\underbrace{[x_0,\dots,x_k]}_{0 \text{ to } k} = \frac{f\underbrace{[x_1,\dots,x_k]}_{1 \text{ to } k}-f\underbrace{[x_0,\dots,x_{k-1}]}_{0 \text{ to }k-1}}{x_k - x_0}$$
 
 \begin{itemize}
     \item Let's call $f[x_0,\dots,x_k]$ the $k^{th}$ level divided difference
@@ -516,7 +516,7 @@ $$ f\underbrace{[x_0,\dots,x_k]}_{0 \text{ to } k} = \frac{\underbrace{[x_1,\dot
 \begin{itemize}
     \item The Newton polynomial is 
     $$
-    p(x) = a_0 + a_1(x-x_0) + a_2(x-x_0)(x-x_1)+a_3(x-x_0)(x-x_1)(x-x_2) + \text{etc.}
+    p_n(x)=a_0+(x-x_0)\bigl[a_1+(x-x_1)\bigl[\cdots+(x-x_{n-1})a_n\bigr]\bigr]
     $$
     \item The coefficients are
     \begin{align*}
@@ -525,7 +525,7 @@ $$ f\underbrace{[x_0,\dots,x_k]}_{0 \text{ to } k} = \frac{\underbrace{[x_1,\dot
   a_2 & =  f[x_0, x_1, x_2]\\
   a_3 & =  f[x_0, x_1, x_2,x_3]\\
   & \vdots\\ 
-  a_n &= f[x_0,x_1\dots ,x_n]
+  a_n &= f[x_0,x_1,\dots ,x_n]
 \end{align*}
 \end{itemize}
 \keyidea{Just add one extra point in the bracket. For example
@@ -555,7 +555,7 @@ $$}
   a_0 & = f[x_0] = f[1] = f(1) = 3\\
   a_1 & = f[x_0,x_1] = \frac{f(x_1)-f(x_0)}{x_1 - x_0} = \frac{13-3}{-4-1} =
   -2\\
-  a_2 & = f[x_0,x_1,x_2] = \frac{f[x_1,x_2]-f[x_0,x_1]}{x_2-x_0} = \frac{\frac{-23-13}{0--4} - \frac{13-3}{-4-1}}{0-1} = \frac{-9+2}{-1} = 7
+  a_2 &= \frac{f[x_1,x_2]-f[x_0,x_1]}{x_2-x_0} = \frac{\frac{-23-13}{0-(-4)}-(-2)}{0-1}=7
 \end{align*}
 \item[3.] Finally, substitute the values
 \begin{equation*}
@@ -578,16 +578,16 @@ $$}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Invariance}
 \begin{block}{Invariance Theorem}
-    $f[x_0,\dots,x_k]$ is invariant under all permutations of the arguments
-    $x_0,\dots,x_k$
+    For a fixed set of distinct nodes, $f[x_0,\dots,x_k]$ is unchanged
+    by any permutation of those nodes.
 \end{block}
 \vspace{4mm}
 
 Why is this important? 
 \begin{itemize}
-    \item The nodes $x_i$ do not have to arranged from least to greatest 
-    \item We can apply the recursive formula easily 
-    \item If an additional interpolation point is added $(x_{n+1}, y_{n+1})$, we can easily find the next coefficient
+    \item We do not need to sort the nodes.
+    \item Reordering can change $a_k$ if it changes which nodes come first. The final interpolating polynomial stays the same.
+    \item Appending a node preserves every previous coefficient.
 \end{itemize}
 
 
@@ -611,26 +611,26 @@ Why is this important?
       $y$ & 3 & 13 & -23 &3 \\
     \end{tabular}
   \end{center}
-   then our new interpolation is
-   $$p_3(x) = 3 -2(x-1) + 7(x-1)(x+4)+a_3(x-1)(x+4)(x)$$
+   the new polynomial is
+   $$p_3(x)=p_2(x)+a_3(x-1)(x+4)x.$$
     \end{block}
 
     \keyidea{
-    When adding a new point, we may reuse the previously calculated coefficients.
+    The new term vanishes at all three old nodes. At $x=2$ we need $3=43+12a_3$, so $a_3=-10/3$.
     }
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Newton Interpolation}
-    \method{Newton Divided Differences}{$n+1$ data points $(x_i,y_i)$}{Degree $n$ interpolating polynomial $p_n(x)$}{Take advantage of the recursive formula of divided differences}
+    \method{Newton Divided Differences}{$n+1$ points with distinct nodes}{Interpolant $p_n$ of degree at most $n$}{Compute $a_k=f[x_0,\ldots,x_k]$ recursively.}
 
     \keyidea{
     Advantages to using Newton interpolation:
 \begin{itemize}
         \item Newton system can be solved in $\mO(n^2)$ FLOPs
         % \item Newton polynomials are partially nested
-        \item When an additional points, we can build off of the existing interpolation
+        \item Appending a point requires only one new Newton coefficient.
         \item<2> Can be easily calculated by hand using the \textbf{tabular method}
     \end{itemize}
     }
@@ -644,8 +644,8 @@ Why is this important?
 Use this to fill out the table
 $$ f[x_0,\dots,x_k] = \frac{f[x_1,\dots,x_k]-f[x_0,\dots,x_{k-1}]}{x_k - x_0}$$
 \end{block}
-We can compute the divided differences much easier using tables.  To
-construct the divided difference table for $f(x)$ for the $x_0,\dots,x_3$
+Start with the nodes and function values. Use adjacent entries in each
+column to build the next column.
 \begin{center}
 \begin{tabular}{l | l | l | l | l}
 $x$ & $f[\cdot]$ & $f[\cdot,\cdot]$ & $f[\cdot,\cdot,\cdot]$ & $f[\cdot,\cdot,\cdot,\cdot]$\\\hline
@@ -672,7 +672,7 @@ Construct the divided differences table for the data
  $y$ & 0 & 6 & 3 & 7\\
 \end{tabular}
 \end{center}
-and construct the largest order interpolating polynomial.\\\smallskip
+and find the interpolant of degree at most three.\\\smallskip
 \end{example}
 
 Start by filling the first 2 columns with the given data. Then fill each column from left to right. 
@@ -710,9 +710,9 @@ $1$  & {\color{red}$0$} &    &                  &                      \\
 $$
 p_3(x) = a_0 + a_1(x-x_0) + a_2(x-x_0)(x-x_1) -  a_3 (x-x_0)(x-x_1)(x-x_2)
 $$      
-\item The coefficients $a_0$ through $a_3$ is along the upper diagonal
+\item Read $a_0,\ldots,a_3$ along the upper diagonal:
 \begin{align*}
-  p_2(x) &= {\color{red}{0}} + {\color{red}{3}}(x-1) + {\color{red}{2}}(x-1)(x-3)   {\color{red}{-3}}(x-1)(x-3)(x-0)\\
+  p_3(x) &= {\color{red}0}+{\color{red}3}(x-1)+{\color{red}2}(x-1)(x-3){\color{red}-3}(x-1)(x-3)x
 \end{align*}
 
 \end{itemize}
@@ -729,8 +729,9 @@ It's whatever you want it to be!
 
 \vspace{3mm}
 
-Create an interpolating polynomial that passes through 
-$$ (1,1), (2,2), (3,3), (4,x)$$ 
+For any fourth value $t$, the correction must vanish at $1,2,3$:
+$$p_3(x)=x+\frac{t-4}{6}(x-1)(x-2)(x-3).$$
+At $x=4$ we get $4+(t-4)=t$. Choose $t=\pi$ for our opening joke.
 }
 
 \end{frame}
