@@ -14,7 +14,7 @@
 % -------------------------------------------------
 
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item What is numerical interpolation supposed to accomplish?
     \item What is a monomial basis and what are its drawbacks?
@@ -31,7 +31,7 @@ $$ 1, 2, 3,\underline{\hspace{ 6 mm}} $$
 
 \onslide<2->{
 It's $\pi$! Plug in 1, 2, 3, and then 4 into the polynomial 
-$$ p(x) = \frac{\pi x^3}{6} - \frac{2 x^3}{3} - \pi x^2 + 4 x^2 + \frac{11 \pi x}{6} - \frac{19 x}{3} - \pi + 4 $$
+$$p(x)=x+\frac{\pi-4}{6}(x-1)(x-2)(x-3)$$
 
 
 \begin{center}
@@ -44,11 +44,11 @@ $$ p(x) = \frac{\pi x^3}{6} - \frac{2 x^3}{3} - \pi x^2 + 4 x^2 + \frac{11 \pi x
         domain=0.5:4.5, % Limiting the domain to show relevant points
         samples=100,
         xtick={1,2,3,4},
-        ytick={1,2,3,3.14},
+        ytick={1,2,3},
         legend pos=outer north east
     ]
     % Polynomial curve
-    \addplot[color=blue, thick] {(pi*x^3)/6 - (2*x^3)/3 - pi*x^2 + 4*x^2 + (11*pi*x)/6 - (19*x)/3 - pi + 4};
+    \addplot[color=blue, thick] {x+(pi-4)*(x-1)*(x-2)*(x-3)/6};
 
     % Points at x=1, 2, 3, 4
     \addplot[color=red, only marks, mark=*] 
@@ -97,11 +97,11 @@ Types of approximating functions:
 \end{itemize}
 \vfill
 \begin{block}{Interpolation}
-    Construct a function $f(x)$ that cuts through all data points. 
+    Construct a function that passes through every data point.
 \end{block}
 \vfill 
 \begin{block}{Regression}
-    Find parameters for a function $f_p(x)$ that has a low over-all error at data points.
+    Fit a model to the data by minimizing a measure of overall error.
 \end{block}
 \vfill
 
@@ -131,7 +131,7 @@ Types of approximating functions:
     \legend{Interpolation $g(x)$, Data Points};
     \end{axis}
 \end{tikzpicture}\\
-\textbf{Interpolation}: function cuts through all data points
+\textbf{Interpolation}: the curve passes through every data point
 \end{center}
 \end{frame}
 
@@ -150,18 +150,18 @@ Types of approximating functions:
         % legend pos=outer south
     ]
     % Regression curve (for example, a quadratic fit)
-    \addplot[color=green, thick] {0.5*x^2 - 0.1*x - 0.3};
+    \addplot[color=green!50!black, thick] {0.5*x^2 - (19/260)*x - 0.4};
 
     % Data points (scatter around the regression curve)
     \addplot[color=red, only marks, mark=*] 
-        coordinates {(-1.5,0.6) (-1,0.4) (0, -0.2) (1, 0) (1.5, 0.9)};
+        coordinates {(-1.5,0.95) (-1, 0) (0, -0.4) (1, 0.2) (1.5, 0.5)};
     
     % Optional legend
     \legend{Regression $g(x)$, Data Points};
     \end{axis}
 \end{tikzpicture}
 
-\textbf{Regression}: find parameters for best-fitting parabola.\\[3mm]
+\textbf{Regression}: fit a parabola to the same points by least squares.\\[3mm]
 (We will cover this in Lecture 14)
 \end{center}
 \end{frame}
@@ -172,25 +172,25 @@ Types of approximating functions:
 \sectionframe{Interpolation}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Solvability of a Problem}
+\begin{frame}{Counting Equations and Unknowns}
 \begin{itemize}
-    \item A problem in math may have $N$ \textbf{\textit{unknowns}} to solve for.\bigskip
+    \item Suppose a linear system has $N$ unknowns.
 
-    \item You may be given $M$ \textbf{\textit{conditions}} or equations. 
+    \item Each of the $M$ equations gives a condition on those unknowns.
 
 \end{itemize}
-\begin{block}{Rule of Thumb}
+\begin{block}{Does counting guarantee a unique solution?}
 \begin{itemize}
-    \item If $M>N$, you usually don't have a solution. (overly strict conditions)
-    \item If $M<N$, you usually have infinite solutions. (too much freedom)
-    \item If $M=N$, you may have a unique solution. (just right)
+    \item If $M>N$, the extra equations may contradict the others.
+    \item If $M<N$, a consistent system has infinitely many solutions.
+    \item If $M=N$, uniqueness requires a nonsingular matrix.
 \end{itemize}    
 \end{block}
 \define{Linear Problems}{
 \begin{itemize}
-    \item When $M=N$, we say the problem is \textbf{well-defined}. 
-    \item When $M>N$, we say the problem is \textbf{over-determined}. 
-    \item When $M<N$, we say the problem is \textbf{under-determined}. 
+    \item When $M=N$, the system is \textbf{square}.
+    \item When $M>N$, we say the problem is \textbf{overdetermined}. 
+    \item When $M<N$, we say the problem is \textbf{underdetermined}. 
 \end{itemize}
 }
 \end{frame}
@@ -204,7 +204,7 @@ $y_0,\dots,y_n$, find a polynomial $p(x)$ of degree at most $n$ so that
 \end{equation*}
   \end{block}
 \begin{itemize}
-  \item A polynomial of degree $n$ has $n+1$ degrees-of-freedom:
+  \item A polynomial of degree at most $n$ has $n+1$ coefficients:
 \begin{equation*}
   p(x) = a_0 + a_1 x + \dots + a_n x^n
 \end{equation*}
@@ -214,22 +214,22 @@ $y_0,\dots,y_n$, find a polynomial $p(x)$ of degree at most $n$ so that
 \end{equation*}
 \end{itemize}
 
-\keyidea{Interpolation means finding a polynomial that cuts through all data points.}
+\keyidea{The polynomial must pass through every data point.}
 
 \end{frame}
 
 %----------------------------------------
-\begin{frame}{Well-defined Problem}
-    \begin{block}{Theorem (page 157 7thEd)}
+\begin{frame}{Existence and Uniqueness}
+    \begin{block}{Interpolation Theorem (7th ed., p.~157)}
   If points $x_0,\dots,x_n$ are distinct, then for arbitrary $y_0,\dots,y_n$,
 there is a \emph{unique} polynomial $p(x)$ of degree at most $n$ such that
 $p(x_i)=y_i$ for $i=0,\dots,n$.
 \end{block}
 \vfill 
 \begin{itemize}
-    \item Interpolation is a well-defined problem 
+    \item Why unique? The difference of two such polynomials vanishes at all $n+1$ nodes.
 \vfill 
-    \item If you are given $n+1$ data points, there is exactly one interpolant of degree at most $n$
+    \item A nonzero polynomial of degree at most $n$ has at most $n$ distinct roots. Hence the difference is zero.
 \vfill
 \end{itemize}
 
@@ -244,7 +244,7 @@ $p(x_i)=y_i$ for $i=0,\dots,n$.
 
 \column{0.48\textwidth}
 \centering
-\textbf{3 points $\rightarrow$ unique quadratic}
+\textbf{3 nodes: degree at most 2}
 
 \begin{tikzpicture}
 \begin{axis}[
@@ -268,12 +268,12 @@ coordinates {(0,1) (1,1) (2,3)};
 \end{tikzpicture}
 
 \vspace{2mm}
-3 data points determine a quadratic.
+Here the interpolant is quadratic.
 
 %----------------------------------------
 \column{0.48\textwidth}
 \centering
-\textbf{4 points $\rightarrow$ unique cubic}
+\textbf{4 nodes: degree at most 3}
 
 \begin{tikzpicture}
 \begin{axis}[
@@ -297,7 +297,7 @@ coordinates {(0,1) (1,1) (2,1) (3,4)};
 \end{tikzpicture}
 
 \vspace{2mm}
-4 data points determine a cubic.
+Here the interpolant is cubic.
 
 \end{columns}
 \end{center}
@@ -333,8 +333,8 @@ If your data has $n+1$ points, at distinct nodes, then the goal is to find a pol
 \begin{frame}{Basis Functions}
 \begin{itemize}
     
-    \item A family of functions $\mathcal F$ can serve as basis functions
-for polynomials if the functions are linearly independent.\\[1mm]
+    \item A basis for the polynomials of degree at most $n$ is a
+linearly independent set of polynomials that spans this space.\\[1mm]
 
      $$\mathcal{F} = \{f_0(x),\; f_1(x),\; f_2(x),\; f_3(x), \ldots \;f_n(x) \}$$\\[3mm]
 
@@ -386,14 +386,14 @@ p(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n
 \begin{frame} {Monomials}
 
 \define{Monomial Basis}{
-\textbf{Monomials} are the family of functions $ \mathcal{F}= \{1, x, x^2, x^3,\ldots \}$
+The monomial basis for degree at most $n$ is $\mathcal{F}=\{1,x,\ldots,x^n\}$.
 }
 \begin{itemize}
 
-    \item Each member of the monomial $f_i (x) \in \mathcal{F}$ has the form 
+    \item The basis function with index $i$ is
         $$f_i(x) = x^{i}$$
 
-    \item Monomials \emph{naturally} form a basis for polynomials of any degree
+    \item Every polynomial of degree at most $n$ has a unique expansion:
       \begin{equation*}
         p_n(x) = a_0 + a_1 x + a_2 x^2 +\dots + a_{n} x^{n}
       \end{equation*}
@@ -435,7 +435,7 @@ coordinates {(0,3) (2,-1) (3,0)};
 \end{figure}
 \begin{itemize}
     \item There are $n+1=3$ points 
-    \item That means we want to fit a $n=2$ degree polynomial
+    \item We seek a polynomial of degree at most $n=2$:
     $$
     p(x) = a_0 + a_1x + a_2x^2
     $$
@@ -474,7 +474,7 @@ The interpolation is $p(x) = a_0 + a_1x + a_2x^2$, so the unknowns are
 
 
     \begin{block}{Constraints or Conditions}
-The polynomial must cut through all data points. The conditions are
+The polynomial must pass through all three points:
 \begin{align*}
     p(0)&=3,\\
     p(2)&=-1,\\
@@ -482,8 +482,8 @@ The polynomial must cut through all data points. The conditions are
 \end{align*}
 \end{block}
 
-\begin{block}{Well-defined}
-Since there are 3 unknowns and 3 conditions, this problem is well-defined. 
+\begin{block}{Why is the solution unique?}
+The three nodes $0,2,3$ are distinct, so the interpolation theorem applies.
 \end{block}
 
 \end{frame}
@@ -595,7 +595,7 @@ coordinates {(0,3) (2,-1) (3,0)};
 \begin{frame}{General Interpolation with Monomials}
 \begin{itemize}
 
-\item Our polynomial of degree $n$ has $n+1$ unknown coefficients
+\item Our polynomial of degree at most $n$ has $n+1$ unknown coefficients
   \begin{equation*}
     p_n(x) = a_0 + a_1 x + a_2 x^2 +\dots + a_{n} x^{n}
   \end{equation*}
@@ -689,16 +689,16 @@ coordinates {(0,3) (2,-1) (3,0)};
 \begin{frame}{Monomial Interpolation}
 
 \method{Monomial Interpolation}{
-$n+1$ data points $(x_i,y_i)$ 
+$n+1$ data points $(x_i,y_i)$ with distinct nodes
 }{
-Polynomial of degree at most $n$ cutting through all data points
+Polynomial of degree at most $n$ through the data
 }{
-Set up an $(n+1)\times (n+1)$ matrix and solve it to find polynomial coefficients
+Solve the Vandermonde system for the coefficients
 }
 
 \begin{itemize}
     \item If you use a \textbf{monomial basis}
-    $$ \mathcal{F}= \{1, x, x^2, x^3,\ldots \}$$ 
+    $$ \mathcal{F}= \{1,x,\ldots,x^n\}$$ 
     then your interpolation has the familiar form 
       \begin{equation*}
     p_n(x) = a_0 + a_1 x + a_2 x^2 +\dots + a_{n} x^{n}
@@ -741,11 +741,11 @@ Set up an $(n+1)\times (n+1)$ matrix and solve it to find polynomial coefficient
   \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Bad Example}
+\begin{frame}{Underflow in the Vandermonde Matrix}
 
 
 \begin{block}{Problem}
-    Consider fitting a polynomial through the data points ($\epsilon_1$,-0.0045), ($\epsilon_2$,0.0068), and ($\epsilon_3$,-0.0008).
+    Let $\epsilon_i=i\cdot10^{-200}$. Fit $(\epsilon_1,1),(\epsilon_2,0),(\epsilon_3,1)$ using $t=x/10^{-200}$.
 \end{block}
 
 \begin{figure}
@@ -753,24 +753,24 @@ Set up an $(n+1)\times (n+1)$ matrix and solve it to find polynomial coefficient
     \begin{tikzpicture}
 \begin{axis}[
     width=\linewidth,
-    height=4cm,
+    height=3.6cm,
     axis lines=middle,
-    xmin=-0.1,xmax=1.1,
-    ymin=-0.05,ymax=0.1,
+    xmin=0,xmax=3.6, xlabel={$t$},
+    ymin=-0.2,ymax=1.6,
     samples=100,
-    ticks=none
+    xtick={1,2,3}, ytick={1}
 ]
 
-\addplot[red, thick, domain=-0.1:1] {((x-0.11)*(x-0.33)*(x-0.77)*(x-0.88)};
+\addplot[red, thick, domain=0.8:3.2] {(x-2)^2};
 
 % data points
 \addplot[only marks,mark=*,mark size=2pt] 
-coordinates {(0.2,-0.0045) (0.5,0.0068) (0.8,-0.0008)};
+coordinates {(1,1) (2,0) (3,1)};
 \end{axis}
 \end{tikzpicture}
 \end{figure}
 
-Vandermonde Matrix after underflow
+In double precision, the original $\epsilon_i^2$ round to zero:
     \[
 \begin{bmatrix}
 1 & \epsilon_1 & \epsilon_1^2 \\
@@ -791,8 +791,8 @@ Vandermonde Matrix after underflow
     \end{center}
     \keyidea{
     \begin{itemize}
-        \item cond($V$) typically grows with $n$
-        \item If cond($V$) is high, the coefficient $a_0$,$\dots$,$a_n$ are computed with poor precision
+        \item Even without underflow, $\operatorname{cond}(V)$ can grow rapidly with $n$.
+        \item A large condition number makes the coefficients sensitive to small errors in the data.
     \end{itemize}
     }
 \end{frame}
@@ -912,7 +912,7 @@ Each $\ell_k$ is $1$ at its own node and $0$ at the other two, so the data value
 Check: $p(0)=3$, $p(2)=-1$, and $p(3)=0$.
 
 \define{Lagrange Basis Functions}{
-Lagrange basis functions $\ell_i(x)$ are polynomials that satisfy 
+For $n+1$ nodes, the $\ell_i$ have degree at most $n$ and satisfy
 \begin{align*}
     \ell_i(x_j)=0 & \quad & \text{if }i\ne j\\    
     \ell_i(x_j)=1 & \quad & \text{if }i= j    
@@ -932,7 +932,7 @@ using every node except $x_k$:
 \text{Build zeros:}\quad & q_k(x)=\prod_{i\ne k}(x-x_i),\\
 \text{Normalize:}\quad & \ell_k(x)=\frac{q_k(x)}{q_k(x_k)}=\prod_{i\ne k}\frac{x-x_i}{x_k-x_i}.
 \end{align*}
-Weighting each $\ell_k$ by its data value gives the interpolating polynomial:
+Distinct nodes ensure $q_k(x_k)\ne 0$. Weight each $\ell_k$ by $y_k$:
 \[
 \boxed{p_n(x)=\sum_{k=0}^n y_k\,\ell_k(x).}
 \]
@@ -946,10 +946,10 @@ Since $\ell_k(x_j)=1$ when $j=k$ and $0$ otherwise, $p_n(x_j)=y_j$.
 \begin{frame}{Summary}
 
 \begin{block}{Monomial Basis}
-$$ \mathcal{F}= \{1, x, x^2, x^3,\ldots \}$$
+$$\mathcal{F}=\{1,x,\ldots,x^n\}$$
 \begin{itemize}
     \item Leads to a linear system (Vandermonde matrix)
-    \item Can be expensive and numerically unstable
+    \item The Vandermonde matrix can be ill-conditioned.
 \end{itemize}
 \end{block}
 
@@ -995,10 +995,10 @@ for k = 1:N
     ell = ones(size(xx));
     for j = 1:N
         if j ~= k
-            ell = ell .* (xx-x(j))/(x(k)-x(j));
+            ell = ell .* (xx-x(j))./(x(k)-x(j));
         end
     end
-    p = p + y(k)*ell;
+    p = p + y(k).*ell;
 end
 \end{lstlisting}
 \begin{itemize}
