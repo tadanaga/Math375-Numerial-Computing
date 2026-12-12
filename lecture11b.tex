@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 11 - B}
-\subtitle{\S 5.1, 5.3 Newton-Cotes}
+\subtitle{\S\S 5.1, 5.3: Newton--Cotes Rules}
 
 \begin{document}
 \begin{frame}
@@ -12,11 +12,11 @@
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item How accurate is Trapezoid method?
+    \item Why is the composite trapezoidal rule second order?
     \item What is Simpson's rule and how accurate is it?
-    \item What are Newton-Cotes rules and how are they related to splines? 
+    \item How does integrating interpolants lead to Newton--Cotes rules?
 \end{itemize}
 \end{frame}
 
@@ -206,7 +206,7 @@ A function $S(x)$ is a \textbf{spline of degree 1} if it satisfies all of the fo
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item A function can be sampled and approximated with a degree one spline
+    \item Sample $f$ at the knots and join neighboring samples with straight lines.
 \end{itemize}
 \end{frame}
 
@@ -277,9 +277,9 @@ A function $S(x)$ is a \textbf{spline of degree 1} if it satisfies all of the fo
 \end{center}
 
 \begin{block}{Degree One Spline Error}
-We know the error on each spline piece
+For $f\in C^2$ and $x\in[t_i,t_{i+1}]$, some $c_x\in(t_i,t_{i+1})$ satisfies
 $$
-e_i(x) = f(x)-S_i(x) = \frac{(x-t_i)(x-t_{i+1})}{2} f''(c)
+e_i(x)=f(x)-S_i(x)=\frac{(x-t_i)(x-t_{i+1})}{2}f''(c_x).
 $$
 \end{block}
 \end{frame}
@@ -287,17 +287,17 @@ $$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Trapezoid Error Analysis}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Truth about Trapezoid Method}
+\begin{frame}{The Trapezoidal Rule and Linear Splines}
 
 \begin{block}{}
-    Here's the truth about trapezoid method
+    What function does the composite trapezoidal rule integrate exactly?
 \end{block}
-Trapezoid method is actually just:
+Think of the calculation as two steps:
 \onslide<2>{
 
 \begin{enumerate}
-    \item Approximating $f(x)$ with a degree 1 spline $S(x)$,
-    \item Then integrating the spline $\int S(x)\,dx$
+    \item Interpolate $f$ with a linear spline $S$.
+    \item Integrate the spline exactly: $T_n=\int_a^b S(x)\,dx$.
 \end{enumerate}
 \begin{center}
 \begin{tikzpicture}
@@ -435,14 +435,14 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
 
 {
 \question{
-        Why is it useful to think of it  as the integral of a degree 1 spline?
+        Why view the trapezoidal rule as the integral of a linear spline?
 }
 }
     \vspace{3mm}
     
     \begin{itemize}
-        \item We know the interpolation error 
-            $$e_1(x) =  f(x) - p_1 (x) = \frac{(x-x_0)(x-x_1)}{2} f''(c)$$
+        \item For $f\in C^2[a,b]$, the line through the endpoints satisfies
+            $$f(x)-p_1(x)=\frac{(x-a)(x-b)}2 f''(c_x),\quad c_x\in(a,b).$$
             
 
         \begin{center}
@@ -462,17 +462,17 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
             \addlegendentry{$f(x)$};
         
             % Plot the linear interpolant (straight line between x_0=0 and x_1=pi/2)
-            \addplot[color=black, dashed, thick] coordinates {(-0.2,-0.133) (1.7,1.133)};
+            \addplot[color=black, dashed, thick, domain=-0.2:1.7] {x*sin(deg(1.5))/1.5};
             \addlegendentry{$p_1(x)$};
         
             % Mark points x_0 = 0 and x_1 = pi/2 on the curve
-            \addplot[mark=*, only marks, color=red] coordinates {(0, 0) (1.5, 1)};
+            \addplot[mark=*, only marks, color=red] coordinates {(0, 0) (1.5,{sin(deg(1.5))})};
         \end{axis}
         \end{tikzpicture}
         \end{center}
     \end{itemize}
     \keyidea{
-    We may use the interpolation error formula.
+    Integrating the interpolation error gives the quadrature error.
     }
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -507,11 +507,11 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
             soft clip={domain=0:1.5},
         ];
         % Plot the linear interpolant (straight line between x=0 and x=1.5)
-        \addplot[color=black, dashed, thick] coordinates {(-0.2,-0.133) (1.7,1.133)};
+        \addplot[color=black, dashed, thick, domain=-0.2:1.7] {x*sin(deg(1.5))/1.5};
         % \addlegendentry{$p_1(x)$};
     
         % Mark points x=0 and x=1.5 on the curve
-        \addplot[mark=*, only marks, color=red] coordinates {(0, 0) (1.5, 1)};
+        \addplot[mark=*, only marks, color=red] coordinates {(0, 0) (1.5,{sin(deg(1.5))})};
     \end{axis}
     \end{tikzpicture}\\
     $I = \int_a^b f(x)\,dx$
@@ -542,14 +542,14 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
             fill=blue!20,       % Fill color
             fill opacity=0.5,    % Adjust opacity here
             draw=none
-        ] coordinates {(0,0) (1.5,1) (1.5,0) (0,0)};
+        ] coordinates {(0,0) (1.5,{sin(deg(1.5))}) (1.5,0) (0,0)};
     
         % Plot the linear interpolant (straight line between x=0 and x=1.5)
-        \addplot[color=black, dashed, thick] coordinates {(-0.2,-0.133) (1.7,1.133)};
+        \addplot[color=black, dashed, thick, domain=-0.2:1.7] {x*sin(deg(1.5))/1.5};
         % \addlegendentry{$p_1(x)$};
     
         % Mark points x=0 and x=1.5 on the curve
-        \addplot[mark=*, only marks, color=red] coordinates {(0, 0) (1.5, 1)};
+        \addplot[mark=*, only marks, color=red] coordinates {(0, 0) (1.5,{sin(deg(1.5))})};
     \end{axis}
     \end{tikzpicture}
      $T = \int_a^b p_1(x)\,dx$\\
@@ -566,13 +566,16 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Accuracy for Basic Trapezoid}{Part 1}
 \begin{itemize}
-    \item Substitute the interpolation error 
-            $$f(x) - p_1 (x) = \frac{(x-x_0)(x-x_1)}{2} f''(c)$$
-    \item into the integration error equation
+    \item Assume $f\in C^2[a,b]$. Set $w(x)=(x-a)(x-b)\le0$.
+            $$f(x)-p_1(x)=\tfrac12 w(x)f''(c_x),\qquad c_x\in(a,b).$$
+    \item The point $c_x$ can vary. Let $m=\min f''$ and $M=\max f''$ on $[a,b]$. Since $w\le0$,
         \begin{align*}
-          E &= \int_a^b f(x)\,dx - \int_a^b p_1(x) \,dx =  \int_a^b(f(x) - p_1(x))\,dx \\
-            &= \frac{1}{2}\int_a^b f''(c) (x-a)(x-b) \,dx \,\quad  ( \text{ note} (x-a)(x-b) \leq 0 \text{ in } [a,b])\\
-            &= \frac{f''(c)}{2}\int_a^b  (x-a)(x-b) \,dx \,\quad (\text{use MVT to extract }f''(c))         
+          \tfrac12 Mw(x)&\le f(x)-p_1(x)\le \tfrac12 mw(x),\\
+            \tfrac12 M\int_a^b w(x)\,dx &\le E\le \tfrac12 m\int_a^b w(x)\,dx.
+            \end{align*}
+\item Hence $2E/\int_a^b w(x)\,dx$ lies between $m$ and $M$. By continuity, some $c\in[a,b]$ satisfies
+\begin{align*}
+E&=\frac{f''(c)}{2}\int_a^b (x-a)(x-b)\,dx.
             \end{align*}
 \end{itemize}
 \end{frame}
@@ -588,20 +591,20 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
           &=-\frac{(b-a)^3 f''(c)}{12}
         \end{align*}
 \end{itemize}
-    \question{This is the error for basic trapezoid. What about the composite trapezoid?}
+    \question{How do the errors from individual trapezoids combine?}
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Accuracy for Composite Trapezoid}{Part 1}
 \begin{itemize}
-    \item Composite Trapezoid is just basic trapezoid $n$ times
+    \item Use $n$ equal subintervals of width $h=(b-a)/n$.
         \begin{equation*}
           \int_a^b f(x)\,dx \approx T_{\text{comp}} = \sum_{i=0}^{n-1}T_i
         \end{equation*}
-    \item The error in each interval $[x_i,x_{i+1}]$ is
+    \item On each interval there is a $c_i\in[x_i,x_{i+1}]$ such that
         \begin{equation*}
-        E_i = \int_{x_i}^{x_{i+1}}f(x)\,dx-T_i= -\frac{(x_{i+1}-x_i)^3 f''(c)}{12} =-\frac{h^3 f''(c_i)}{12}
+        E_i=\int_{x_i}^{x_{i+1}}f(x)\,dx-T_i=-\frac{h^3}{12}f''(c_i).
         \end{equation*}
     \item The \textbf{total error} can be derived by adding up each error
         \begin{align*}
@@ -612,7 +615,7 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Accuracy for Composite Trapezoid}{Part 2}
 \begin{itemize}
-    \item By the continuity of $f''$, we can argue an average value of $f(c_i)$
+    \item The average of the $f''(c_i)$ lies between their minimum and maximum. Continuity gives $c\in[a,b]$ with
         $$
         f''(c)=\sum_{i=0}^{n-1} \frac{f''(c_i)}{n}
         $$
@@ -630,42 +633,42 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Trapezoid Error}
-\begin{block}{Basic Trapezoidal Rule Error}
+\begin{block}{Basic Trapezoidal Rule: $f\in C^2[a,b]$}
     $$E = -\frac{(b-a)^3 f''(c)}{12}$$
 \end{block}
 \begin{block}{Composite Trapezoidal Rule Error}
     $$E_{\textrm{comp}} = -\frac{(b-a) h^2 f''(c)}{12} = \mO(h^2) $$
 \end{block}
 \begin{itemize}
-    \item $n$ = number of subintervals, $h$ = width of trapezoids
-    \item As $n\rightarrow\infty $, the error goes to zero quadratically
+    \item For the composite rule, $h=(b-a)/n$ and $c\in[a,b]$.
+    \item Halving $h$ reduces the error bound by a factor of four.
 \end{itemize}
 
-    \question{How can we utilize the Composite Error Formula?}
+    \question{How many subintervals guarantee a given accuracy?}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Using the Error Theorem}
 \begin{example}
-What value of $n$ will ensure the composite Trapezoid rule is accurate to $\epsilon = 10^{-6}$ for $\int_0^1 e^{-x^2}\,dx$?
+How many equal subintervals guarantee absolute error at most $10^{-6}$ for $\int_0^1 e^{-x^2}\,dx$?
 \end{example}
 \begin{itemize}
-    \item Set up the inequality $E < \epsilon $ 
+    \item Require $|E_{\mathrm{comp}}|\le 10^{-6}$:
         \begin{equation*}
-        \frac{(b-a) h^2 f''(c)}{12} \leq 10^{-6}
+        \frac{(b-a)h^2}{12}|f''(c)|\le 10^{-6}.
         \end{equation*}
-    \item Find worst case scenario for $f''(c)$
+    \item Bound the magnitude of the second derivative:
         \begin{align*}
           f(x) &= e^{-x^2}\\
           f'(x) &=-2xe^{-x^2}\\
           f''(x) &=-2e^{-x^2}+4x^2e^{-x^2} = 2e^{-x^2}(2x^2-1)
         \end{align*}
-        On the interval $[0,1]$, we have the estimate $f''(x)\le 2.$ 
-    \item Finally we solve for $n$
+        On $[0,1]$, $e^{-x^2}\le1$ and $|2x^2-1|\le1$, so $|f''(x)|\le2$.
+    \item With $h=1/n$, it suffices to have
         \begin{equation*}
-        E = \frac{(b-a) 2 h^2}{12} = \frac{(b-a)^3}{6n^2} = \frac{1}{6n^2}  \leq 10^{-6}
+        |E_{\mathrm{comp}}|\le\frac{2h^2}{12}=\frac{1}{6n^2}\le10^{-6}.
         \end{equation*}
         \begin{equation*}
-         n^{2} \ge  10^{6}/6   \Rightarrow  n \ge 10^{3}/\sqrt{6} \approx 408.2
+         n\ge\frac{10^3}{\sqrt6}\approx408.25\quad\Longrightarrow\quad\boxed{n\ge409}.
         \end{equation*}
 
 \end{itemize}
@@ -674,31 +677,31 @@ What value of $n$ will ensure the composite Trapezoid rule is accurate to $\epsi
 \begin{frame}{Using the Error Theorem}
 
 \begin{itemize}
-    \item This is a theoretical error bound 
-        $$E_{\textrm{comp}} = -\frac{(b-a) h^2 f''(c)}{12}$$
+    \item The maximum derivative gives a guarantee:
+        $$|E_{\mathrm{comp}}|\le\frac{(b-a)h^2}{12}\max_{x\in[a,b]}|f''(x)|.$$
 
     \item For the specific example $\int_0^1 e^{-x^2}\,dx$, we found 
     $$
-        E < 10^{-6} \quad\text{ when }\quad n>408 
+        |E_{\mathrm{comp}}|\le 10^{-6}\quad\text{for }n\ge409.
     $$
-    \item In practice, we may need fewer trapezoids than $408$
+    \item With $n=409$, the actual absolute error is about $3.67\times10^{-7}$.
 
     \keyidea{
-    The error formula allows us to estimate the number of trapezoids needed to approximate an integral up to any tolerance level.
+    The bound gives a sufficient number of trapezoids. Fewer may work.
     }
 \end{itemize}
     
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{How do we improve Trapezoid?}
+\begin{frame}{What Comes After Straight Lines?}
     \begin{itemize}
-    \item Riemann Sum = integrate degree ZERO spline \bigskip
-    \item Composite Trapezoid = integrate degree ONE spline \bigskip
+    \item Rectangle rule: integrate a constant on each interval.\bigskip
+    \item Trapezoidal rule: integrate a linear spline.\bigskip
     \begin{alertblock}{}
-        How do you improve?
+        What if we use three samples at a time?
     \end{alertblock}\bigskip
-    \item<2-> Integrate a degree \emph{TWO} spline 
+    \item<2-> Integrate a quadratic over each pair of subintervals. Adjacent quadratics share a value, but their slopes need not match.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -743,21 +746,21 @@ What value of $n$ will ensure the composite Trapezoid rule is accurate to $\epsi
 
     Steps:
   \begin{enumerate}
-      \item Approximate $f(x)$ with a quadratic $p_2(x)$
-    \item Approximate $\int f(x) \,dx \approx \int p_2(x)\,dx$
+      \item Fit $p_2$ through the two endpoints and the midpoint.
+    \item Approximate $\int_a^b f(x)\,dx$ by $\int_a^b p_2(x)\,dx$.
   \end{enumerate}
     \keyidea{
-    Simpson's rule says integrate the quadratic interpolation $p_2(x)$ rather than the actual function.
+    One Simpson panel contains two equal subintervals and three nodes.
     }
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Basic Simpson Derivation}{Part 1}
-The goal is to approximate Consider $\int_{a}^{b} f(x)\,dx$\\[3mm]
+We want to approximate $\int_a^b f(x)\,dx$.\\[2mm]
   \begin{itemize}
-  \item Let $h=\frac{b-a}{2}$. Then partition $P =\{a,a+h,b=a+2h\}$ 
-  \item To simplify things, consider $\int_{0}^{2h} f(x)\,dx$ so partition $P =\{0,h,2h\}$\smallskip
-  \item Use Newton Divided difference to find  $p_2(x)$:
+  \item Let $h=(b-a)/2$. Our three nodes are $a,a+h,b$.
+  \item First take $a=0$, so the nodes are $0,h,2h$. We will shift back at the end.
+  \item Use Newton divided differences to construct $p_2$:
     \begin{align*}
       f(x) & \approx p_2(x)\\
           &= a_0 + a_1 x + a_2 x(x-h)
@@ -779,18 +782,19 @@ The goal is to approximate Consider $\int_{a}^{b} f(x)\,dx$\\[3mm]
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Basic Simpson Derivation}{Part 2}
   \begin{itemize}
-  \item The Newton interpolation is 
+  \item The Newton interpolant is
     \begin{align*}
       f(x) & \approx p_2(x) = f(0) + \frac{f(h)-f(0)}{h} x + \frac{f(2h)-2f(h)+f(0)}{2h^2} x (x-h)
     \end{align*}
-  \item Now integrate $\int_{0}^{2h} p_2(x)\,dx$ to get the basic Simpson's formula
+  \item Integrate each basis function on $[0,2h]$:
   \begin{align*}
-  \int_{0}^{2h} p_2(x) \,dx &=  \int_{0}^{2h} f(0) + \frac{f(h)-f(0)}{h} x + \frac{f(2h)-2f(h)+f(0)}{2h^2} x (x-h)\,dx\\
+  \int_0^{2h}p_2(x)\,dx &=2h a_0+2h^2a_1+\frac{2h^3}{3}a_2\\
                             &= 2h f(0) + \frac{f(h)-f(0)}{h} (2h^2) + \frac{f(2h)-2f(h)+f(0)}{2h^2} \frac{2h^3}{3} \\
                             &= f(0)\left[ 2h - 2h +\frac{h}{3}\right] + f(h)\left[ 2h -\frac{2h}{3} \right]+f(2h)\left[\frac{h}{3}\right]\\
                          &= \frac{h}{3}\left[f(0) + 4f(h) + f(2h)\right]\\
-                         &= \frac{2h}{6}\left[f(0) + 4f(h) + f(2h)\right]\\
+                         &=\frac{2h}{6}\left[f(0)+4f(h)+f(2h)\right].
   \end{align*}
+\item Shift the nodes back to $a,a+h,b$ and use $2h=b-a$.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -808,17 +812,17 @@ The goal is to approximate Consider $\int_{a}^{b} f(x)\,dx$\\[3mm]
 \begin{frame}{Ratio $1:4:1$}
 
 \begin{itemize}
-    \item Simpson's formula acts as a weighted average
+    \item Multiply the interval width by a weighted average:
     \begin{equation*}
   \int_{a}^{b} f(x)\,dx \approx \frac{b-a}{6}\left[f(a) + 4f\left(\frac{a+b}{2}\right) + f(b)\right]
   \end{equation*}
 
   \item It has the form
   $$
-    I \approx (b-a) \left(\frac{1f(x_{left})+4f(x_{mid})+1f(x_{right})}{6}\right)
+    I\approx(b-a)\frac{f(x_{\mathrm{left}})+4f(x_{\mathrm{mid}})+f(x_{\mathrm{right}})}{6}.
   $$
 
-  \item Therefore, Simpson's is a $1:4:1$ weighted average of the values of $f(x)$
+  \item The midpoint gets four times the weight of either endpoint.
 \end{itemize}
     
 \end{frame}
@@ -828,7 +832,7 @@ The goal is to approximate Consider $\int_{a}^{b} f(x)\,dx$\\[3mm]
 \begin{frame}{Hand Calculation}
 
 \begin{example}
-    Approximate the following integral using the basic Simpson's rule:
+    Approximate the following integral using Simpson's rule:
     \[
         \int_0^4 x\,dx.
     \]
@@ -847,6 +851,7 @@ The goal is to approximate Consider $\int_{a}^{b} f(x)\,dx$\\[3mm]
         &= \frac{4}{6}(12)=8.
     \end{aligned}
     \]
+\item The answer is exact because the line is its own interpolant.
 \end{itemize}
 
 
@@ -857,25 +862,25 @@ The goal is to approximate Consider $\int_{a}^{b} f(x)\,dx$\\[3mm]
 \sectionframe{Composite Rule}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}[shrink]{Using Simpson's Rule Twice for one Interval}
+\begin{frame}[shrink]{Two Simpson Panels}
 
 \question{
-How would you use the basic Simpson's rule twice under one interval $[a,b]?$
+How do we apply Simpson's rule twice on $[a,b]$?
 }
 
 
 \begin{itemize}
-    \item You would have to divide $[a,b]$ into 4 even subintervals with nodes 
+    \item Use four equal subintervals of width $h=(b-a)/4$ with nodes
         $$ \{  x_0 = a,\; x_1, x_2, x_3,\; x_4=b\}$$
-    \item The first Simpson's rule approximates integral over $\{x_0, x_1, x_2\}$ 
+    \item Integrate the first quadratic $S_0$ over $[x_0,x_2]$:
          $$I_0 = \int_{x_0}^{x_2} S_0(x) \,dx = \frac{x_2-x_0}{6} \left[f(x_0) + 4f(x_1) + f(x_2) \right] $$
-    \item The second Simpson's rule approximates integral over $\{x_2, x_3, x_4\}$ 
+    \item Integrate the second quadratic $S_1$ over $[x_2,x_4]$:
          $$I_1 = \int_{x_2}^{x_4} S_1(x) \,dx = \frac{x_4-x_2}{6} \left[f(x_2) + 4f(x_3) + f(x_4) \right] $$
-    \item When we combine the two...
+    \item Write $f_i=f(x_i)$. The panels share the value $f_2$:
         \begin{align*}
-        I_0 + I_1 &=\frac{x_2-x_0}{6} \left[f(x_0) + 4f(x_1) + f(x_2) \right] + \frac{x_4-x_2}{6} \left[f(x_2) + 4f(x_3) + f(x_4) \right]\\
-                  &=\frac{h}{3} \left[f(x_0) + 4f(x_1) + \textcolor{red}{{f(x_2)}} \right] + \frac{h}{3} \left[\textcolor{red}{f(x_2)} + 4f(x_3) + f(x_4) \right]\\
-                  &=\frac{h}{3} \left[f(x_0) + 4f(x_1) + \textcolor{red}{2f(x_2)} + 4f(x_3) + f(x_4) \right]\\
+        I_0+I_1&=\frac{2h}{6}(f_0+4f_1+f_2)+\frac{2h}{6}(f_2+4f_3+f_4)\\
+                  &=\frac h3(f_0+4f_1+\red{f_2}+\red{f_2}+4f_3+f_4)\\
+                  &=\frac h3(f_0+4f_1+\red{2f_2}+4f_3+f_4).
         \end{align*}
 
 \end{itemize}
@@ -887,14 +892,14 @@ How would you use the basic Simpson's rule twice under one interval $[a,b]?$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Composite Simpson}
 \begin{itemize}
-    \item Divide $[a,b]$ into $n$ subintervals, $n$ must be an \emph{even number}
+    \item Use an even number $n$ of equal subintervals, $h=(b-a)/n$.
 
-\item Apply basic Simpson's Rule over groups of 2 subintervals $[x_{2i},x_{2i+2}]$ 
+\item Apply Simpson's rule to each panel $[x_{2i},x_{2i+2}]$:
   \begin{align*}
-  \int_{a}^{b} f(x)\,dx & \approx \sum_{i=0}^{n/2-1} \int_{x_{2i}}^{x_{2i+2}} f(x)\,dx\\
-                        & = \sum_{i=0}^{n/2-1} \frac{2h}{6}\left[f(x_{2i}) + 4f(x_{2i+1}) + f(x_{2i+2})\right]\\
-                        & = \frac{h}{3}[f(x_{0}) + \textcolor{blue}{4f(x_1)} + \textcolor{red}{2f(x_2)} + \textcolor{blue}{4f(x_3)} + \textcolor{red}{2f(x_4)}+ \cdots \\
-                        & \quad \quad \textcolor{blue}{4f(x_{n-1})} +f(x_{n})]
+  \int_a^b f(x)\,dx &=\sum_{i=0}^{n/2-1}\int_{x_{2i}}^{x_{2i+2}}f(x)\,dx\\
+                        &\approx\sum_{i=0}^{n/2-1}\frac{h}{3}\bigl[f(x_{2i})+4f(x_{2i+1})+f(x_{2i+2})\bigr]\\
+                        &=\frac h3\bigl[f(x_0)+\textcolor{blue}{4f(x_1)}+\red{2f(x_2)}+\cdots
+                        +\textcolor{blue}{4f(x_{n-1})}+f(x_n)\bigr].
   \end{align*}
   \item Inner coefficients alternate between 4 and 2.
 \end{itemize}
@@ -903,17 +908,17 @@ How would you use the basic Simpson's rule twice under one interval $[a,b]?$
 \begin{frame}{Composite Simpson}{Formula}
 \begin{block}{Composite Simpson's Rule}
   \begin{equation*}
-  \int_{a}^{b} f(x)\,dx \approx \frac{h}{3}\left[f(a) + 4 \sum_{i=1}^{n/2} f(a+(2i-1)h) + 2\sum_{i=1}^{n/2 - 1}f(a+2ih) + f(b) \right]
+  I\approx\frac h3\left[f(a)+4\sum_{i=1}^{n/2} f(a+(2i-1)h)+2\sum_{i=1}^{n/2-1} f(a+2ih)+f(b)\right]
   \end{equation*}
 \end{block}
 
 \begin{block}{Alternate Formula}
     \begin{equation*}
-    \int_{a}^{b} f(x)\,dx \approx \frac{h}{3}\left[f(x_0) + 4 \left(\sum_{i \in [1,n-1]}^{i\;\text{is odd}} f(x_i)\right) + 2\left(\sum_{i \in [2,n-1]}^{i\;\text{is even}}f(x_i)\right) + f(x_n) \right]
+    I\approx\frac h3\left[f(x_0)+4\sum_{\substack{1\le i<n\\i\text{ odd}}}f(x_i)+2\sum_{\substack{1\le i<n\\i\text{ even}}}f(x_i)+f(x_n)\right].
     \end{equation*}
 \begin{itemize}
-\item The odd nodes $2i-1$ have weight 4 
-\item The even nodes $2i$ have weight 2
+\item Odd interior indices have weight 4.
+\item Even interior indices have weight 2.
 \item The endpoints have weight 1
 \end{itemize}
 \end{block}
@@ -925,10 +930,10 @@ How would you use the basic Simpson's rule twice under one interval $[a,b]?$
 
 \method{Uniform Composite Simpson's Method}
 {Function $f(x)$, interval $[a,b]$, even number of subintervals $n$}{Approximation to $\int_a^b f(x) \,dx$}{
-Integrate a degree 2 spline of $f(x)$.
+Integrate a separate quadratic on each pair of equal subintervals.
 }
     \begin{equation*}
-    \int_{a}^{b} f(x)\,dx \approx \frac{h}{3}\left[f(x_0) + 4 \left(\sum_{i \in [1,n-1]}^{i\;\text{is odd}} f(x_i)\right) + 2\left(\sum_{i \in [2,n-1]}^{i\;\text{is even}}f(x_i)\right) + f(x_n) \right]
+    I\approx\frac h3\left[f(x_0)+4\sum_{\substack{1\le i<n\\i\text{ odd}}}f(x_i)+2\sum_{\substack{1\le i<n\\i\text{ even}}}f(x_i)+f(x_n)\right].
     \end{equation*}
     $$n\; \text{is even},\quad h = \frac{b-a}{n}$$
 \end{frame}
@@ -938,9 +943,9 @@ Integrate a degree 2 spline of $f(x)$.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Composite Simpson}{Numerical Test}
 
-\question{How does Composite Simpson performs in terms of $h$?}
+\question{How does the error change as we halve $h$?}
 \begin{itemize}
-    \item Composite Trapezoid has order 2 convergence: 
+    \item For smooth functions the composite trapezoidal rule is second order:
         $$E_{\text{trap}}= \mO(h^2)$$
 
     \item We can guess that 
@@ -948,7 +953,7 @@ Integrate a degree 2 spline of $f(x)$.
         
     \item Run the experiment \texttt{simpson\_int\_test.m}
         \vfill
-    \item<2> We get $p=4$?
+    \item<2> The error drops by a factor of about $16$. Why is $p\approx4$?
 \end{itemize}
 
 \end{frame}
@@ -963,7 +968,7 @@ Integrate a degree 2 spline of $f(x)$.
         $$
     \item Let $h=(b-a)/2$ so that 
         $$
-            a=a,\quad \frac{a+b}{2} = a+h,\quad b = a+2h
+            x_0=a,\quad x_1=a+h,\quad x_2=a+2h=b.
         $$
     \item Then the Simpson approximation is 
         $$
@@ -972,7 +977,7 @@ Integrate a degree 2 spline of $f(x)$.
     \end{itemize}
 
     \begin{block}{Goal}
-        We will study the error for Simpson's by Taylor expanding $f(x)$ around $x=a$.
+        Expand around $a$ to see which terms cancel in $E=I-Q$.
     \end{block}
 
     
@@ -982,15 +987,15 @@ Integrate a degree 2 spline of $f(x)$.
 
 \begin{frame}{Basic Simpson Error}{Part 1}
 \begin{itemize}
-    \item First, Taylor expand around $a$
+    \item Assume $f\in C^5$. Write $f,f',\ldots$ for values at $a$.
         \begin{align*}
-        f(a) & = f\\
-        f(a+h) & = f + hf' + \frac{1}{2!}h^2 f'' + \frac{1}{3!}h^3 f''' + \frac{1}{4!}h^4 f^{(4)} + \frac{1}{5!}h^5 f^{(5)} + \dots\\
-        f(a+2h) & = f + 2hf' + 2h^2 f'' + \frac{4}{3}h^3 f''' + \frac{2}{3}h^4 f^{(4)} + \frac{4}{15}h^5 f^{(5)} + \dots\\
+        f(a)&=f,\\
+        f(a+h)&=f+hf'+\tfrac12h^2f''+\tfrac16h^3f'''+\tfrac1{24}h^4f^{(4)}+\mO(h^5),\\
+        f(a+2h)&=f+2hf'+2h^2f''+\tfrac43h^3f'''+\tfrac23h^4f^{(4)}+\mO(h^5).
         \end{align*}
-    \item This gives
+    \item Substitute into $Q=\tfrac h3[f(a)+4f(a+h)+f(a+2h)]$:
         \begin{equation*}
-        \frac{h}{3}\left[f(a)+4f(a+h)+f(a+2h)\right] = 2hf +2h^2f' + \frac{4}{3}h^3f''+\frac{2}{3}h^4f'''+\frac{5}{18}h^5f^{(4)}
+        Q=2hf+2h^2f'+\tfrac43h^3f''+\tfrac23h^4f'''+\tfrac5{18}h^5f^{(4)}+\mO(h^6).
         \end{equation*}
 \end{itemize}
 
@@ -1002,13 +1007,13 @@ Integrate a degree 2 spline of $f(x)$.
         \[
         F(x) = \int_a^x f(t) \, dt
         \]
-    \item Taylor series of $F$:
+    \item Expand $F$ around $a$, evaluating derivatives at $a$:
         \[
-        F(a+2h) = F(a) + 2h F'(a) + 2h^2 F''(a) + \frac{4}{3}h^3F'''(a) + \frac{2}{3} h^4 F^{(4)} +\frac{4}{15}h^5 F^{(5)} + \cdots
+        F(a+2h)=F(a)+\sum_{j=1}^5\frac{(2h)^j}{j!}F^{(j)}(a)+\mO(h^6).
         \]
-    \item Noting that $F(a+2h) = \int_{a}^{b=a+2h}f(x)\,dx$, $F(a) = 0, F' = f, F'' = f'$ and so on,
+    \item Since $I=F(a+2h)$, $F(a)=0$ and $F'=f$,
         \begin{equation*}
-        \int_{a}^{b=a+2h}f(x)\,dx = 2hf +2h^2f' + \frac{4}{3}h^3f''+\frac{2}{3}h^4f'''+\frac{4}{15}h^5f^{(4)} + \cdots
+        I=2hf+2h^2f'+\tfrac43h^3f''+\tfrac23h^4f'''+\tfrac4{15}h^5f^{(4)}+\mO(h^6).
         \end{equation*}
 % \begin{block}{Basic Simpson's Error}
 % \begin{equation*}
@@ -1022,16 +1027,17 @@ Integrate a degree 2 spline of $f(x)$.
 \begin{itemize}
     \item The true value is 
         \begin{equation*}
-        \int_{a}^{b=a+2h}f(x)\,dx = 2hf +2h^2f' + \frac{4}{3}h^3f''+\frac{2}{3}h^4f'''+\frac{4}{15}h^5f^{(4)} + \cdots
+        I=2hf+2h^2f'+\tfrac43h^3f''+\tfrac23h^4f'''+\tfrac4{15}h^5f^{(4)}+\mO(h^6).
         \end{equation*}
     \item The approximation is
         \begin{equation*}
-        \frac{h}{3}\left[f(a)+4f(a+h)+f(a+2h)\right] = 2hf +2h^2f' + \frac{4}{3}h^3f''+\frac{2}{3}h^4f'''+\frac{5}{18}h^5f^{(4)}
+        Q=2hf+2h^2f'+\tfrac43h^3f''+\tfrac23h^4f'''+\tfrac5{18}h^5f^{(4)}+\mO(h^6).
         \end{equation*}
-    \item Thus, the error (their difference) is
-    \begin{block}{Basic Simpson's Error}
+    \item Subtract: $I-Q=(\tfrac4{15}-\tfrac5{18})h^5 f^{(4)}(a)+\mO(h^6)$.
+    \begin{block}{Exact Remainder Theorem (stated without proof)}
+For $f\in C^4[a,b]$ there exists $\xi\in(a,b)$ such that
     \begin{equation*}
-    -\frac{1}{90}\left(\frac{b-a}{2}\right)^5 f^{(4)}(\xi)
+    I-Q=-\frac{h^5}{90}f^{(4)}(\xi),\qquad h=(b-a)/2.
     \end{equation*}
     \end{block}
 \end{itemize}
@@ -1039,14 +1045,14 @@ Integrate a degree 2 spline of $f(x)$.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Why is composite Simpson $\mO(h^4)$?}
 \begin{itemize}
-    \item Error for one interval using basic Simpson's Rule:
+    \item One panel spans two subintervals of width $h$:
         \begin{equation*}
-        -\frac{1}{90}\left(\frac{b-a}{2}\right)^5 f^{(4)}(\xi)
+        E_i=-\frac{h^5}{90} f^{(4)}(\xi_i),\quad x_{2i}<\xi_i<x_{2i+2}.
         \end{equation*}
-    \item Over $n/2$ subintervals $[x_{2i},x_{2i+2}]$, the error adds up to
+    \item Sum over $n/2$ panels. Continuity of $f^{(4)}$ gives a point $\xi$ where it equals the average of the sampled derivatives.
 \begin{align*}
-err & =  \sum_{i=0}^{n/2-1} -\frac{1}{90}\left(\frac{x_{2i+2}-x_{2i}}{2}\right)^5 f^{(4)}(\xi_i)
-      = -\frac{1}{90}  \sum_{i=0}^{n/2-1} \left(\frac{2h}{2}\right)^5 f^{(4)}(\xi_i)\\
+E_{\mathrm{comp}}&=\sum_{i=0}^{n/2-1} E_i
+      =-\frac{h^5}{90}\sum_{i=0}^{n/2-1}f^{(4)}(\xi_i)\\
     & = -\frac{1}{90}  \frac{n}{2}h^5 f^{(4)}(\xi)
       = -\frac{1}{180} \frac{(b-a)}{h}h^5 f^{(4)}(\xi)\\
     & = -\frac{b-a}{180} h^4 f^{(4)}(\xi)
@@ -1055,16 +1061,16 @@ err & =  \sum_{i=0}^{n/2-1} -\frac{1}{90}\left(\frac{x_{2i+2}-x_{2i}}{2}\right)^
 
 \begin{block}{Composite Simpson's Rule Error}
 \begin{equation*}
-  -\frac{b-a}{180}h^4 f^{(4)}(\xi)
+  E_{\mathrm{comp}}=-\frac{b-a}{180}h^4 f^{(4)}(\xi).
 \end{equation*}
 \end{block}
-We ``gain'' two orders over Trapezoid -- got lucky!
+Simpson's rule is exact even for cubics: $f^{(4)}=0$.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Summary}
-Notice the pattern in our integration methods:
+For sufficiently smooth functions on a fixed interval:
 
 
 
@@ -1084,7 +1090,7 @@ Notice the pattern in our integration methods:
 \end{table}
 \bigskip 
 
-Trapezoid and Simpson's both belong to a more general class of algorithms.
+The trapezoidal and Simpson rules both integrate interpolants on equally spaced nodes.
 %\begin{block}{Degree of Precision} % according to Atkinson
 %  If the integration rule has zero error when integrating any polynomial of
 %degree $\leq r$
@@ -1102,7 +1108,7 @@ Trapezoid and Simpson's both belong to a more general class of algorithms.
 %\end{block}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Newton-Cotes Formulas}
+\sectionframe{Newton--Cotes Formulas}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Going Further}
     \begin{table}[h]
@@ -1118,22 +1124,22 @@ Trapezoid and Simpson's both belong to a more general class of algorithms.
     \end{tabular}
 \end{table}
 \bigskip 
-\question{What's stopping us from going further: $\int p_3(x)$, $\int p_4(x)$, ...?}
+\question{What happens if we integrate cubic or quartic interpolants?}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Newton-Cotes}
+\begin{frame}{Closed Newton--Cotes Rules}
 
-    \method{Newton-Cotes}
-    {$f(x)$, interval $[a,b]$}
+    \method{Closed Newton--Cotes}
+    {Function $f$, interval $[a,b]$, and $n\ge1$ equal subintervals}
     {Approximation to $\int_a^bf(x)\,dx$}
-    {Integrate the $n^{th}$ degree interpolation $\int_a^bf(x)\,dx \approx \int_a^b p_n(x)\,dx$}
+    {Integrate the interpolant $p_n$ of degree at most $n$ through $n+1$ nodes.}
     \vfill
     Properties: 
     \begin{itemize}
-        \item The nodes $x_i$ are equally spaced out
-        \item Have the form $ \int_a^b f(x)\, dx \approx \sum_{i=1}^n w_i f(x_i) $
-        \item If $f(x)$ is an $n^{th}$ degree polynomial, then error is \textbf{zero}
+        \item $x_i=a+ih$ for $i=0,\ldots,n$, with $h=(b-a)/n$.
+        \item $\displaystyle \int_a^b f(x)\,dx\approx\sum_{i=0}^n w_i f(x_i)$, where $w_i=\int_a^b\ell_i(x)\,dx$.
+        \item Every polynomial of degree at most $n$ is integrated exactly.
     \end{itemize}
 
 \end{frame}
@@ -1141,10 +1147,10 @@ Trapezoid and Simpson's both belong to a more general class of algorithms.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % \begin{frame}
-% \frametitle{Deriving Newton-Cotes Formulas}
+% \frametitle{Deriving Newton--Cotes Formulas}
 %     Take an examples, say $n=4$: 
 %     \begin{itemize}
-%         \item All Newton-Cotes formulas have the form $ \int_a^b f(x)\, dx \approx \sum_{i=1}^n w_i f(x_i) $
+%         \item All Newton--Cotes formulas have the form $ \int_a^b f(x)\, dx \approx \sum_{i=1}^n w_i f(x_i) $
 %         \item If $f(x)$ is an $n^{th}$ degree polynomial, then error is \textbf{zero}
 %     \end{itemize}
 
@@ -1153,61 +1159,63 @@ Trapezoid and Simpson's both belong to a more general class of algorithms.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}
-\frametitle{First Four Newton-Cotes Formulas}
+\frametitle{Four Closed Newton--Cotes Rules}
+\small
 
-   \textbf{Basic Newton-Cotes rules:}
+   \textbf{One panel:} $h=(b-a)/n$, $f_i=f(a+ih)$.\par\smallskip
    \begin{tabular}{l c l}
-   name & $n$ & formula \\\hline
-   Trapezoid       & 1 & $\frac{(b-a)}{2}\left[f(a) + f(b)\right]$\\[5pt]
-   Simpson's $1/3$ & 2 & $\frac{(b-a)}{6}\left[f(a) + 4f(\frac{a+b}{2}) + f(b)\right]$\\[5pt]
-   Simpson's $3/8$ & 3 & $\frac{(b-a)}{8}\left[f(a) + 3f(a+h) + 3f(b-h) + f(b)\right]$\\[5pt]
-   Boole's         & 4 & $\frac{(b-a)}{90}\left[7f(a) + 32f(a+h) + 12f(\frac{a+b}{2}) + 32f(b-h)+7f(b)\right]$\\[5pt]
+   Rule & $n$ & Approximation \\\hline
+   Trapezoid & 1 & $\frac h2(f_0+f_1)$\\[5pt]
+   Simpson's $1/3$ & 2 & $\frac h3(f_0+4f_1+f_2)$\\[5pt]
+   Simpson's $3/8$ & 3 & $\frac{3h}{8}(f_0+3f_1+3f_2+f_3)$\\[5pt]
+   Boole's & 4 & $\frac{2h}{45}(7f_0+32f_1+12f_2+32f_3+7f_4)$\\[5pt]
    \end{tabular}
    \smallskip
 
-   \textbf{Error bounds for composite Newton-Cotes:}
+   \par\smallskip\textbf{Single-panel errors} $E=I-Q$ for sufficiently smooth $f$:\par
    \begin{tabular}{l l l l}
    name & $n$ & error & $h$\\\hline
    Trapezoid       & 1 & $-\frac{(b-a)h^2}{12}f''(\xi)$ & $h=b-a$\\[5pt]
    Simpson's $1/3$ & 2 & $-\frac{(b-a)h^4}{180}f^{(4)}(\xi)$ & $h=(b-a)/2$\\[5pt]
-   Simpson's $3/8$ & 3 & $-\frac{(b-a)h^4}{180}f^{(4)}(\xi)$ & $h=(b-a)/3$\\[5pt]
+   Simpson's $3/8$ & 3 & $-\frac{(b-a)h^4}{80}f^{(4)}(\xi)$ & $h=(b-a)/3$\\[5pt]
    Boole's         & 4 & $-\frac{2(b-a)h^6}{945}f^{(6)}(\xi)$ & $h=(b-a)/4$\\[5pt]
    \end{tabular}
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Newton-Cotes Error}
+\begin{frame}{Newton--Cotes Error}
 
-   \textbf{Error bounds for composite Newton-Cotes:}
+   Use $N$ equal subintervals of width $h=(b-a)/N$. Each panel spans $n$ subintervals, so $N$ must be a multiple of $n$.\par\medskip
+\textbf{Composite errors} $E=I-Q$ for sufficiently smooth $f$:\par
    \begin{tabular}{l l l l}
-   name & $n$ & error & $h$\\\hline
-   Trapezoid       & 1 & $-\frac{(b-a)h^2}{12}f''(\xi)$ & $h=b-a$\\[5pt]
-   Simpson's $1/3$ & 2 & $-\frac{(b-a)h^4}{180}f^{(4)}(\xi)$ & $h=(b-a)/2$\\[5pt]
-   Simpson's $3/8$ & 3 & $-\frac{(b-a)h^4}{180}f^{(4)}(\xi)$ & $h=(b-a)/3$\\[5pt]
-   Boole's         & 4 & $-\frac{2(b-a)h^6}{945}f^{(6)}(\xi)$ & $h=(b-a)/4$\\[5pt]
+   Rule & $n$ & Error & Panels\\\hline
+   Trapezoid       & 1 & $-\frac{(b-a)h^2}{12}f''(\xi)$ & $N$\\[5pt]
+   Simpson's $1/3$ & 2 & $-\frac{(b-a)h^4}{180}f^{(4)}(\xi)$ & $N/2$\\[5pt]
+   Simpson's $3/8$ & 3 & $-\frac{(b-a)h^4}{80}f^{(4)}(\xi)$ & $N/3$\\[5pt]
+   Boole's         & 4 & $-\frac{2(b-a)h^6}{945}f^{(6)}(\xi)$ & $N/4$\\[5pt]
    \end{tabular}
    \vspace{5mm}
    \begin{itemize}
-       \item Notice that Simpson's $1/3$ and Simpson's $3/8$ are both $\mO(h^4)$
-       \item There is \emph{no} advantage going from degree 2 spline to degree 3 spline
+       \item Both Simpson rules have order four, but their error constants differ.
+       \item The $3/8$ rule can cover three remaining subintervals when $N$ is odd and at least three.
    \end{itemize}
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Pattern to the Formulas}
 
-   \textbf{Basic Newton-Cotes rules:}
+   \textbf{One panel:} $h=(b-a)/n$, $f_i=f(a+ih)$.\par\smallskip
    \begin{tabular}{l c l}
-   name & $n$ & formula \\\hline
-   Trapezoid       & 1 & $\frac{(b-a)}{2}\left[f(a) + f(b)\right]$\\[5pt]
-   Simpson's $1/3$ & 2 & $\frac{(b-a)}{6}\left[f(a) + 4f(\frac{a+b}{2}) + f(b)\right]$\\[5pt]
-   Simpson's $3/8$ & 3 & $\frac{(b-a)}{8}\left[f(a) + 3f(a+h) + 3f(b-h) + f(b)\right]$\\[5pt]
-   Boole's         & 4 & $\frac{(b-a)}{90}\left[7f(a) + 32f(a+h) + 12f(\frac{a+b}{2}) + 32f(b-h)+7f(b)\right]$\\[5pt]
+   Rule & $n$ & Approximation \\\hline
+   Trapezoid & 1 & $\frac h2(f_0+f_1)$\\[5pt]
+   Simpson's $1/3$ & 2 & $\frac h3(f_0+4f_1+f_2)$\\[5pt]
+   Simpson's $3/8$ & 3 & $\frac{3h}{8}(f_0+3f_1+3f_2+f_3)$\\[5pt]
+   Boole's & 4 & $\frac{2h}{45}(7f_0+32f_1+12f_2+32f_3+7f_4)$\\[5pt]
    \end{tabular}
    \smallskip
    
 \begin{itemize}
-    \item There is a pattern to all of the formulas 
+    \item The weights change, but each rule uses equally spaced nodes.
     \item Let $a=x_0$, $b=x_n$, $h=\frac{b-a}{n}$, and $x_i = x_0 + ih $
     \item All of the formulas have the form 
         $$\sum_{i=0}^n  w_i  \, f(x_i)$$
@@ -1216,20 +1224,20 @@ Trapezoid and Simpson's both belong to a more general class of algorithms.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Remarks}
     \begin{itemize}
-        \item There is a reference book for many Newton-Cotes formulas\\[4mm] 
-        \item There are also ``Open" Newton-Cotes rules that do not use nodes at endpoints
+        \item Closed Newton--Cotes rules sample both endpoints.\\[2mm]
+        \item Open Newton--Cotes rules omit both endpoints.
             \begin{itemize}
-                \item Midpoint rule is an example, composite midpoint is $\mO(h^2)$\\[4mm]
+                \item The midpoint rule is open. Its composite error is $\mO(h^2)$ for $f\in C^2$.\\[2mm]
             \end{itemize}
         \item All formulas have a simple form making them easy to implement
             $$\sum_{i=0}^n  w_i  \, f(x_i)$$
-        \item More preferable to do a composite Newton-Cotes with smaller $n$
+        \item A composite rule keeps the polynomial degree fixed as the grid is refined.
             \begin{itemize}
-                \item Two Composite Simpson's rule $>$ One Basic Boole's rule \\[4mm] 
+                \item With five nodes, compare two Simpson panels with one Boole panel. Both use the same samples.\\[2mm]
             \end{itemize}
-        \item \emph{Used to be} the most commonly used type of numerical integration
+        \item What if we could choose the node locations as well as the weights?
             \begin{itemize}
-                \item We will learn Gaussian quadratures next
+                \item Next: Gaussian quadrature.
             \end{itemize}
     \end{itemize}
 \end{frame}
