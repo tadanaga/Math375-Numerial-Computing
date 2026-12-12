@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 12 - B}
-\subtitle{ \S 5.4 Generalized Gaussian Quadrature}
+\subtitle{\S 5.4: Composite Gauss Rules and Legendre Polynomials}
 
 \begin{document}
 % -------------------------------------------------
@@ -14,12 +14,12 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item How do we apply Gauss quadrature on multiple subintervals?
+    \item How do we apply Gaussian quadrature on multiple panels?
     \item How do we construct rules with more than two nodes?
     \item Why do $m$ nodes give degree of precision $2m-1$?
-    \item How do nodes and subintervals affect accuracy and cost?
+    \item How do the nodes per panel and the number of panels affect accuracy and cost?
 \end{itemize}
 \end{frame}
 
@@ -28,7 +28,7 @@ We will answer these questions:\\[3mm]
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Composite Gauss}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Using Trapezoid Twice}
+\begin{frame}{Two Trapezoids on $[-1,1]$}
 
     \cols{
         \centering
@@ -59,7 +59,7 @@ We will answer these questions:\\[3mm]
         
     \end{axis}
     \end{tikzpicture}\\
-    Exact integral over $[-1,1]$
+    Exact integral: $17/3$
     
     }{
     \centering
@@ -92,21 +92,21 @@ We will answer these questions:\\[3mm]
         coordinates {(-1, 0.75) (0, 3) (1,4.25)};
 \end{axis}
 \end{tikzpicture}
-    Composite Trapezoid 
+    Two trapezoids: $11/2$
     }
     \vspace{3mm}
     \begin{itemize}
-        \item Each subinterval is called a \textbf{panel}.
-        \item \textbf{Composite Trapezoid} uses one trapezoid per panel.
-        \item We can apply the same idea to Gaussian quadrature
+        \item A \textbf{panel} is one application of a basic quadrature rule.
+        \item Here the panels are $[-1,0]$ and $[0,1]$.
+        \item What if we move the samples inside each panel?
     \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Using Gauss Quadrature Twice}
     \begin{itemize}
-        \item Apply Gauss quadrature on each panel separately
-        \item Compare the composite Trapezoid vs. composite Gauss visually 
+        \item Apply two-point Gauss on each panel of the same cubic example.
+        \item Each dashed line integrates to the correct area on its panel.
     \end{itemize}
         \vspace{5mm}
     \cols{
@@ -143,7 +143,7 @@ We will answer these questions:\\[3mm]
             \addplot[mark=*, only marks, color=red] coordinates {(-1, 0.75) (0, 3) (1,4.25)};
         \end{axis}
         \end{tikzpicture}
-        Composite Trapezoid 
+        Trapezoids: 3 samples
     
     }{
         \centering
@@ -221,7 +221,7 @@ We will answer these questions:\\[3mm]
         
         \end{axis}
         \end{tikzpicture}
-        Composite Gauss 
+        Gauss: 4 samples, exact
     }
     \vspace{3mm}
 
@@ -230,14 +230,14 @@ We will answer these questions:\\[3mm]
 \begin{frame}{Composite Gauss}
 
 \begin{itemize}
-    \item Composite Trapezoid has a neat formula 
+    \item Adjacent trapezoids share endpoint samples. With $N$ equal panels of width $h=(b-a)/N$,
     $$
-    \int_a^b f(x)\,dx \approx    h    \left(\frac{1}{2} f(x_0) +   f(x_1) +  f(x_2) + \dots +   f(x_{N-1}) + \frac{1}{2} f(x_N)\right)
+    T_N=h\left(\frac{f(x_0)+f(x_N)}2+\sum_{i=1}^{N-1} f(x_i)\right).
     $$
         \vfill 
-    \item Composite Gauss does not
+    \item Gauss nodes lie inside each panel, so neighboring panels do not share samples.
         \vfill 
-    \question{How do you implement composite Gauss?}
+    \question{How can we reuse the same two-point rule on every panel?}
 \end{itemize}
     
 \end{frame}
@@ -250,40 +250,44 @@ We will answer these questions:\\[3mm]
     \]
     \item Map the standard Gauss nodes to panel $[x_i,x_{i+1}]$:
     \[
-        x(t)=\frac{x_i+x_{i+1}}{2}+\frac{h}{2}t.
+        g_i(t)=\frac{x_i+x_{i+1}}2+\frac h2t.
     \]
     \item Apply two-point Gauss on each panel:
     \[
-        I_i=\frac{h}{2}\left[
-        f\left(x\left(-\frac{1}{\sqrt{3}}\right)\right)
-        +f\left(x\left(\frac{1}{\sqrt{3}}\right)\right)\right].
+        Q_i=\frac h2\left[
+        f\left(g_i\left(-\frac1{\sqrt3}\right)\right)
+        +f\left(g_i\left(\frac1{\sqrt3}\right)\right)\right].
     \]
-    \item Add the results: $\displaystyle I\approx\sum_{i=0}^{N-1} I_i$.
+    \item Add the results: $\displaystyle I\approx\sum_{i=0}^{N-1}Q_i$.
 \end{enumerate}
 \end{frame}
 
 
-\begin{frame}[fragile]{Modular Implementation}
+\begin{frame}[fragile]{Composite Gauss in MATLAB}
 
 \begin{itemize}
     
-    \item Implement gauss over any interval $[a,b]$
-\begin{lstlisting}[mathescape]
+    \item Save the single-panel rule as \texttt{gauss.m}:
+\begin{lstlisting}
 function I = gauss(f,a,b)
+    c = (a+b)/2;
+    d = (b-a)/2;
+    I = d*(f(c-d/sqrt(3)) + f(c+d/sqrt(3)));
+end
 \end{lstlisting}
 
-    \item Choose a partition 
+    \item Store the panel boundaries in increasing order:
     $$
-        P=\{x_0,x_1,\dots,x_N\}
+        P=[x_0,x_1,\ldots,x_N].
     $$
 
-    \item Call your code in a loop
-\begin{lstlisting}[mathescape]
-function S = composite_gauss(f,$P$)
-S = 0
-for $i=0$ to $N-1$  % loop over each panel
-  S = S + gauss(f,$x_i$,$x_{i+1}$)
-end
+    \item Save the loop as \texttt{composite\_gauss.m}:
+\begin{lstlisting}
+function S = composite_gauss(f,P)
+    S = 0;
+    for i = 1:numel(P)-1
+        S = S + gauss(f,P(i),P(i+1));
+    end
 end
 \end{lstlisting}
 \end{itemize}
@@ -293,22 +297,22 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Composite Gauss}
     \method{Composite Gauss}
-    {function $f(x)$, interval $[a,b]$, number of panels $N$}
+    {Function $f$ and panel boundaries $a=x_0<\cdots<x_N=b$}
     {Approximate integral $\int_a^b f(x)\,dx$}
-    {Create $N$ equal panels and add up two-point Gauss quadratures for each panel}
+    {Apply the same rule on each panel, scaling by its own half-width.}
     \vspace{3mm}
     \begin{itemize}
-        \item Adjacent Gauss panels do not share endpoint evaluations.
-        \item Composite Gauss is implemented \textit{modularly}
+        \item Two-point Gauss uses $2N$ evaluations, even on unequal panels.
+        \item More generally, $m$ nodes per panel cost $mN$ evaluations.
     \end{itemize}
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{
-$$
+\(
 q(x) = x^2 - \frac{1}{3}
-$$}
+\)}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Consider a Polynomial}
@@ -330,7 +334,7 @@ Label the two roots:
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{What does it look like?}
+\begin{frame}{Where Does $q$ Cross the Axis?}
 \begin{center}
     
     \begin{tikzpicture}
@@ -352,6 +356,9 @@ Label the two roots:
 ]
 % Legendre P2
 \addplot[green!60!black, thick] {x^2 - 1/3};
+\addplot[only marks,mark=*,red] coordinates {({-1/sqrt(3)},0) ({1/sqrt(3)},0)};
+\node[below left] at (axis cs:-0.57735,0) {$-1/\sqrt3$};
+\node[below right] at (axis cs:0.57735,0) {$1/\sqrt3$};
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -385,14 +392,14 @@ $\alpha,\beta$,
     =\alpha\underbrace{\int_{-1}^1 xq(x)\,dx}_{0}
     +\beta\underbrace{\int_{-1}^1 q(x)\,dx}_{0}=0.
 \]
-\keyidea{Function $q(x)$ is orthogonal to every linear function!}
+\keyidea{The polynomial $q$ is orthogonal to every polynomial of degree at most one.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Build the Lagrange Basis at the Roots}
 
 \begin{alertblock}{}
-    Now something even weirder...
+    What happens if we interpolate at the roots of $q$?
 \end{alertblock}
 \vfill
 Use the roots $x_0=-1/\sqrt3$ and $x_1=1/\sqrt3$ as interpolation nodes.
@@ -444,12 +451,12 @@ Approximate $f$ by its linear interpolant and integrate:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Summary of Events}
+\begin{frame}{From an Orthogonal Polynomial to a Quadrature Rule}
 
 \begin{enumerate}
-    \item Introduced a polynomial $$q(x)=x^2-1/3$$
+    \item Start with $q(x)=x^2-1/3$, orthogonal to $1$ and $x$.
 
-    \item<2-> Found its roots $q(x)=0$
+    \item<2-> Use its roots as nodes:
     $$
         x_{0} = -\frac{1}{\sqrt{3}},\quad  x_{1} = \frac{1}{\sqrt{3}}
     $$
@@ -459,12 +466,12 @@ Approximate $f$ by its linear interpolant and integrate:
     \ell_1(x)
     =\frac{1+\sqrt3\,x}{2}
     $$
-    \item<4-> Then integrated them 
+    \item<4-> Integrate the basis functions to obtain the weights:
     $$
     w_0=\int_{-1}^1\ell_0(x)\,dx=1,\quad 
     w_1=\int_{-1}^1\ell_1(x)\,dx=1
     $$
-    \item<5-> That gave us the Two-Point Gauss formula 
+    \item<5-> This gives the two-point Gauss rule:
     \[
         \int_{-1}^1 f(x)\,dx
         \approx f\left(-\frac1{\sqrt3}\right)+f\left(\frac1{\sqrt3}\right)
@@ -478,13 +485,14 @@ Approximate $f$ by its linear interpolant and integrate:
 \sectionframe{Legendre Polynomials and Gauss Nodes}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Gauss's Famous Quadrature Theorem}
+\begin{frame}{Gauss Quadrature Theorem}
+Let $m\ge1$ denote the number of nodes ($m=n+1$ in Lecture 12A).
 
 \begin{block}{Hypothesis}
 \begin{enumerate}
-\item Let $q$ be a degree-$m$ polynomial orthogonal to every
+\item Let $q$ have degree $m$ and be orthogonal on $[-1,1]$ to every
 polynomial of degree at most $m-1$.
-\item Let $x_0,\ldots,x_{m-1}$ be the roots of $q(x)$
+\item Use the $m$ distinct roots $x_0,\ldots,x_{m-1}$ of $q$ in $(-1,1)$.
 \item Let $w_i=\displaystyle\int_{-1}^1\ell_i(x)\,dx$,
 where $\ell_i$ are the Lagrange basis polynomials at these nodes.
 \end{enumerate}
@@ -503,7 +511,7 @@ has \textit{no error} for any polynomial of degree $2m-1$ or less.
 \begin{frame}{Legendre Polynomials}
 
 {
-\question{So what is the $q(x)$ function?}
+\question{Where can we find such a polynomial $q$ for any $m$?}
 }
 
 \onslide<2>{
@@ -520,7 +528,7 @@ The standard normalization is $\phi_m(1)=1$.
 \[
 \phi_2(x)=\frac32\left(x^2-\frac13\right).
 \]
-\item Legendre polynomials have very convenient properties
+\item Multiplying by a nonzero constant does not change the roots.
 \end{itemize}
 }
 \end{frame}
@@ -534,7 +542,7 @@ The standard normalization is $\phi_m(1)=1$.
     \phi_3 & = \frac{5x^3 - 3x}{2}\\
     \vdots & \\
   \end{align*}
-In general, you have the recurrence relation
+For $n\ge2$, use the recurrence
   \begin{equation*}
      \phi_n(x) = \frac{(2n-1)x}{n} \phi_{n-1}(x) - \frac{n-1}{n}\phi_{n-2}(x)
   \end{equation*}
@@ -563,23 +571,23 @@ In general, you have the recurrence relation
 ]
 % Legendre P0
 \addplot[red, thick] {1};
-\addlegendentry{$P_0(x)$}
+\addlegendentry{$\phi_0(x)$}
 % Legendre P1
 \addplot[blue, thick] {x};
-\addlegendentry{$P_1(x)$}
+\addlegendentry{$\phi_1(x)$}
 % Legendre P2
 \addplot[green!60!black, thick] {(3*x^2 - 1)/2};
-\addlegendentry{$P_2(x)$}
+\addlegendentry{$\phi_2(x)$}
 % Legendre P3
 \addplot[black, thick] {(5*x^3 - 3*x)/2};
-\addlegendentry{$P_3(x)$}
+\addlegendentry{$\phi_3(x)$}
 % Legendre P4
 \addplot[magenta, thick] {(35*x^4 - 30*x^2 + 3)/8};
-\addlegendentry{$P_4(x)$}
+\addlegendentry{$\phi_4(x)$}
 \end{axis}
 \end{tikzpicture}
 \end{center}
-\keyidea{We can construct $q(x)$ in Gauss's theorem for \textit{any} order.}
+\keyidea{For an $m$-point rule, take $q=\phi_m$.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -613,7 +621,7 @@ In general, you have the recurrence relation
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item The roots of $q(x)$ are the Gauss nodes
+    \item $\phi_m$ has $m$ distinct roots in $(-1,1)$. These are the Gauss nodes.
     \item For two-point Gauss:  $\phi_2(x)=0$ gives
     $$
     x_0 = -\frac{1}{\sqrt{3}}, \quad x_1 = \frac{1}{\sqrt{3}}
@@ -633,7 +641,7 @@ In general, you have the recurrence relation
         $$\int_{-1}^1 f(x)\,dx \approx  w_0f(x_0) + w_1 f(x_1) + w_2 f(x_2)$$
     \item The third Legendre polynomial is 
         $$\phi_3(x) = \frac{5x^3 -3x}{2}$$
-        which has roots at $x=0, \pm\ \sqrt{\frac{3}{5}}$ so 
+        Its roots give the three nodes
         $$x_0 = -\sqrt{\frac{3}{5}},\quad x_1 = 0,\quad x_2 = \sqrt{\frac{3}{5}}$$
 \end{itemize}
 \end{frame}
@@ -648,7 +656,7 @@ In general, you have the recurrence relation
             w_1 &= \int_{-1}^1 \ell_1(x)\,dx =\frac{8}{9}\\
             w_2 &= \int_{-1}^1 \ell_2(x)\,dx =\frac{5}{9}
         \end{align*}
-    \item Therefore the formula for the Three-Point Gauss Quadrature is 
+    \item The weights sum to $2$, as required for $f(x)=1$. The rule is
         $$\int_{-1}^1 f(x)\,dx \approx \frac59\,f\left(-\sqrt{3/5}\right) + \frac89\, f(0) + \frac59 \,f\left(\sqrt{3/5}\right)$$
 \end{itemize}
 \end{frame}
@@ -660,7 +668,7 @@ In general, you have the recurrence relation
 \end{center}
 \begin{itemize}
     \item The bold ticks show the locations of the nodes
-    \item The numbers above them show the weight
+    \item The numbers above the ticks give the weights.
     \item Both the node locations and weights are symmetric
 \end{itemize}
 \end{frame}
@@ -672,7 +680,7 @@ In general, you have the recurrence relation
 \underbrace{
 \frac{5}{9}\,f\left(-\sqrt{\frac{3}{5}}\right)
 +\frac{8}{9}\,f(0)
-+\frac{5}{9}\,f\left(\sqrt{\frac{3}{5}}\right)}_\text{3 points}
++\frac{5}{9}\,f\left(\sqrt{\frac{3}{5}}\right)}_{\text{3 points}}
 \]
 \begin{itemize}
     \item Three nodes give degree of precision $5$.
@@ -728,8 +736,8 @@ Let $f$ be any polynomial of degree at most $2m-1$. Divide by $q$:
     \vfill
 
 \begin{alertblock}{}
-The quotient is low enough degree for orthogonality;
-the remainder is low enough degree for exact interpolation.
+Orthogonality applies to $s$ because $\deg s<m$.
+Interpolation recovers $r$ exactly because $\deg r<m$.
 \end{alertblock}
 \end{frame}
 
@@ -739,7 +747,7 @@ the remainder is low enough degree for exact interpolation.
 % At the nodes: q(x_i)=0 because we deliberately chose the roots of q.
 % Do not say sq is identically zero; its integral and its sampled values vanish.
 % Pause: both the exact integral and the quadrature now see only r.
-\begin{frame}{Proof: Both Ignore the Same Part}
+\begin{frame}{Proof: Why the Product Term Vanishes}
 \framesubtitle{Step 2: The product $sq$ contributes zero}
 From $f=sq+r$:
 \begin{columns}[T]
@@ -802,7 +810,7 @@ Therefore,
     =\sum_{i=0}^{m-1}w_i f(x_i).}
 \]
 \begin{alertblock}{}
-This proves the result.
+Thus the rule integrates every polynomial of degree at most $2m-1$.
 \end{alertblock}
 \end{frame}
 
@@ -942,13 +950,19 @@ This proves the result.
 \sectionframe{Accuracy and Computation}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Degree of Precision}
+\begin{frame}{Can Any $m$-Point Rule Do Better?}
+% Talking point: pick a polynomial that vanishes at every sample.
+For any $m$ nodes, consider the degree-$2m$ polynomial
+\[
+p(x)=\prod_{i=0}^{m-1}(x-x_i)^2.
+\]
+Every sample is zero, yet $\int_{-1}^1p(x)\,dx>0$ since $p\ge0$ and $p$ is not identically zero.
 
 \begin{center}
 \begin{tabular}{c|c|c}
-\textbf{\# Points} & \textbf{Newton-Cotes D.O.P.} & \textbf{Gauss D.O.P.} \\
+Nodes & Newton--Cotes precision & Gauss precision \\
 \hline
-1 & 1 & 1 \\
+1 & 1 (midpoint) & 1 \\
 2 & 1 & 3 \\
 3 & 3 & 5 \\
 4 & 3 & 7 \\
@@ -958,7 +972,7 @@ This proves the result.
 
 \vspace{5pt}
 
-\keyidea{Gaussian Quadrature uses degrees of freedom more efficiently to achieve higher accuracy}
+\keyidea{No $m$-node rule can be exact through degree $2m$. Gauss attains the maximum precision $2m-1$.}
 
 \end{frame}
 
@@ -979,11 +993,12 @@ integration of every polynomial of degree at most $12$?
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[containsverbatim,shrink]
+\begin{frame}[fragile,shrink]
 \frametitle{Quadrature Nodes}
 \begin{itemize}
-  \item Nodes and weights can be computed in advance. Here $m$ is the number of nodes.
-  \begin{lstlisting}
+  \item MATLAB lookup for $m=1,\ldots,6$ on $[-1,1]$.
+  \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+function [x,w] = gauss_nodes(m)
   if(m==1)
     x = 0;   w = 2;
   elseif(m==2)
@@ -1011,44 +1026,78 @@ integration of every polynomial of degree at most $12$?
     w(1) =  0.171324492379170;     w(6) =  w(1);
     w(2) =  0.360761573048139;     w(5) =  w(2);
     w(3) =  0.467913934572691;     w(4) =  w(3);
-  end
+  else
+    error('Choose an integer from 1 to 6.')
+end
+end
   \end{lstlisting}
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[shrink]{Let's run some code}
+\begin{frame}[shrink]{Two Ways to Refine a Gauss Rule}
 
 \begin{block}{int\_gauss\_test.m}
-  This script uses int\_gauss.m to integrate $\int_{0}^{5} x e^{-x}\,dx$ with
+  Absolute error for $\int_0^5 xe^{-x}\,dx=1-6e^{-5}$:
   \begin{enumerate}
-    \item 1 panel, increasing number of nodes
-    \item 3 nodes per panel, increasing number of panels 
+    \item Left: one panel, increasing the number of nodes $m$.
+    \item Right: three nodes per panel, doubling the panel count $N$.
   \end{enumerate}
 \end{block}
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.47\linewidth]{figs/gauss_test_a.png}
-    \includegraphics[width=0.47\linewidth]{figs/gauss_test_b.png}
+    % \includegraphics[width=0.47\linewidth]{figs/gauss_test_a.png}
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.48\linewidth,height=4.7cm,
+  xlabel={Nodes $m$},xtick={2,4,6,8},ymin=1e-11,ymax=1,
+  ytick={1,1e-5,1e-10},grid=major,font=\scriptsize]
+\addplot[blue!70!black,thick,mark=*,mark size=1.5pt] coordinates {
+  (2,1.4978928e-1) (3,1.4886402e-2) (4,6.0994521e-4) (5,1.3943961e-5) (6,2.0460986e-7) (7,2.0953548e-9) (8,1.5843428e-11)
+};
+\end{semilogyaxis}
+\end{tikzpicture}%
+    % \includegraphics[width=0.47\linewidth]{figs/gauss_test_b.png}
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.48\linewidth,height=4.7cm,
+  xlabel={Panels $N$},xtick={1,8,16,32},ymin=1e-11,ymax=1,
+  ytick={1,1e-5,1e-10},grid=major,font=\scriptsize]
+\addplot[blue!70!black,thick,mark=*,mark size=1.5pt] coordinates {
+  (1,1.4886402e-2) (2,4.5826048e-4) (4,8.7946284e-6) (8,1.4512024e-7) (16,2.2991390e-9) (32,3.6049200e-11)
+};
+\end{semilogyaxis}
+\end{tikzpicture}
 \end{figure}
+For fixed $m$ and $f\in C^{2m}$, the panel error is $\mO(h^{2m+1})$. Summing over $N=(b-a)/h$ panels gives $\mO(h^{2m})$: order six for $m=3$.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[shrink]{Let's run some code}
+\begin{frame}[shrink]{Comparing Rules at Equal Cost}
 
 \begin{block}{int\_compare\_gauss\_trapezoid\_simpson.m}
-  Compare the numerical experiment for integrating $\int_{0}^{5} x e^{-x}\,dx$ with
+  For $\int_0^5 xe^{-x}\,dx$, use the same $K$ function evaluations:
   \begin{enumerate}
-    \item Trapezoid
-    \item Simpson
-    \item Gauss
+    \item Trapezoidal rule: $K-1$ subintervals.
+    \item Simpson's rule: $(K-1)/2$ panels.
+    \item Three-point Gauss: $K/3$ panels.
   \end{enumerate}
-  Result: Gauss quadrature is much more accurate for the same number of function evals.
+  At $K=9$, the absolute errors are $0.0328$, $0.00237$ and $0.0000468$.
 \end{block}
 \begin{figure}
     \centering
-    \includegraphics[width=0.45\linewidth]{figs/gauss_test_compare.png}
+    % \includegraphics[width=0.45\linewidth]{figs/gauss_test_compare.png}
+% High-precision reference values; K is an odd multiple of three.
+\begin{tikzpicture}
+\begin{loglogaxis}[width=.92\linewidth,height=4.9cm,
+ xlabel={Function evaluations $K$},ylabel={Absolute error},
+ xtick={3,9,21,45,63},xticklabels={3,9,21,45,63},grid=major,
+ font=\scriptsize,legend pos=south west,legend style={font=\scriptsize}]
+\addplot[blue!70!black,thick,mark=*] coordinates {(3,4.0442891e-1) (9,3.2800504e-2) (15,1.0847978e-2) (21,5.3323984e-3) (33,2.0868465e-3) (45,1.1044072e-3) (63,5.5640025e-4)};
+\addplot[red!80!black,thick,mark=square*,dashed] coordinates {(3,2.4745588e-1) (9,2.3681938e-3) (15,2.6563639e-4) (21,6.4596612e-5) (33,9.9307815e-6) (45,2.7845657e-6) (63,7.0721382e-7)};
+\addplot[green!50!black,thick,mark=triangle*] coordinates {(3,1.4886402e-2) (9,4.6762015e-5) (15,2.3662163e-6) (21,3.2153980e-7) (33,2.1661408e-8) (45,3.3842339e-9) (63,4.5062353e-10)};
+\legend{Trapezoid,Simpson,Three-point Gauss}
+\end{loglogaxis}
+\end{tikzpicture}
 \end{figure}
 \end{frame}
 
