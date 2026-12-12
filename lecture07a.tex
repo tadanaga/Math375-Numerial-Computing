@@ -1,6 +1,7 @@
 \documentclass[10pt]{beamer}
 % \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
+\author[Takahashi]{T. Takahashi}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 07 - A}
@@ -13,28 +14,28 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item What are efficient strategies for solving $AX=B$, a multiple right-hand side problem?
-    \item What is the benefit of factorizing $A=LU$ in terms of solving $Ax=b$?
-    \item How is Gaussian elimination expressed in terms of matrix multiplication?
-    \item How do you construct an LU factorization.
+    \item How can we solve $AX=B$ without repeating elimination?
+    \item What does it cost to factor $A$ and to solve for each new $b$?
+    \item How can matrix multiplication represent row operations?
+    \item How do the elimination multipliers give us $L$?
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Multiple Right Hand Side}
+\sectionframe{Multiple Right-Hand Sides}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 \begin{frame}{Motivation}
 
 \begin{block}{Single Solve}
-Suppose $A\in\mathbb{R}^{n\times n}$. The singular problem
+Suppose $A\in\mathbb{R}^{n\times n}$ is dense and nonsingular. A single system
 $$
     Ax=b
 $$
-costs $\mO(n^3)$ to solve.
+costs $\mO(n^3)$ FLOPs to solve from scratch by Gaussian elimination.
 \end{block}
 
 Many applications require solving $Ax=b_i$ repeatedly
@@ -50,34 +51,34 @@ with the \textbf{same matrix $A$}:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Consider this problem...}
+\begin{frame}{One Matrix, Many Right-Hand Sides}
 
 \begin{block}{Equivalent Problems}
 \begin{itemize}
-    \item Solving $Ax=b$ for \textbf{multiple right hand sides} (RHS), i.e.
-    $$ Ax_1 = b_1,\; Ax_2=b_2,\; \dots,\; Ax_m = b_m$$ 
+\item Each column of $B$ gives a new right-hand side:
+\[ Ax^{(1)}=b^{(1)},\quad \ldots,\quad Ax^{(m)}=b^{(m)}. \]
     
-    \item Solving for $X$ in the equation 
+\item Stack the solutions in $X$ and the right-hand sides in $B$:
     $$ \underbrace{A}_{n \times n} \underbrace{X}_{n\times m} = \underbrace{B}_{n\times m}.$$
 \end{itemize}
 \end{block}
 
 \question{
-    What are the strategies to solve $AX=B?$ What will they cost?
+Which part of solving $AX=B$ can we do just once?
 }
 
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Multiple Right Hand Sides}{Options}
+\begin{frame}{Multiple Right-Hand Sides}{Options}
 
 
 \begin{block}{Option A: Do Gaussian elimination (GE) $m$ times }
 
         \begin{itemize}
-            \item Pro: Never compute $A^{-1}$
-            \item Con: But it's expensive $\mO(m n^3)$
+            \item No explicit inverse is needed.
+            \item Repeating elimination costs $\mO(mn^3)$ FLOPs.
         \end{itemize}
 
 \end{block}
@@ -85,8 +86,8 @@ with the \textbf{same matrix $A$}:
 \onslide<2->{
 \begin{block}{Option B: Compute $A^{-1}$ once and reuse it }
 \begin{itemize}
-            \item Pro: Get to reuse $A^{-1}$ for each RHS
-            \item Con: but you're computing $A^{-1}$ 
+            \item Compute $X=A^{-1}B$ in $\mO(n^3+mn^2)$ FLOPs overall.
+            \item Forming the inverse requires extra work and can reduce accuracy. 
 \end{itemize}
 \end{block}
 }
@@ -96,10 +97,7 @@ with the \textbf{same matrix $A$}:
 
 \onslide<3->{
 \keyidea{
-    \begin{itemize}
-        \item Options A and B are \textbf{both bad}
-        \item \textbf{Matrix decomposition} combines the best parts of Options A and B
-    \end{itemize}
+Can we reuse the work of elimination without forming $A^{-1}$?
 }
 }
 
@@ -128,7 +126,7 @@ We will learn three types of decompositions
 \sectionframe{LU Solve}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{$LU$ Factorization}
-\define{LU Factorization}{\textbf{LU factorization} or \textbf{LU decomposition} is a factorization for a $n\times n$ matrix $A$ into a product
+\define{LU Factorization}{An unpivoted \textbf{LU factorization} expresses a square matrix $A$ as
 \begin{equation*}
     A = LU
 \end{equation*}
@@ -153,12 +151,12 @@ where $L$ is lower triangular with ones on the diagonal, and $U$ is upper triang
 \begin{frame}{Main Advantage}
 
 \begin{itemize}
-    \item Usually, solving $Ax=b$ costs $\mO(n^3)$, but...
+\item Assume elimination needs no row swaps and all pivots are nonzero. Factoring a dense $A$ costs $\mO(n^3)$ FLOPs.
 \begin{theorem}
-    If $A$ is factorized as $A=LU$ then $Ax=b$ can be solved in $\mO(n^2)$ operations.
+Once $A=LU$ is available, each new system $Ax=b$ costs only $\mO(n^2)$ FLOPs to solve.
 \end{theorem}
 \vspace{3mm}
-        \item If $A=LU$, then it is an \textbf{entire order cheaper} to solve the system
+\item For $m$ right-hand sides, we pay the cubic cost only once.
     \end{itemize}
 \vspace{3mm}
 \question{How does this work?}
@@ -173,21 +171,20 @@ where $L$ is lower triangular with ones on the diagonal, and $U$ is upper triang
 
     \item Set $y=Ux$ so that 
         $$ Ly = b$$
-    \item Use forward substitution $(\mO(n^2))$ to compute 
-        $$ y = L^{-1}b$$
-    \item Use backward substitution $(\mO(n^2))$ to compute 
-        $$ x = U^{-1}y$$
+\item Solve $Ly=b$ by forward substitution: $\mO(n^2)$ FLOPs.
+\item Solve $Ux=y$ by backward substitution: $\mO(n^2)$ FLOPs.
 \end{enumerate}
+\keyidea{Use the triangular factors directly. Neither inverse is needed.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Revisit Options for Solving $AX=Bs$ }
+\begin{frame}{Revisiting $AX=B$}
 
 
 \begin{block}{Option A: Do Gaussian elimination (GE) $m$ times }
 
         \begin{itemize}
-            \item Pro: Never compute $A^{-1}$
-            \item Con: But it's expensive $\mO(m n^3)$
+            \item No explicit inverse is needed.
+            \item Repeating elimination costs $\mO(mn^3)$ FLOPs.
         \end{itemize}
 
 \end{block}
@@ -195,8 +192,8 @@ where $L$ is lower triangular with ones on the diagonal, and $U$ is upper triang
 
 \begin{block}{Option B: Compute $A^{-1}$ once and reuse it }
 \begin{itemize}
-            \item Pro: Get to reuse $A^{-1}$ for each RHS
-            \item Con: but you're computing $A^{-1}$ 
+            \item Compute $X=A^{-1}B$ in $\mO(n^3+mn^2)$ FLOPs overall.
+            \item Forming the inverse requires extra work and can reduce accuracy. 
 \end{itemize}
 \end{block}
 
@@ -204,13 +201,13 @@ where $L$ is lower triangular with ones on the diagonal, and $U$ is upper triang
 \begin{block}{Option C: Factorize $A=LU$ once and reuse it}
         \begin{itemize}
             \item $A^{-1}$ is never computed
-            \item Cheaper: $\mO(n^3 + mn^2)$
+\item One factorization and $m$ solves: $\mO(n^3+mn^2)$.
         \end{itemize}    
 
 \end{block}
 
     \keyidea{
-        LU factorization is safer and faster than both options 
+Reusing $L$ and $U$ avoids both repeated elimination and the work of forming an explicit inverse.
     }
 \end{frame}
 
@@ -220,13 +217,13 @@ where $L$ is lower triangular with ones on the diagonal, and $U$ is upper triang
 \method{$LU$ Solve}
 {Factorization $A=LU$, RHS $b$}
 {Solution to $Ax=b$}
-{The LU solve costs only $\mO(n^2)$ which is cheaper than GE.}
+{Solve $Ly=b$, then $Ux=y$.}
 \vspace{3mm}
 Comments:
 \begin{itemize}
-    \item The triangular solves are both cost $\mO(n^2)$
-    \item The LU solve costs around $2n^2$ FLOPs
-    \item Especially useful when solving multiple RHS, $m\gg1$
+\item Each triangular solve costs $\mO(n^2)$ FLOPs.
+\item With a unit diagonal in $L$, the two solves cost $2n^2-n$ FLOPs.
+\item Reuse the same factors for each new right-hand side.
 \end{itemize}
 
 
@@ -301,50 +298,51 @@ Comments:
             Second row $\begin{bmatrix}
                 -2 & 1 & 0
             \end{bmatrix}$ says to add -2 copies of 2 to the 4\\
-            The 4 becomes $4-2*2 = 0$.
+            The 4 becomes $4-2\cdot2 = 0$.
     \end{block}
 
        \begin{block}{Third Row}
             Third row $\begin{bmatrix}
                 1 & 0 & 1
             \end{bmatrix}$ says to add 1 copy of 2 to the -2.\\
-            The -2 becomes $-2+1*2 = 0$.
+            The -2 becomes $-2+1\cdot2 = 0$.
     \end{block}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Understanding the Operator}
-    
-     $$\begin{bmatrix}
-          1 & 0 & 0\\
-        -2 & 1 & 0\\
-        1 & 0 & 1\\
-        \end{bmatrix} \begin{bmatrix}2 \\ 4 \\ -2\end{bmatrix} =
-        \begin{bmatrix}
-        2 \\ 0 \\ 0
-        \end{bmatrix}$$ 
-
-    \begin{block}{Top Row}
-         Top row $\begin{bmatrix}
-                1 & 0 & 0
-            \end{bmatrix}$ says leave the 2 alone.\\
-            The 2 remains a 2.
-    \end{block}
-    
-    \begin{block}{Second Row}
-            Second row $\begin{bmatrix}
-                -2 & 1 & 0
-            \end{bmatrix}$ says to add -2 copies of 2 to the 4\\
-            The 4 becomes $4-2*2 = 0$.
-    \end{block}
-
-       \begin{block}{Third Row}
-            Third row $\begin{bmatrix}
-                1 & 0 & 1
-            \end{bmatrix}$ says to add 1 copy of 2 to the -2.\\
-            The -2 becomes $-2+1*2 = 0$.
-    \end{block}
-\end{frame}
+% Duplicate of the preceding frame, retained for review.
+% \begin{frame}{Understanding the Operator}
+%     
+%      $$\begin{bmatrix}
+%           1 & 0 & 0\\
+%         -2 & 1 & 0\\
+%         1 & 0 & 1\\
+%         \end{bmatrix} \begin{bmatrix}2 \\ 4 \\ -2\end{bmatrix} =
+%         \begin{bmatrix}
+%         2 \\ 0 \\ 0
+%         \end{bmatrix}$$ 
+% 
+%     \begin{block}{Top Row}
+%          Top row $\begin{bmatrix}
+%                 1 & 0 & 0
+%             \end{bmatrix}$ says leave the 2 alone.\\
+%             The 2 remains a 2.
+%     \end{block}
+%     
+%     \begin{block}{Second Row}
+%             Second row $\begin{bmatrix}
+%                 -2 & 1 & 0
+%             \end{bmatrix}$ says to add -2 copies of 2 to the 4\\
+%             The 4 becomes $4-2*2 = 0$.
+%     \end{block}
+% 
+%        \begin{block}{Third Row}
+%             Third row $\begin{bmatrix}
+%                 1 & 0 & 1
+%             \end{bmatrix}$ says to add 1 copy of 2 to the -2.\\
+%             The -2 becomes $-2+1*2 = 0$.
+%     \end{block}
+% \end{frame}
 
 \begin{frame}{What about a Matrix?}
 
@@ -360,7 +358,7 @@ Comments:
         \end{bmatrix}$$ 
         \onslide<2>{
         \question{
-        What is the effect of multiplying $M$ to another matrix?
+What row operations does left multiplication by $M$ perform on $A$?
             $$  MA =     
             \begin{bmatrix}
           1 & 0 & 0\\
@@ -432,7 +430,7 @@ Comments:
 
 \begin{frame}{Elimination Matrix $\times$ Matrix}
         \question{
-        What happens when you multiply an elimination matrix to another matrix?
+Which entries of $A$ does this elimination matrix send to zero?
             $$  MA =     
             \begin{bmatrix}
           1 & 0 & 0\\
@@ -473,7 +471,7 @@ Comments:
 \begin{frame}{Designing the Elimination Matrix}
 \begin{example}
     
-    Find a matrix $4\times 4$ elimination matrix $M$ that eliminates the elements under $a_{11}=6$ when multiplied as $MA$, where
+Find a $4\times4$ elimination matrix $M$ that zeros the entries below $a_{11}=6$ in $MA$, where
     $A = \begin{bmatrix}
     6 & -2 & 2 & 4\\
     12 & -8 & 6 & 10\\
@@ -563,7 +561,7 @@ Comments:
         \end{align*}
 
     \begin{theorem}
-        If $L$ is lower triangular then $L^{-1}$ is also lower triangular.
+If $L$ is nonsingular and lower triangular, then $L^{-1}$ is lower triangular.
     \end{theorem}
 \end{itemize}
 
@@ -590,7 +588,7 @@ tells us that we construct $U$ by multiplying $A$ by some \textit{lower triangul
     \end{bmatrix}
     $$
 
-    \item<2-> But the multiplication doesn't always create an upper triangular 
+\item<2-> One elimination matrix clears only the first column below the pivot:
     $$\underbrace{
     \begin{bmatrix}
     1 & 0 & 0 & 0\\
@@ -764,7 +762,7 @@ Repeatedly multiply $A$ by \textbf{elimination matrices} to make it upper triang
         where 
     \begin{itemize}
     \item $e_k$ is the $k^{th}$ column of the identity matrix $I$
-    \item $m^{(k)} = [0,\dots,0,m_{k+1},\dots,m_n]'$ vector with multipliers
+\item The first $k$ entries of $m^{(k)}$ are zero. For $i>k$, its entries are the current multipliers $m_{ik}=a_{ik}/a_{kk}$.
     \end{itemize}
     \end{block}
 
@@ -773,7 +771,7 @@ Repeatedly multiply $A$ by \textbf{elimination matrices} to make it upper triang
   \end{block}
   
   \begin{block}{Property 2: Multiplication}
-  Product of two elimination matrices $M_k$ and $M_j$ is a combined elimination matrix      
+For $k<j$, $M_kM_j=I-m^{(k)}e_k^T-m^{(j)}e_j^T$. The order matters.
   \end{block}
 \end{frame}
 
@@ -825,14 +823,14 @@ Repeatedly multiply $A$ by \textbf{elimination matrices} to make it upper triang
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Inverse Property}
 \begin{theorem}
-If $M_k = I - m^{(k)} e_k'$ then $M_k^{-1} = I+ m^{(k)} e_k'$. 
+If $M_k = I - m^{(k)} e_k^T$ then $M_k^{-1} = I+ m^{(k)} e_k^T$. 
 \end{theorem}
 Proof: 
 \begin{align*}
-    M_k M_k^{-1} &= (I - m^{(k)} e_k')(I + m^{(k)} e_k') \\
-    &= II + Im^{(k)} e_k' - m^{(k)} e_k'I - m^{(k)} e_k' m^{(k)} e_k' \\
-    &= I + \underbrace{m^{(k)} e_k' - m^{(k)} e_k'}_{\text{cancel}} - m^{(k)} (e_k' m^{(k)}) e_k' \\
-    &= I -  m^{(k)} \underbrace{(e_k' m^{(k)})}_{\text{i.p.}=0} e_k' \\
+    M_k M_k^{-1} &= (I - m^{(k)} e_k^T)(I + m^{(k)} e_k^T) \\
+    &= II + Im^{(k)} e_k^T - m^{(k)} e_k^TI - m^{(k)} e_k^T m^{(k)} e_k^T \\
+    &= I + \underbrace{m^{(k)} e_k^T - m^{(k)} e_k^T}_{\text{cancel}} - m^{(k)} (e_k^T m^{(k)}) e_k^T \\
+    &= I -  m^{(k)} \underbrace{(e_k^T m^{(k)})}_{\text{i.p.}=0} e_k^T \\
     &= I 
 \end{align*}
 
@@ -864,8 +862,8 @@ Proof:
 \begin{frame}[shrink]{Multiplication Property}
 
 \begin{theorem}
-    Suppose $M_j$ and $M_k$ are elementary elimination matrices with $j>k$,
-    then their product is $I - m^{(k)}e_k^T - m^{(j)} e_j^T$. 
+For $k<j$, the first $j$ entries of $m^{(j)}$ vanish. Thus
+$e_k^T m^{(j)}=0$, and the cross term in $M_kM_j$ vanishes.
 \end{theorem}
 
     Proof: 
@@ -877,7 +875,7 @@ Proof:
     
 \keyidea{
 \begin{itemize}
-    \item To multiply $M_k M_j$ simply \underline{combine their columns}.
+\item For $k<j$, combine the modified columns in $M_kM_j$. Reversing the order can change the product.
     \item For instance: 
         \[
         M_1 M_2 =  
@@ -907,7 +905,7 @@ Proof:
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Objective}
-The goal is write $A$ as $A = LU$, where 
+The goal is to write $A=LU$ without row exchanges, where
 \begin{equation*}
     L = \begin{bmatrix}   1       &     0      & \cdots &             & 0 \\
                        \ell_{2,1} &     1      &   0    &             & 0 \\
@@ -1000,7 +998,7 @@ To construct $L$:
 \begin{itemize}
     \item Put ones on the diagonal.
     \item Store each elimination multiplier
-    $m_{ik}=a_{ik}/a_{kk}$ in position $(i,k)$.
+$m_{ik}=a_{ik}/a_{kk}$ in position $(i,k)$, using the entries at step $k$.
     \item These entries have the opposite signs
     to the corresponding entries in $M_k$.
 \end{itemize}
@@ -1134,7 +1132,7 @@ $$
     \begin{enumerate}
         \item Perform GE with elimination matrices
         \item Repeat until the result is upper triangular - that is $U$
-        \item Construct $L$ by combining all eliminations but with sign-flipped multipliers
+\item Put the saved multipliers below the diagonal of $L$ and ones on its diagonal.
     \end{enumerate}
 \end{itemize}
 
@@ -1144,7 +1142,7 @@ $$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Coded Example}
 
-\begin{block}{Matlab: \texttt{matrix\_form\_LU.m}}
+\begin{block}{MATLAB: \texttt{matrix\_form\_LU.m}}
     
 The code demonstrates the $LU$ factorization of $A  =
 \begin{bmatrix}
@@ -1186,10 +1184,10 @@ given $A$
                            
 for $k=1\dots n-1$          
     for $i = k+1\ldots n$      
-        $xmult = a_{ik}/a_{kk}$
-        $a_{ik} = xmult$      
+        $m_{ik} = a_{ik}/a_{kk}$
+        $a_{ik} = m_{ik}$      
         for $j = k+1\ldots n$      
-            $a_{ij} = a_{ij} - (xmult) a_{kj}$
+            $a_{ij} = a_{ij} - (m_{ik}) a_{kj}$
         end                      
         % doesn't affect b
     end                        
@@ -1205,12 +1203,12 @@ given $A$, $b$
                                
 for $k=1\dots n-1$          
     for $i = k+1\ldots n$      
-        $xmult = a_{ik}/a_{kk}$
+        $m_{ik} = a_{ik}/a_{kk}$
         $a_{ik} = 0$     
         for $j = k+1\ldots n$      
-            $a_{ij} = a_{ij} - (xmult) a_{kj}$
+            $a_{ij} = a_{ij} - (m_{ik}) a_{kj}$
         end                      
-        $b_{i} = b_{i} - (xmult) b_{k}$
+        $b_{i} = b_{i} - (m_{ik}) b_{k}$
     end                        
 end                          
 \end{lstlisting}
@@ -1221,13 +1219,13 @@ end
 \end{columns}
 \vspace{0.5cm}
 \begin{center}
-They are basically the same algorithm.
+LU stores the multipliers. GE applies them immediately to $b$.
 \end{center}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{LU Factorization}
-    \method{LU Factorization}{Square matrix $A$}{Unit lower $L$ and upper triangular $U$, such that $LU=A$}
+\method{LU Factorization}{Square $A$ with nonzero pivots without row swaps}{Unit lower triangular $L$ and upper triangular $U$ with $LU=A$}
     {Factorization of $A$ comes naturally from GE.}
 
 \vspace{3mm}
