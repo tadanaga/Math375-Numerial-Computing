@@ -13,12 +13,12 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item What is the main drawback of direct solvers? How do iterative solvers address this drawback? 
-    \item What is Jacobi iteration?
-    \item What is Gauss-Seidel?
-    \item What is a fixed-point iteration and how is it related to Jacobi and GS?
+    \item When might we prefer an iterative solver to a direct solver?
+    \item How can we decide when to stop?
+    \item How do Jacobi and Gauss--Seidel compute their corrections?
+    \item Why are both methods fixed-point iterations?
 \end{itemize}
 \end{frame}
 
@@ -31,7 +31,7 @@ We will answer these questions:\\[3mm]
 \begin{itemize}
 
     \define{Direct Solver}{
-    \textbf{Direct solvers} are a class of methods that find the exact solutions $x^*$ to the linear system $Ax=b$ (up to rounding error).
+For a nonsingular system $Ax=b$, a \textbf{direct solver} produces the solution in finitely many steps in exact arithmetic.
     }
     \bigskip
     \item We have been learning about direct solvers 
@@ -46,14 +46,13 @@ We will answer these questions:\\[3mm]
 
     \item Why we like them: 
         \begin{itemize}
-            \item Finds exact solution 
-            \item Predictability 
-            \item Great for smaller systems
-            \item Don't need to worry about convergence
+    \item Predictable operation counts for dense systems
+    \item No convergence test or initial guess
+    \item Reusable factors for multiple right-hand sides
         \end{itemize}
     \bigskip 
 
-    \item Matlab's backslash only uses direct solvers for dense $A$
+\item For a dense nonsingular system, MATLAB's backslash uses a direct method.
 
 \end{itemize}
 
@@ -70,8 +69,8 @@ Direct solvers
 \item $m$-band system: $\mO(m^{2}n)$
 \vspace{3mm}
 
-\item Gaussian Elimination with: $\mO(n^{3})$
-\item partial pivoting adds $\mO(n^{2})$
+\item Dense Gaussian elimination: $\mO(n^3)$ FLOPs
+\item Partial pivoting adds $\mO(n^2)$ comparisons
 
 \vspace{3mm}
 \item LU/LDL/Cholesky factorization: $\mO(n^{3})$
@@ -88,7 +87,7 @@ Direct solvers
 \end{center}
 \begin{itemize}
     \item log-log plot shows runtime versus size to solve an $N\times N$ system
-    \item Direct solvers (even Cholesky) simply do not scale well for large $N$
+\item For dense matrices, doubling $N$ roughly multiplies the leading factorization work by eight.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -97,7 +96,7 @@ Direct solvers
 \includegraphics[scale=0.42]{figs/solvers.png}
 \end{center}
 
-\keyidea{For applications with a million unknowns, direct solvers are prohibitively slow.}
+\keyidea{A dense $10^6\times10^6$ matrix alone takes $8$ TB in double precision. Can we exploit structure to avoid that cost?}
 
 \end{frame}
 
@@ -126,9 +125,9 @@ Direct solvers
 \end{column}
 \end{columns}
 \begin{itemize}
-    \item Scalability is the biggest issue for direct solvers 
-    \item Willing to trade exactness for speed
-    \item<2> Use methods called \textbf{iterative solvers}
+\item Dense factorizations can be expensive in both time and memory.
+\item What if an approximation within a given tolerance is enough?
+\item<2-> An \textbf{iterative solver} lets us monitor progress as we go.
 \end{itemize}
 \end{frame}
 
@@ -143,7 +142,7 @@ If Gaussian elimination is taking too long and you stop
 halfway, do you have an approximate solution?
 \onslide<2->{
 \\[2mm]
-\textbf{Nothing}
+\textbf{Usually not:} elimination has transformed the equations but has not yet solved them.
 }
 }
 
@@ -223,7 +222,7 @@ we can actually compute?
         = Ax^*-Ax^{(k)}
         = A e^{(k)}.
     \]
-    \item Or solving for 
+\item Since $A$ is nonsingular,
     $$
         e^{(k)}= A^{-1}r^{(k)}
     $$
@@ -234,9 +233,9 @@ we can actually compute?
 \keyidea{
 We can compute the residual at every iteration and stop when
 \[
-    \|r^{(k)}\| = \|b-Ax^{(k)}\| < \delta,
+\|r^{(k)}\| = \|b-Ax^{(k)}\| \le \delta,
 \]
-where $\delta>0$ is a chosen residual tolerance.
+where $\delta>0$ is a residual tolerance, not an error guarantee.
 }
 \end{frame}
 
@@ -276,9 +275,9 @@ end
 \begin{frame}{The Correction}{Part 1}
 
 \question{
-Suppose you start $x^{(0)}$. What is the ideal correction 
+Starting from $x^{(0)}$, which correction gives the exact solution in one step?
 $$
-x^{(1)} = x^{(0)}+c^{(0)}?
+x^{(1)} = x^{(0)}+c^{(0)}=x^*
 $$
 }
 
@@ -313,22 +312,17 @@ $$
 \begin{itemize}
     \item \textbf{Problem}: the update 
     \[
-        x^{(k+1)}=x^{(k)}+A^{-1}r^{(k)}.
+x^{(k+1)}=x^{(k)}+A^{-1}r^{(k)}
     \]
-    is nonsense because it requires $A^{-1}$
-        \vfill 
-    \item \textbf{Solution}: use an approximation of the inverse $Q^{-1}\approx A^{-1}s$
+requires solving $Ac^{(k)}=r^{(k)}$, just as hard as the original solve.
+\item \textbf{Idea:} Replace $A$ in the correction equation by a nonsingular matrix $Q$ that is easy to solve with:
     \[
         x^{(k+1)}=x^{(k)}+Q^{-1}r^{(k)}.
     \]
 \end{itemize}
 
 \keyidea{
-The strategy to iteratively improve the vector is
-$$
-x^{(k+1)}=x^{(k)}+Q^{-1}r^{(k)}
-$$
-where $Q\approx A$
+Solve $Qc^{(k)}=r^{(k)}$ and add the correction. We want each solve to be cheap and the errors to decrease over time.
 }
 
 \end{frame}
@@ -338,13 +332,13 @@ where $Q\approx A$
 \begin{frame}{Stationary Iterative Solvers}
 
 \define{Stationary Iteration}{
-Choose $Q$ and initial guess $x^{(0)}$.
+Choose a fixed nonsingular $Q$ and an initial guess $x^{(0)}$.
 \begin{enumerate}
     \item Calculate $r^{(k)} = b-Ax^{(k)}$
     \item Solve $Qc^{(k)} = r^{(k)}$
     \item Update $x^{(k+1)} = x^{(k)}+c^{(k)}$
 \end{enumerate}
-The is called a \textbf{stationary iteration} because
+This is called a \textbf{stationary iteration} because
 the matrix $Q$ is fixed.
 }
 
@@ -385,7 +379,7 @@ Which choices of $Q$ make the correction easy to compute?
     =Q=D.
     \]
 
-    \item \textbf{Why?:} Inverse  $D^{-1}$ is cheap
+\item If every $a_{ii}\ne0$, solving with $D$ takes just $n$ divisions.
     \[
     D^{-1}=
     \begin{bmatrix}
@@ -420,7 +414,7 @@ Which choices of $Q$ make the correction easy to compute?
 
 {
 \method{Jacobi Iteration}
-{System $Ax=b$, tolerance $\delta$}
+{System $Ax=b$ with $a_{ii}\ne0$, initial guess $x^{(0)}$, tolerance $\delta$}
 {Approximate solution $\hat{x}$}
 {Diagonal approximation $A\approx D$ to compute inexpensive corrections}
 }
@@ -535,12 +529,12 @@ x^{(1)} = x^{(0)} + Q^{-1}r^{(0)} =
     \includegraphics[scale=0.25]{figs/jacobi_res.png}
 }{
     \begin{itemize}
-        \item Track the \textbf{normalized residual}.
+\item In this experiment, normalize by the first plotted residual.
     \end{itemize}
 
     \begin{block}{Residual History}
     \[
-        R_k=\frac{\|r^{(k)}\|}{\|r^{(1)}\|}.
+R_k=\frac{\|r^{(k)}\|}{\|r^{(1)}\|},\quad \|r^{(1)}\|>0.
     \]
     \end{block}
 
@@ -628,7 +622,7 @@ C_U = \begin{bmatrix}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile,shrink]{Splitting in Matlab}
+\begin{frame}[fragile,shrink]{Splitting in MATLAB}
 
 \begin{lstlisting}[mathescape]
 >> A = ones(4,4)  
@@ -705,24 +699,25 @@ C_U = \begin{bmatrix}
 
 \begin{frame}[fragile]{Gauss-Seidel (GS)}
 \begin{itemize}
-    \item Approximate $A$ with $Q =\mathrm{tril}(A)$
-    \item In Matlab, \texttt{tril(A,-1)} returns the lower portion of matrix $A$
+\item Choose $Q=D+C_L$, the lower triangle including the diagonal.
+\item In MATLAB, use \texttt{tril(A)}. The call \texttt{tril(A,-1)} gives only $C_L$.
     \item Then the algorithm is 
 \begin{lstlisting}[mathescape]
 $x = x^{(0)}$
 $Q = D + C_L$ 
 for $k=1$ to $k_{max}$
     $r = b - Ax$
-    if $\|r\| \leq tol$, stop
-    $x= x + Q^{-1} r$
+    if $\|r\| \le \delta$, stop
+    solve $Qc=r$ by forward substitution
+    $x=x+c$
 end
 \end{lstlisting}
 \end{itemize}
 \vspace{0.1in}
 \method{Gauss-Seidel}
-{Given system $Ax=b$, tolerance $\epsilon$}
+{System $Ax=b$ with $a_{ii}\ne0$, initial guess $x^{(0)}$, tolerance $\delta$}
 {Approximate solution $\hat{x}$}
-{GS has a better approximation to $A^{-1}$ than Jacobi. $Q^{-1}$ can be computed relatively quickly because it is triangular.}
+{Use each new correction as soon as it is available.}
 \end{frame}
 
 %%%%%%%%%%%%%
@@ -914,7 +909,7 @@ end
 \begin{itemize}
     \item Old calculators had a cosine button
     \item It calculates the cosine of whatever number is on screen
-    \item If keep you mashing cosine you eventually get... 
+\item In radians, repeatedly pressing cosine gives values approaching
      $$
     0.739085133215$$
 \end{itemize}
@@ -944,7 +939,7 @@ end
         $$
         \item Choose an initial guess and iterate 
             $$x_{n+1} = \cos(x_n)$$
-            for $n = 1, 2, 3, \ldots$
+for $n=0,1,2,\ldots$.
     \end{itemize}
 \end{frame}
 
@@ -961,7 +956,7 @@ end
         \end{align*}
         \item Continue until convergence (approximately \( x \approx 0.739 \)).
     \end{enumerate}
-    \method{Fixed Point Iteration}{Function $f(x)$, starting guess $x_0$, tolerance $\epsilon$}{Approximate root of $f(x)$}{A simple method that transforms an equation into an iteration.}
+\method{Fixed-Point Iteration}{Map $g$, starting guess $x_0$, tolerance $\delta$}{Approximate fixed point of $g$}{Iterate $x_{n+1}=g(x_n)$ and monitor convergence.}
 \end{frame}
 
 
@@ -985,7 +980,7 @@ $\downarrow$
 \begin{enumerate}
     \item Choose starting guess $x_0$
     \item Iterate $x_{n+1} = g(x_n)$
-    \item Repeat until $|x_{n+1} - x_n| < \delta$
+\item Stop if $|x_{n+1}-x_n|<\delta$ or the iteration limit is reached.
 \end{enumerate}
 \end{block}
 \end{frame}
@@ -996,12 +991,13 @@ $\downarrow$
 \begin{itemize}
     \item Fixed-point iteration is one of the simplest ways to solve equations iteratively.\\[5mm] 
     
-    \item Just as we rewrite $f(x)=0$ as $x=g(x)$ to iterate scalar functions, we can rewrite the linear equation $Ax=b$ to iteratively.\\[5mm] 
+\item For nonsingular $Q$, rewrite $Ax=b$ as $x=g(x)$ with
+\[
+g(x)=x+Q^{-1}(b-Ax).
+\]
 \end{itemize}
 
-\begin{block}{Key Idea}
-    Jacobi and GS are actually just fixed-point iterations with matrices and vectors.    
-\end{block}
+\keyidea{Jacobi and Gauss--Seidel have the same fixed point for nonsingular $A$. The choice of $Q$ changes how we approach it, or whether we converge at all.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%
