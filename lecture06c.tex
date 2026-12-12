@@ -13,12 +13,13 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item Why are some systems problematic even if they are non-singular? 
-    \item What is a condition number and why is it important? 
-    \item What is a residue and what does it represent?
-    \item How well can trust the solution to a Gaussian elimination code?
+\item Why can a nonsingular system be sensitive to small changes?
+\item How does the condition number measure that sensitivity?
+\item How does conditioning differ from numerical stability?
+\item What can the residual tell us about a computed solution?
+\item How many significant digits might we expect to retain?
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -38,7 +39,7 @@ We will answer these questions:\\[3mm]
     =
     \begin{bmatrix} 6 \\ 1 \end{bmatrix}
 \end{equation*}
-\item The solution is $x=[2\quad 2]' \implies $ they intersect at $(2,2)$
+\item The lines intersect at $(x,y)=(2,2)$.
 
 \item Notice that $A=\left[\negthickspace\begin{array}{cr} 2 & 1 \\ -1/2 & 1 \end{array}\negthickspace\right]$ is nonsingular
 
@@ -97,29 +98,16 @@ We will answer these questions:\\[3mm]
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Nearly Parallel Case}
-\begin{itemize}
-    \item Consider \textbf{nearly parallel} case 
-    \begin{equation*}
-    \begin{bmatrix} 2 & 1 \\ 2+\delta & 1 \end{bmatrix}
-    \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}
-    =
-    \begin{bmatrix} 6 \\ 6\end{bmatrix}
-    \end{equation*}
-    
-
-    \item In theory, it should have \underline{one unique solution}\\[3mm]
-
-    \item In practice, we may get very inaccurate numerical answers
-
-\end{itemize}
-    \question{
-    \begin{itemize}
-        \item Are there larger $n\times n$ matrices with the same issue? \onslide<2>{\textbf{yes}}
-        \item Is there a way to tell if a matrix $A$ has severe issues? \onslide<2>{\textbf{yes}}
-        \item Can we quantify the severity of the issue? \onslide<2>{\textbf{yes}}
-    \end{itemize}
-    }
+\begin{frame}{Nearly Parallel Lines}
+Consider two lines with slightly different slopes, where $\delta=10^{-6}$:
+\[
+2x_1+x_2=6,\qquad (2+\delta)x_1+x_2=6.
+\]
+Subtracting gives $\delta x_1=0$, so $(x_1,x_2)=(0,6)$.
+\question{What happens if we change only the second right-hand side to $6.000001$?}
+\onslide<2->{
+Now $\delta x_1=10^{-6}$, so $(x_1,x_2)=(1,4)$.
+\keyidea{Both systems have unique solutions. A tiny change in the data moved the intersection a substantial distance.}}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -127,7 +115,7 @@ We will answer these questions:\\[3mm]
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Norms}
 
-{\define{Norm}{ The \textbf{norm} of a vector of matrix is a non-negative quantity that represents its size or magnitude. We denote it with $\| \cdot \|$. }}
+{\define{Norm}{A \textbf{norm} measures the size of a vector or matrix. We write $\norm{x}$ or $\norm{A}$.}}
 
 \begin{block}{Norms of Vectors}
 \begin{align*}
@@ -140,7 +128,7 @@ We will answer these questions:\\[3mm]
 \begin{block}{Norms of Matrices}
     
 \begin{align*}
-  \|A\| &= \max_{x\ne 0} \frac{\|Ax\|}{\|x\|} & \text{theoretical norm}\\
+\|A\| &= \max_{x\ne 0} \frac{\|Ax\|}{\|x\|} & \text{induced matrix norm}\\
   \|A\|_1 &= \max_{1\leq j \leq n} \sum_{i=1}^{m}|a_{ij}| &\text{largest column sum}\\
   \|A\|_{\infty} &= \max_{1\leq i \leq m} \sum_{j=1}^{n}|a_{ij}| &\text{largest row sum}
 \end{align*}
@@ -164,7 +152,7 @@ We will answer these questions:\\[3mm]
     $$
     \|x\|_{2} = \sqrt{ |x_1|^2 + |x_2|^2 + \ldots + |x_n|^2 }
     $$
-    This is also called the \textbf{Euclidean norm}. This is default norm when you do \texttt{norm(x)} in Matlab. 
+This is the \textbf{Euclidean norm}, the default for \texttt{norm(x)} in MATLAB.
     \end{block}
 \end{itemize}
 \end{frame}
@@ -204,7 +192,7 @@ $$\|Ax\| \le \|A\| \|x\| $$
 \begin{frame}{What is an Estimate?}
 
 \begin{itemize}
-    \define{Estimation}{\textbf{Estimation} of a variable $x$ refers to finding an approximate upper bound.  }
+\define{Upper Bound}{An upper bound $B$ for $x$ satisfies $x\le B$. We can sometimes bound an error without knowing its exact value.}
     \begin{example}
          Estimate the quantity $x = 47 \times 99$
     \end{example}
@@ -229,7 +217,7 @@ $$\|Ax\| \le \|A\| \|x\| $$
           & = 5000\left| .94\times .99 - 1\right| \\
           & \le 5000  \left| .9 - 1\right| = 500\\  
     \end{align*}
-    \item Guaranteed my estimate is within 500 of the real solution (4653)
+\item The error is at most $500$. Here we can check: $5000-4653=347$.
 \end{itemize}    
 \end{frame}
 
@@ -264,7 +252,7 @@ $$\|Ax\| \le \|A\| \|x\| $$
 
 \begin{itemize}
     \item \textbf{Perturbation} means a small change in a parameter
-    \item The mapping $f$ has ``good conditioning" if it is ``stable" with respect to perturbations.
+\item A problem is \textbf{well-conditioned} when small relative changes in the input lead to comparably small relative changes in the output.
 \end{itemize}
 \end{frame}
 
@@ -347,12 +335,12 @@ $$\|Ax\| \le \|A\| \|x\| $$
 
 \begin{frame}{Perturbations to $b$}
 \question{
-    In the problem $Ax=b$, will a small error $b$ lead to a big change in the solution?
+Can a small change in $b$ cause a large change in the solution of $Ax=b$?
 }
 
 \vspace{4mm}
 
-\textbf{Example:}
+\begin{example}
 \begin{itemize}
     \item Suppose the right-hand side of a \matdim{2}{2} system is
 \begin{equation*}
@@ -371,6 +359,7 @@ $$\|Ax\| \le \|A\| \|x\| $$
 \item What can we say about $x$ and $\hat{x}$? 
 
 \end{itemize}
+\end{example}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Perturbation Notations}
@@ -390,7 +379,7 @@ $$\|Ax\| \le \|A\| \|x\| $$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Effect of Perturbations to $b$}
 \begin{itemize}
-    \item Suppose $b$ is perturbed with $\delta b$ such that
+\item Assume $A$ is nonsingular, $b\ne0$, and use matching vector and induced matrix norms. Suppose
         \begin{equation*}
             \frac{\norm{\delta b}}{\norm{b}} \ll 1
         \end{equation*}
@@ -400,7 +389,7 @@ $$\|Ax\| \le \|A\| \|x\| $$
         \end{equation*}
 
 
-    \item Analysis shows (see next two slides for proof) that
+\item We will prove the following bound:
         \begin{equation*}
             \frac{\norm{\delta x_b}}{\norm{x}} \le \norm{A}\norm{A^{-1}} \frac{\norm{\delta b}}{{\norm{b}}}
         \end{equation*}
@@ -464,7 +453,7 @@ Thus, the effect of the perturbation to $b$ is small
 
 \begin{itemize}
     \item Multiply Equation~\eqref{eq:normxi} by Equation~\eqref{eq:normdxb} to get
-        \begin{equation}    \label{eq:dxbonx}
+        \begin{equation}    \label{eq:dxbonxproof}
             \frac{\norm{\delta x_b}}{\norm{x}} \le \norm{A}\norm{A^{-1}} \frac{\norm{\delta b}}{{\norm{b}}}   
         \end{equation}
 
@@ -502,7 +491,7 @@ then
     \begin{equation*}
         \underbrace{\frac{\norm{\delta x_b}}{\norm{x}}}_{\text{rel. error in x}} 
         \le 
-        \underbrace{\norm{A}\norm{A^{-1}}}_{\text{some number}} 
+\underbrace{\norm{A}\norm{A^{-1}}}_{\text{amplification bound}}
         \underbrace{\frac{\norm{\delta b}}{{\norm{b}}}}_{\text{rel. error in b}}
     \end{equation*}
 }
@@ -514,98 +503,21 @@ then
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Condition Number}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Effect of Perturbations to $A$}
-
-{\question{
-What if there is error in $A$ with $\delta A$ such that
-\begin{equation*}
-    \frac{\norm{\delta A}}{\norm{A}} \ll 1 ?
-\end{equation*}
-}}
-
-
-\begin{theorem}
-For the perturbed system
-\begin{equation*}
-    (A + \delta A) (x + \delta x_A) = b, 
-\end{equation*}
-we have
-\begin{equation*}
-    \frac{\norm{\delta x_A}}{\norm{x + \delta x_A}} \le \norm{A}\norm{A^{-1}} \frac{\norm{\delta A}}{\norm{A}}.
-\end{equation*}
-\end{theorem}
-
-Thus, the effect of the perturbation to $A$ is small
-\emph{if} $\norm{A}\norm{A^{-1}}$ is small.
-\begin{equation*}
-	\text{if}    \norm{A}\norm{A^{-1}} \sim 1
-    \quad \text{then} 
-    \quad \frac{\norm{\delta x_A}}{\norm{x + \delta x_A}} \ll 1
-\end{equation*}
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Effect of Perturbations to both $A$ and $b$}
-
-{\question{
-What if there is error in both $A$ with $\delta A$ and $b$ with $\delta b$ such that
-\begin{equation*}
-    \frac{\norm{\delta A}}{\norm{A}} \ll 1
-    \quad\text{and}\quad
-    \frac{\norm{\delta b}}{\norm{b}} \ll 1 ? 
-\end{equation*}
-}}
-
-\begin{theorem}
-For the perturbed system 
-\begin{equation*}
-    (A + \delta A) (x + \delta x) = b + \delta b, 
-\end{equation*}
-we have the estimation on the relative error 
-\begin{equation*}
-    \frac{\norm{\delta x}}{\norm{x}}
-    \ \ \le \ \ \norm{A}\norm{A^{-1}} \left[ \frac{\norm{\delta A}}{\norm{A}} + \frac{\norm{\delta b}}{\norm{b}}\right].
-\end{equation*}
-\end{theorem}
-Thus, the effect of the perturbation is small
-\emph{if} $\norm{A}\norm{A^{-1}}$ is small.
-\begin{equation*}
-    \textrm{if } \quad \norm{A}\norm{A^{-1}} \sim 1
-    \quad \text{then} \quad
-    \frac{\norm{\delta x}}{\norm{x}} \ll 1
-\end{equation*}
-\end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Common Factor}
-
-All three theorems have something in common:\\[4mm]
-\begin{enumerate}
-\item Perturbation in $b$
-\begin{equation*}
-\frac{\norm{\delta x_b}}{\norm{x}}
-\le 
-\norm{A}\norm{A^{-1}}
-\frac{\norm{\delta b}}{{\norm{b}}}
-\end{equation*}
-
-\item Perturbation in $A$
-\begin{equation*}
-    \frac{\norm{\delta x_A}}{\norm{x + \delta x_A}} \le \norm{A}\norm{A^{-1}} \frac{\norm{\delta A}}{\norm{A}}
-\end{equation*}
-
-\item Perturbation in $A$ and $b$
-\begin{equation*}
-    \frac{\norm{\delta x}}{\norm{x}}
-    \ \ \le \ \ \norm{A}\norm{A^{-1}} \left[ \frac{\norm{\delta A}}{\norm{A}} + \frac{\norm{\delta b}}{\norm{b}}\right]
-\end{equation*}
-\end{enumerate}
-\vspace{4mm}
-\begin{center}
-\onslide<2>{
-    They all have the factor $\norm{A}\norm{A^{-1}}$.
-}
-\end{center}
-
+\begin{frame}{What if the Matrix Changes?}
+Suppose $Ax=b$ and $(A+\delta A)\hat{x}=b$. Subtract to obtain
+\[
+ A(\hat{x}-x)=-\delta A\,\hat{x}.
+\]
+Multiplying by $A^{-1}$ and taking norms gives
+\[
+ \norm{\hat{x}-x}\le \norm{A^{-1}}\norm{\delta A}\norm{\hat{x}}.
+\]
+\keyidea{Dividing by the size of the \emph{perturbed} solution gives
+\[
+\frac{\norm{\hat{x}-x}}{\norm{\hat{x}}}
+\le \norm{A}\norm{A^{-1}}\frac{\norm{\delta A}}{\norm{A}}.
+\]
+The same factor appeared when we changed $b$.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -625,7 +537,7 @@ The condition number is always in the range
 \begin{quote}
 \begin{itemize}
     \item   $\kappa(A)$ is a mathematical property of $A$
-    \item   large $\kappa(A) \implies$ $Ax=b$ is sensitive to errors 
+\item A large $\kappa(A)$ means some perturbations can be strongly amplified.
     \item   $\kappa(A)$ indicates how close
             $A$ is to being \emph{numerically} singular.
     \item   A matrix with large $\kappa$ is said to be \textbf{ill-conditioned}
@@ -634,6 +546,21 @@ The condition number is always in the range
 \end{quote}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{What if Both $A$ and $b$ Change?}
+Suppose $(A+\delta A)\hat{x}=b+\delta b$. Write
+\[
+\eta_A=\frac{\norm{\delta A}}{\norm{A}},\qquad
+\eta_b=\frac{\norm{\delta b}}{\norm{b}}.
+\]
+For nonsingular $A$, $b\ne0$ and $\kappa(A)\eta_A<1$,
+\[
+\boxed{\frac{\norm{\hat{x}-x}}{\norm{x}}
+\le \frac{\kappa(A)}{1-\kappa(A)\eta_A}(\eta_A+\eta_b).}
+\]
+\question{If only $b$ changes, what does this bound reduce to?}
+\onslide<2->{Setting $\eta_A=0$ recovers $\kappa(A)\eta_b$.}
+\end{frame}
+
 \begin{frame}{Why is $\kappa\ge 1$?}
 \begin{itemize}
     \item In a sense, $\kappa$ numerically describes invertibility of $A$ 
@@ -645,30 +572,24 @@ The condition number is always in the range
     \begin{align*}
         \kappa(A) &=  \norm{A}\norm{A^{-1}}\\
                   &\ge  \norm{AA^{-1}}\\
-                  &\ge  \norm{I}=  1 \\
+&= \norm{I}=1.
     \end{align*}
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Significance of $\kappa$}
-    \begin{itemize}
-        \item The condition number $\kappa(A)$ gives a sense of its severity 
-
-        \item If $\kappa$ was small then this theorem  
-        \begin{equation*}
-        \frac{\norm{\delta x_b}}{\norm{x}}
-        \le 
-        \norm{A}\norm{A^{-1}}
-        \frac{\norm{\delta b}}{{\norm{b}}}
-        \end{equation*}
-        says the error in $b$ will \underline{not} cause any issues in the computed answer
-
-        \item If $\kappa$ was large, small errors in $b$ may cause drastic errors in $\delta x_b$ 
-
-        \item In Matlab, use the command \texttt{cond(A)}
-    \end{itemize}
-
-    \keyidea{We always expect some mistakes when solving $Ax=b$ due to rounding. The condition number $\kappa$ tells us how much of an impact these small errors will have on the numerical solution.}
+\begin{frame}{Interpreting the Condition Number}
+\begin{example}
+Suppose the relative change in $b$ is $10^{-8}$.
+How large could the relative change in $x$ be?
+\end{example}
+\[
+\frac{\norm{\delta x_b}}{\norm{x}}\le \kappa(A)\,10^{-8}.
+\]
+\begin{itemize}
+\item If $\kappa(A)=10^2$, the relative change is at most $10^{-6}$.
+\item If $\kappa(A)=10^8$, the bound is $1$. The actual change may be much smaller.
+\end{itemize}
+\keyidea{The condition number measures worst-case sensitivity. In MATLAB, \texttt{cond(A)} uses the $2$-norm by default.}
 \end{frame}
 
 
@@ -708,7 +629,7 @@ The condition number is always in the range
 \begin{itemize}
     \item \textbf{Stability} is a property of an \textit{algorithm}
     \begin{itemize}
-        \item Stable algorithms do not propagate error
+\item A \textbf{backward stable} algorithm returns the exact solution of a nearby problem.
     \end{itemize}
     \item Do not confuse it with \textbf{conditioning} which is a property of the problem
 \end{itemize}
@@ -716,77 +637,45 @@ The condition number is always in the range
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{A quote from very smart people}
-\textbf{In Practice}, applying Gaussian elimination with
-partial pivoting and back substitution to $Ax=b$ gives the \textbf{exact
-solution}, $\hat{x}$, to the \textbf{nearby problem}
-\begin{equation*}
-    (A + E)\hat{x} = b
-    \ \ \ \
-    \text{where}
-    \ \ \ \
-    \|E\|_{\infty} \le  \epsm \|A\|_{\infty}
-\end{equation*}
-\begin{quote}
-    Gaussian elimination with partial pivoting and back substitution
-    ``gives exactly the right answer to nearly the right question.''
-    \par\hfill{--- Trefethen and Bau}
-\end{quote}
-
-\vspace{4mm}
-
-\onslide<2>{
-\begin{block}{The Meaning}
-    \begin{itemize}
-        \item GE is stable because it limits propagation of rounding error
-        \item But GE needs to have partial pivoting
-    \end{itemize}
-\end{block}
-}
+\begin{frame}{Is Gaussian Elimination Stable?}
+For a computed solution $\hat{x}$, ask whether a small change to the matrix would make the answer exact:
+\[
+(A+E)\hat{x}=b.
+\]
+\begin{itemize}
+\item With partial pivoting, the relative backward error is usually small in practice.
+\item The bound depends on the problem size and how much entries grow during elimination. Bounding the multipliers alone does not bound this growth by one.
+\end{itemize}
+\keyidea{Even a backward stable algorithm can give a large forward error on an ill-conditioned problem.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{The Residual}
-
-    \question{Suppose we use an algorithm to get $\hat{x}$. In practice, we don't know the true solution to $Ax=b$ so we can't compute error $e = \norm{\hat{x}-x}$. Then how do we know if $\hat{x}$ is accurate?
-        }
-    \begin{itemize}
-
-    \bigskip
-
-    \define{Residual}{
-    
-    The \textbf{residual} measures how close $\hat{x}$ is to satisfying
-    the original equation
-    
-    \begin{equation*}
-        r = b - A\hat{x}
-    \end{equation*}
-    We call the magnitude $\norm{r}$ the \textbf{backward error}. 
-    }
-    \item If $x\approx \hat{x}$, then $Ax\approx A\hat{x}$. Therefore, $A\hat{x}\approx b$ should be small.
-
-    \item The residue gives us a sense of error even if the true solution is not known
-
-    \end{itemize}
+\question{We have $\hat{x}$ but do not know $x$. What can we check?}
+\define{Residual}{Substitute the computed solution into the original equations:
+\[
+r=b-A\hat{x}.
+\]}
+Since $A\hat{x}=b-r$, the computed solution is exact for a right-hand side changed by $-r$.
+\[
+\text{Relative backward error when only $b$ changes}
+=\frac{\norm{r}}{\norm{b}},\qquad b\ne0.
+\]
 \end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{The Residual Theorem}
 
-{\question{
-    How reliable is $\norm{r}$ as a measure of error?
-}}
-
-\begin{theorem}
-    For a square linear system $Ax=b$, 
-\begin{equation*}
-    \frac{\norm{\hat{x} - x}}{\norm{\hat{x}}}
-       \ \le\ \kappa(A) \frac{\norm{r}}{\norm{A} \, \norm{\hat{x}}}
-\end{equation*}
-\end{theorem}
-
-
-\keyidea{Just because the residue is small does not mean your error is small. It depends on the condition number of $A$.}
-
+\begin{frame}{Does a Small Residual Mean a Small Error?}
+For nonsingular $A$ and $b\ne0$, apply our earlier bound with $\delta b=-r$:
+\[
+\boxed{\frac{\norm{\hat{x}-x}}{\norm{x}}\le
+\kappa(A)\frac{\norm{r}}{\norm{b}}.}
+\]
+\begin{example}
+Recall the nearly parallel lines. For the original system,
+$x=(0,6)^T$ and $\hat{x}=(1,4)^T$ give
+\[
+ r=(0,-10^{-6})^T,\qquad \hat{x}-x=(1,-2)^T.
+\]
+\end{example}
+\keyidea{A small relative residual alone cannot guarantee a small relative error when $\kappa(A)$ is large.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -795,7 +684,7 @@ solution}, $\hat{x}$, to the \textbf{nearby problem}
 
 \begin{frame}[fragile]{The Backslash Operator}
 \begin{itemize}
-    \item The formal solution to a linear problem is given by 
+\item For nonsingular $A$, the formal solution is
         \begin{equation*}
             Ax = b
             \qquad
@@ -812,7 +701,7 @@ x = inv(A)*b % solution to A*x = b
     \vspace{3mm}
     \item Why not?
         \begin{itemize}
-            \item \textbf{Accuracy:} $A$ can be ill-conditioned
+\item \textbf{Accuracy:} Forming and multiplying by an explicit inverse can introduce extra rounding error.
             \item \textbf{Speed:} Slower than using a specialized solver
             \item \textbf{Memory:} Storing $A^{-1}$ requires an additional $n\times n$ doubles
         \end{itemize}
@@ -830,12 +719,12 @@ x = A\b % solution to A*x = b
 
 \cols{
 \begin{itemize}
-\item The backslash operator check's for structure in the $A$ matrix to perform optimal algorithm 
-\item Example: if will do back substitution if $A$ is triangular O$(n^2)$ 
-\item Last resort: GE with partial pivoting O$(n^3)$ 
+\item MATLAB checks the structure of $A$ to choose a solver.
+\item Triangular: forward or backward substitution, $\mO(n^2)$.
+\item General dense square matrix: typically LU with partial pivoting, $\mO(n^3)$.
 \end{itemize}
 }{
-   \includegraphics[height=8cm]{figs/mldivide_full.png} 
+\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{figs/mldivide_full.png}
 }
 \end{frame}
 % --------
@@ -853,8 +742,9 @@ $$
     3\\4
 \end{bmatrix}
 $$
-in Matlab, you would type
+in MATLAB, you would type
 \begin{lstlisting}[language=matlab]
+>> format long
 >> A = [1 400; 3 1];
 >> b = [3; 4];
 >> x = A\b
@@ -862,57 +752,45 @@ x =
    1.331943286071726
    0.004170141784821
 \end{lstlisting}
-\question{Matlab shows the answers up to 15 digits. How many of these digits can we actually trust?}
+\question{Does displaying more digits make the solution more accurate?}
 \end{frame}
 
 
 % --------
-\begin{frame}[fragile]{How many digits can you trust?}
-
+\begin{frame}{How Many Digits Can We Trust?}
 \begin{block}{Rule of Thumb}
-If \(A\) and \(b\) are stored to machine precision \(\varepsilon_{\text{m}}\),
-then solving \(Ax=b\) with Gaussian elimination with partial pivoting produces a solution
-that is accurate to
+If the relative backward error is about machine precision, the relative forward error can be on the scale of $\kappa(A)\epsm$.
+A rough estimate of the significant digits retained is
 \[
-d \;=\; \bigl|\log_{10}(\varepsilon_{\text{m}})\bigr| - \log_{10}\!\bigl(\kappa(A)\bigr)
+d\approx -\log_{10}(\epsm)-\log_{10}(\kappa(A)).
 \]
-significant decimal digits.
 \end{block}
-
 \begin{itemize}
-  \item The value \(d\) tells you the \underline{number of significant digits} you
-        can safely quote.
-
-  \item For example, if in the previous example $d=4$ then 
-\begin{Verbatim}[commandchars=\\\{\}]
-x =
-   1.3319\sout{43286071726}
-   0.0041\sout{70141784821}
-\end{Verbatim}
-All numbers after the 4th place are worthless
+\item Each factor of $10$ in $\kappa(A)$ can cost about one decimal digit.
+\item If $d\le0$, this estimate gives no assurance of accuracy.
 \end{itemize}
-
+\keyidea{This estimates accuracy for the vector as a whole. It does not certify individual digits of every component.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Rule of Thumb Example}
 
 \begin{example}
 Suppose your system has a condition number $\kappa(A)\sim10^{10}$. If you solve the system using 
-FP64 ($\epsm\approx 2.2\times10^{-16}$) then how many correct decimal digits will the solution have?  
+FP64 ($\epsm\approx2.2\times10^{-16}$), how many significant digits might you retain?
 \end{example}
 
 We utilize the rule of thumb:
 \begin{align*}
 	d &= | \log_{10}(\epsm)| - \log_{10}\left(\kappa(A)\right)\\
      &= | \log_{10}(2.2\times10^{-16})| - \log_{10}\left(10^{10}\right) \\
-      &\approx 15 - 10  \\
-      &= 5 \text{ correct (decimal) digits}
+&\approx 15.66-10\\
+&=5.66\quad\text{(roughly 5 to 6 digits).}
 \end{align*}
 
 
 \onslide<2>{
 \keyidea{
-    You can initially trust up to 15 or 16 digits in double precision. After performing numerous arithmetic operations to solve for $x$, you lose $\log_{10}(\kappa)$ digits. 
+The condition number suggests a possible loss of about ten digits. The actual loss depends on the perturbation.
 }
 }
 \end{frame}
@@ -921,8 +799,9 @@ We utilize the rule of thumb:
 
 \begin{frame}[fragile]{How many digits can we trust?}
 
-\question{Matlab shows the answers up to 15 digits. How many of these digits can we actually trust?}
+\question{What does the rule of thumb predict for the earlier system?}
 \begin{lstlisting}[language=matlab]
+>> format long
 >> A = [1 400; 3 1];
 >> b = [3; 4];
 >> x = A\b
@@ -934,36 +813,26 @@ x =
 d =
   13.528253505318069
 \end{lstlisting}
-We can trust about 13 digits out of the 15 shown. Effectively our answer is 
-\begin{Verbatim}[commandchars=\\\{\}]
-x =
-   1.3319432860717\sout{26}
-   0.0041701417848\sout{21}
-\end{Verbatim}
+The estimate is roughly $13$ to $14$ significant digits in the solution vector. It does not identify which displayed digits are correct.
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Summary of Limits to Numerical Solution of $Ax=b$}
-
+\begin{frame}{What Can We Trust About a Computed Solution?}
 \begin{enumerate}
-    \item   $\kappa(A)$ indicates how close $A$ is to being numerically singular ($\kappa=1$ being the nicest)\\[5pt]
-    \item   If $\kappa(A)$ is ``large'', $A$ is \textbf{ill-conditioned} and
-            \emph{even the best} numerical algorithms will produce a solution,
-            $\hat{x}$ that cannot be guaranteed to be close to the true
-            solution, $x$\\[5pt]
-    \item   In practice, Gaussian elimination with partial pivoting and
-            back substitution produces a solution with a small residual
-            \begin{equation*}
-                r = b - A\hat{x}
-            \end{equation*}
-            \emph{even if} $\kappa(A)$ is large.\\[5pt]
-    \item As a rule of thumb you expect to lose $k$ digits of precision where $k=\log_{10}(\kappa)$
+\item \textbf{Conditioning:} How sensitive is the exact solution to changes in the data?
+\item \textbf{Stability:} Did the algorithm solve a nearby problem accurately?
+\item \textbf{Residual:} How closely does $\hat{x}$ satisfy the original equations?
 \end{enumerate}
+\keyidea{For nonsingular $A$ and $b\ne0$, combine the relative residual and the condition number:
+\[
+\frac{\norm{\hat{x}-x}}{\norm{x}}\le
+\kappa(A)\frac{\norm{b-A\hat{x}}}{\norm{b}}.
+\]}
 \end{frame}
 
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% \sectionframe{Matlab's Backslash Operator}
+% \sectionframe{MATLAB's Backslash Operator}
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % \begin{frame}[fragile]{The Backslash Operator}
 
@@ -1079,7 +948,7 @@ x =
 % \end{frame}
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% \begin{frame}[fragile,shrink]{Sparse Matrices in Matlab}
+% \begin{frame}[fragile,shrink]{Sparse Matrices in MATLAB}
 %     \begin{itemize}
 %         \item \texttt{A = sparse(A)}\\ 
 %             Change the matrix into sparse format 
@@ -1140,7 +1009,7 @@ x =
 
 % {\keyidea{
 % \begin{itemize}
-%     \item GE with partial pivoting is available in Matlab - use the \textbf{backslash operator}
+%     \item GE with partial pivoting is available in MATLAB - use the \textbf{backslash operator}
 %     \item It will automatically use a better algorithm in special cases
 %     \item Use the rule of thumb to determine its significance 
 %     \[
