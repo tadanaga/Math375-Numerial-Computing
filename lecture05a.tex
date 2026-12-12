@@ -13,13 +13,14 @@
 % -------------------------------------------------
 
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item How do you multiply a matrix and a vector? 
-    \item What is the difference between the row and column views of the multiplication $Ax$?
-    \item What is a linear system? 
-    \item What does it mean for a matrix to be invertible? 
-    \item What is the fundamental theorem of linear algebra?
+    \item How do we measure the length of a vector?
+    \item How do we multiply matrices and vectors?
+    \item What are the row and column views of $Ax$?
+    \item What does it mean for vectors to be linearly independent?
+    \item When does a linear system have a solution?
+    \item When is that solution unique?
 \end{itemize}
 \end{frame}
 
@@ -93,16 +94,16 @@ As a collection of column vectors
 \end{minipage}
 \hspace{3ex}
 \begin{minipage}[t]{0.45\textwidth}
-As a collection of row vectors
+As rows $r'_{(i)}$
 \begin{equation*}
     A =
-    \begin{bmatrix}\begin{matrix} & & a'_{(1)}& & & \end{matrix} \\
+    \begin{bmatrix}\begin{matrix} & & r'_{(1)}& & & \end{matrix} \\
                    \dfrac{\makebox[1.2in]{}}{\makebox[1.2in]{}} \\
-                   \begin{matrix} & & a'_{(2)}& & & \end{matrix} \\
+                   \begin{matrix} & & r'_{(2)}& & & \end{matrix} \\
                    \dfrac{\makebox[1.2in]{}}{\makebox[1.2in]{}} \\
                    \begin{matrix} & & \vdots & & & \end{matrix} \\
                    \dfrac{\makebox[1.2in]{}}{\makebox[1.2in]{}} \\
-                   \begin{matrix} & & a'_{(m)}& & & \end{matrix} \\
+                   \begin{matrix} & & r'_{(m)}& & & \end{matrix} \\
     \end{bmatrix}
 \end{equation*}
 \end{minipage}
@@ -260,12 +261,12 @@ w=\alpha v.
 
 \vfill
 
-\item Length is scaled by $\alpha $
+    \item Multiplying by $\alpha$ scales the length by $|\alpha|$.
 \end{itemize}
 
 \onslide<2>{
 \question{
-How can we scale a vector to have length $1$
+How can we scale a nonzero vector to have length $1$
 without changing its direction?
 }
 }
@@ -427,11 +428,11 @@ by a vector $x\in\mathbb{R}^n$
 \begin{itemize}
 \item The Row View treats $b$ as a vector of inner products
 \begin{equation*}
-\begin{bmatrix}\begin{matrix} & & a'_{(1)}& & & \end{matrix} \\
+\begin{bmatrix}\begin{matrix} & & r'_{(1)}& & & \end{matrix} \\
        \dfrac{\makebox[1.2in]{}}{\makebox[1.2in]{}} \\
        \begin{matrix} & & \vdots & & & \end{matrix} \\
        \dfrac{\makebox[1.2in]{}}{\makebox[1.2in]{}} \\
-       \begin{matrix} & & a'_{(m)}& & & \end{matrix}
+       \begin{matrix} & & r'_{(m)}& & & \end{matrix}
 \end{bmatrix}
 \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} = 
 \begin{bmatrix} b_1 \\ \vdots \\ b_m \end{bmatrix}
@@ -461,7 +462,7 @@ by a vector $x\in\mathbb{R}^n$
 \end{center}
 
 \item Formula for the product is 
-$$ y_i = a'_{(i)}x = \sum_{j=1}^n a_{ij}x_j$$
+    \[ b_i = r'_{(i)}x = \sum_{j=1}^n a_{ij}x_j. \]
 \end{itemize}
 
 \end{frame}
@@ -584,7 +585,7 @@ of all their linear combinations:
     \alpha_1,\ldots,\alpha_k\in\mathbb{R}
     \right\}.
 \]
-\item[3.]  Its dimension is the \textbf{rank} of $A$.
+    \item[3.] The \textbf{rank} of $A$ is the dimension of its column space.
 \end{itemize}
 }
 
@@ -656,76 +657,20 @@ of the same size, in general,
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}
-\frametitle{Matrix and Vector Product Summary}
-
-\textbf{Inner product}
-$$
-          \begin{bmatrix} \bullet& \bullet&  \bullet \end{bmatrix}
-            \begin{bmatrix} \bullet  \\
-                            \bullet \\
-                             \bullet  \\
-             \end{bmatrix} =  \begin{bmatrix}\bullet  \end{bmatrix}
-$$
-
-\textbf{Matrix–Vector product}
-\begin{equation*}
-    \begin{bmatrix}\bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \end{bmatrix}
-    \begin{bmatrix}\bullet \\ \bullet \\ \bullet \end{bmatrix}
-    =
-    \begin{bmatrix}\bullet \\ \bullet \\ \bullet \\ \bullet \end{bmatrix}
-\end{equation*}
-
-\textbf{Vector–Matrix product}
-\begin{equation*}
-    \begin{bmatrix}\bullet & \bullet & \bullet & \bullet \end{bmatrix}
-    \begin{bmatrix}\bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \end{bmatrix}
-    =
-    \begin{bmatrix}\bullet & \bullet & \bullet \end{bmatrix}
-\end{equation*}
-
-
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}\frametitle{Matrix and Vector Product Summary}
-
-\textbf{Outer product}
-$$
-            \begin{bmatrix} \bullet  \\
-                            \bullet \\
-                             \bullet  \\
-                             \bullet 
-             \end{bmatrix} 
-          \begin{bmatrix} \bullet& \bullet&  \bullet \end{bmatrix}
-          =
-          \begin{bmatrix}\bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \end{bmatrix}
-$$
-
-\textbf{Matrix-Matrix product}
-\begin{equation*}
-    \begin{bmatrix}\bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet \end{bmatrix}
-    \begin{bmatrix}\bullet & \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet & \bullet \end{bmatrix}
-    =
-    \begin{bmatrix}\bullet & \bullet & \bullet & \bullet  \\
-                    \bullet & \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet & \bullet \\
-                    \bullet & \bullet & \bullet & \bullet \end{bmatrix}
-\end{equation*}
+\begin{frame}{Matrix and Vector Products}
+\question{Which dimensions must match? What is the size of the result?}
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{lcc}
+Product & Input dimensions & Output dimensions\\ \hline
+Inner product & $(1\times n)(n\times 1)$ & $1\times 1$\\
+Outer product & $(m\times 1)(1\times n)$ & $m\times n$\\
+Matrix times vector & $(m\times n)(n\times 1)$ & $m\times 1$\\
+Row vector times matrix & $(1\times m)(m\times n)$ & $1\times n$\\
+Matrix times matrix & $(m\times r)(r\times n)$ & $m\times n$
+\end{tabular}
+\end{center}
+\keyidea{The inner dimensions must match. The outer dimensions give the size of the product.}
 \end{frame}
 
 
@@ -734,62 +679,22 @@ $$
 \sectionframe{Linear Dependence}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Dependent Vectors}
-
-\define{Dependent Vectors}{
-Two vectors $u$ and $v$ are \textbf{linearly dependent}
-if at least one is a scalar multiple of the other:
+\begin{frame}{Linear Dependence of Two Vectors}
+\define{Linear Dependence}{
+Two vectors are \textbf{linearly dependent} if one is a scalar
+multiple of the other. Otherwise, they are \textbf{linearly independent}.}
+\begin{example}
 \[
-    u=cv \quad \text{or} \quad v=cu
-    \qquad \text{for some } c\in\mathbb{R}.
+\underbrace{\begin{bmatrix}1\\2\\3\end{bmatrix},\
+\begin{bmatrix}2\\4\\6\end{bmatrix}}_{\text{Dependent: }v=2u}
+\qquad\qquad
+\underbrace{\begin{bmatrix}1\\0\end{bmatrix},\
+\begin{bmatrix}0\\4\end{bmatrix}}_{\text{Independent}}
 \]
-}
-
-\begin{itemize}
-    \item Example:
-    $$u = \begin{bmatrix}
-        1\\2\\3
-    \end{bmatrix} , \quad v = \begin{bmatrix}
-        2\\ 4\\ 6
-    \end{bmatrix}$$
-\item We see that $u = \frac{1}{2}v$ so they are dependent 
-\end{itemize}
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{frame}{Independent Vectors}
-
-\define{Independent Vectors}{
-Two vectors $u$ and $v$ are \textbf{linearly independent}
-if both are nonzero and neither is a scalar multiple
-of the other.
-}
-
-\begin{itemize}
-        \item Example:
-    $$u = \begin{bmatrix}
-        1\\0\\
-    \end{bmatrix} , \quad v = \begin{bmatrix}
-        0\\ 4
-    \end{bmatrix}$$
-    \item It is impossible to find a constant $c$ such that $u = cv$
-
-    \onslide<2>{
-    \question{
-    What linear combination of $u$ and $v$ will add up to zero?
-        $$\alpha \begin{bmatrix}
-        1\\0\\
-    \end{bmatrix} + \beta \begin{bmatrix}
-        0\\ 4
-    \end{bmatrix} = \begin{bmatrix}
-        0\\0
-    \end{bmatrix}$$
-    }
-    }
-        
-\end{itemize}
-
+\end{example}
+\onslide<2->{
+\question{For each pair $u,v$, can you find scalars $\alpha,\beta$,
+not both zero, such that $\alpha u+\beta v=0$?}}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -860,6 +765,23 @@ $\operatorname{nullity}(A)=0$.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Rank-Nullity Theorem}
+
+\begin{block}{Theorem}
+The Rank-Nullity theorem states: for any matrix $A\in\mathbb{R}^{m\times n}$,
+\[
+    \rank{A}+\operatorname{nullity}(A)=n.
+\]
+\end{block}
+
+
+\begin{itemize}
+    \item The rank and nullity add up to the number
+    of columns of $A$.
+\end{itemize}
+
+\end{frame}
+
 \begin{frame}{Finding the Null Space}
 
 
@@ -875,24 +797,13 @@ A=
 \]
 
 \end{example}
-Notice that the columns satisfy
+The first two columns are independent, and $a_{(3)}=a_{(1)}+a_{(2)}$.
+Thus $\rank{A}=2$, so the nullity is $3-2=1$.
 \[
-    a_{(3)}=a_{(1)}+a_{(2)} \quad \implies \quad  a_{(1)}+a_{(2)}-a_{(3)}=0.
+A\begin{bmatrix}1\\1\\-1\end{bmatrix}
+=a_{(1)}+a_{(2)}-a_{(3)}=0.
 \]
-Using the column view of matrix-vector multiplication,
-\[
-A
-\begin{bmatrix}
-1\\
-1\\
--1
-\end{bmatrix}
-=
-a_{(1)}+a_{(2)}-a_{(3)}
-=0.
-\]
-
-Thus,
+This nonzero vector spans the one-dimensional null space:
 \[
 \operatorname{null}(A)
 =
@@ -998,7 +909,7 @@ Proof:
 \end{align*}
 
 \begin{itemize}
-    \item<2-> In Matlab, \texttt{inv(A)} computes the inverse of $A$.
+    \item<2-> In MATLAB, \texttt{inv(A)} computes the inverse of $A$.
     \item<2-> This suggests computing the solution using
     \texttt{x = inv(A)*b}.
     \item<3-> Explicitly computing the inverse is generally
@@ -1072,13 +983,13 @@ and whether it is unique:
 \begin{frame}{Singular Matrices}
 
 
-{\define{}{
+{\define{Nonsingular Matrix}{
 A square matrix $A$ is \textbf{nonsingular} (or
 \textbf{invertible}) if $A^{-1}$ exists.
 }}
 
 \vspace{0.5cm}
-This definition of singularity has nothing to do with $x$ or $b$\\
+Singularity depends only on $A$, regardless of $b$.\\
 \vspace{0.5cm}
 Examples of singular matrices:
     $$
@@ -1150,46 +1061,12 @@ conditions are equivalent:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Putting it All Together}
 
-\begin{block}{Problem to Solve}
-$$ A x = b$$
-\end{block}
-
-\begin{block}{Homogeneous Problem}
-$$A x = 0$$
-\end{block}
-
-\vfill
-Suppose $A\in\mathbb{R}^{n\times n}$ and the only
-solution to $Ax=0$ is $x=0$:
-\begin{itemize}
-    \item The columns of $A$ are linearly independent
-    \item $A^{-1}$ exists
-    \item For every $b\in\mathbb{R}^n$, the system $Ax=b$
-    has the unique solution $x=A^{-1}b$
-\end{itemize}
-\end{frame}
 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Rank-Nullity Theorem}
 
-\begin{block}{Theorem}
-The Rank-Nullity theorem states: for any matrix $A\in\mathbb{R}^{m\times n}$,
-\[
-    \rank{A}+\operatorname{nullity}(A)=n.
-\]
-\end{block}
-
-
-\begin{itemize}
-    \item The rank and nullity add up to the number
-    of columns of $A$.
-\end{itemize}
-
-\end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Number of Solutions}
@@ -1352,4 +1229,3 @@ not its existence or uniqueness:
 
 
 \end{document}
-d                                                                   
