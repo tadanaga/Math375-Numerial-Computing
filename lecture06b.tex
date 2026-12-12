@@ -14,11 +14,12 @@
 \end{frame}
 
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item How do row and column swaps affect a linear system?
     \item What is the problem with a small non-zero pivot element? 
     \item What is the difference between partial pivoting, full pivoting, and scaled partial pivoting?
+    \item How much work does each pivot search add?
 \end{itemize}
 \end{frame}
 
@@ -29,27 +30,23 @@ We will answer these questions:\\[3mm]
 \begin{frame}{Naive Gaussian Elimination}
 
 {
-\define{Pivot}{The \textbf{pivot element} refers to the boxed elements in the matrix. The \textbf{pivot row} refers to the row containing pivot element.}
+\define{Pivot}{At step $k$, the \textbf{pivot} is the entry used as the denominator in $m_{ik}=a_{ik}/a_{kk}$. The row containing it is the \textbf{pivot row}.}
 }
 
 \bigskip
 
 \begin{itemize}
-    \item The pivot element controls the \textbf{scalar multiplier }
-    
-    \item Algorithmically, the pivot row is the current row in the iteration process
-
-
-\item Naive GE chosen to be the diagonal elements 
+\item Without swaps, we use the diagonal entry of the \emph{updated} matrix.
+\item What happens at the first step here?
 \begin{equation*}
 A=
 \begin{bmatrix}
   \boxed{0} & 2 & 3\\
-  4 & \boxed{5} & 6\\
+4 & 5 & 6\\
   7 & 8 & 9\\
 \end{bmatrix}
 \end{equation*}
-Naive GE \underline{does not work} if there is a zero on the diagonal.
+The first pivot is zero, so we cannot compute $m_{21}=4/0$.
 
 \end{itemize}
 \end{frame}
@@ -77,15 +74,15 @@ Naive GE \underline{does not work} if there is a zero on the diagonal.
         \left[\left.\negthickspace\begin{array}{rrrr}  2 &  4 & -2 \\
                                                         0 &  \boxed{0} &  5 \\
                                                         0 &  1 &  6  \end{array}
-               \right|\begin{array}{r} -4 \\ 7 \\ -3 \end{array}\negthickspace\right]
+               \right|\begin{array}{r} -4 \\ 7 \\ 3 \end{array}\negthickspace\right]
         \rightarrow
         \left[\left.\negthickspace\begin{array}{rrrr}  2 &  4 & -2 \\
                                                         0 &  \boxed{1} &  6\\  
                                                         0 &  0 &  5 \\
                                                         \end{array}
-               \right|\begin{array}{r} -4 \\ -3 \\ 7 \end{array}\negthickspace\right]
+               \right|\begin{array}{r} -4 \\ 3 \\ 7 \end{array}\negthickspace\right]
     \end{equation*}
-    \item GE is now complete. Do back sub to solve the system.
+\item Backward substitution now gives $x_3=7/5$, $x_2=-27/5$, $x_1=51/5$.
     \end{itemize}
     
     \onslide<2>{
@@ -207,15 +204,15 @@ $$
     \end{aligned}
     $$
     Solution: $x=2, y=1$
-\item \textbf{Problem B:} Row-swapped version of Problem A
+\item \textbf{Problem B:} Swap the coefficient columns and reorder the unknowns.
     $$
         \begin{bmatrix}
             1 & 1  \\
             2 & -1 \\
         \end{bmatrix}
         \begin{bmatrix}
-            x \\
-            y \\
+y \\
+x \\
         \end{bmatrix}
         =
         \begin{bmatrix}
@@ -224,11 +221,11 @@ $$
         \end{bmatrix}
         \quad\quad or \quad\quad  
     \begin{aligned}
-        &\text{Equation 1:} & x + y  &= 3 \\
-        &\text{Equation 2:} & 2x  -y  &= 0 \\
+&\text{Equation 1:} & y + x &= 3 \\
+&\text{Equation 2:} & 2y-x &= 0
     \end{aligned}
     $$
-    Solution: $y=2, x=1$
+Solution in the new order: $(y,x)=(1,2)$.
 \end{itemize}
 \keyidea{
 Column swapping is \textit{allowed}, but you must track the \textit{permutation}.
@@ -238,7 +235,7 @@ Column swapping is \textit{allowed}, but you must track the \textit{permutation}
 \begin{frame}{Swapping}
 
 \begin{itemize}
-    \item Row swapping is free 
+\item Row swaps reorder equations, including the right-hand side.
 \begin{equation*}
     \left[\left.\negthickspace\begin{array}{rrrr}  2 &  4 & -2  \\
                                                     1 &  2 &  4  \\
@@ -251,7 +248,7 @@ Column swapping is \textit{allowed}, but you must track the \textit{permutation}
                                                    \end{array}
            \right|\begin{array}{r} -4 \\  7 \\ 5  \end{array}\negthickspace\right]
 \end{equation*}
-\item Column swapping requires you to memorize permutations 
+\item Column swaps reorder the unknowns. Record the permutation.
 \begin{equation*}
     \left[\left.\negthickspace\begin{array}{rrrr}  2 &  4 & -2  \\
                                                     1 &  2 &  4  \\
@@ -323,7 +320,7 @@ smaller contribution survives rounding.
 
 \begin{itemize}
     \item Notice that there is one solution $x=y=2$
-    \item Now consider the the slightly perturbed problem for 
+    \item Now consider the slightly perturbed problem for 
     $$ 0 < \epsilon \ll 1$$
 
 \begin{block}{Perturbed Problem}
@@ -369,7 +366,7 @@ smaller contribution survives rounding.
     \end{equation*}
 \end{itemize}
 \onslide<2>{
-\question{How would this look in Matlab?}
+\question{How would this look in MATLAB?}
 }
 \end{frame}
 
@@ -379,7 +376,7 @@ smaller contribution survives rounding.
 
 \begin{itemize}
 
-    \item If we used floating point operations fl()
+\item In double precision, take $\epsilon=2^{-56}$ as before:
     \begin{equation*}
     \left[
            \left.\negthickspace\begin{array}{ccc} \epsilon &  1 \\
@@ -404,7 +401,7 @@ smaller contribution survives rounding.
                -My = -2M
            \end{dcases}
     $$
-    \item That means $y=2M/M=2$ (which is what we expect) 
+\item Backward substitution gives $y=2$ and $x=(2-y)/\epsilon=0$.
     \vfill 
 \end{itemize}
     
@@ -423,7 +420,7 @@ $x\approx y\approx2$.
 \begin{frame}{Why Small Pivots Can Be Dangerous}
 
 \begin{itemize}
-    \item Small pivot $\implies$ large multipliers
+\item A pivot much smaller than the entries below it gives large multipliers.
     \[
     \left[
     \begin{array}{c|ccc}
@@ -446,7 +443,7 @@ $x\approx y\approx2$.
     \right].
     \]
 
-\item If the entries are too small then
+\item If $a,\ldots,f$ are negligible compared with $M$, rounding can give
     \[
     \xrightarrow{\text{floating-point rounding}}
     \left[
@@ -522,7 +519,7 @@ Its row is swapped with row $i$.
 
 \begin{itemize}
     \item   Exchanging rows does not affect the order of the $x_i$
-    \item   Increased stability over naive GE 
+\item Usually improves numerical stability over naive GE.
     \item   Easy to implement
 \end{itemize}
 \end{frame}
@@ -540,7 +537,7 @@ At elimination step $i$:
     \]
     \item Swap rows $R_i$ and $R_k$, including their right-hand-side entries.
 
-    \item Proceed with elimination below the pivot.
+\item If the maximum is zero, $A$ is singular. Otherwise, eliminate below the pivot.
 \end{enumerate}
 \end{frame}
 
@@ -568,7 +565,7 @@ At elimination step $i$:
 \end{itemize}
 
 \keyidea{
-Big pivot $\implies$ small multiplier
+Partial pivoting keeps every multiplier at most one in absolute value.
 }
 
 \end{frame}
@@ -692,7 +689,7 @@ b=
 \begin{frame}{A Limitation of Partial Pivoting}
 \begin{itemize}
 \begin{example}    
-Perform GE with partial pivoting on the system using floating point arithmetic assuming $M\gg1$  
+Use partial pivoting in double precision with $M=2^{56}$:
     \begin{equation*}
         \left[\left.\negthickspace\begin{array}{rr}  2 &  2M\\
                                                         1 &  1\end{array}
@@ -722,7 +719,7 @@ Perform GE with partial pivoting on the system using floating point arithmetic a
 \end{equation*}
 
 so  the solution would now be $y = 1$ and $x=0$.
-\item The true answer without the rounding is around $x\approx y \approx 1$
+\item In exact arithmetic, $x=M/(M-1)$ and $y=(M-2)/(M-1)$, both near $1$.
 \end{itemize}
 \end{frame}
 
@@ -736,9 +733,8 @@ so  the solution would now be $y = 1$ and $x=0$.
     \[
         a_{jk}\leftarrow a_{jk}-\underbrace{m_{ji}}_{\text{small}} \times \underbrace{a_{ik}}_{\text{large}}.
     \]
-    Even when $|m_{ji}|$ is small, a large $a_{ik}$ can still cause large errors! 
-        \vfill 
-    \item All entries below $a_{ik}$ receive loss in precision
+A large pivot-row entry can still overwhelm a smaller entry during subtraction.
+\item Which row would you choose if you compared each pivot candidate with the largest magnitude in its own row?
 \end{itemize}
 
 \keyidea{
@@ -906,7 +902,7 @@ Suppose the full matrix is $n \times n$
     \item Total number of pivot-search comparisons:
 \[
     C_{\mathrm{partial}}
-    = (n-1)+(n-2)  + \cdots 2+1=
+    = (n-1)+(n-2)  + \cdots +2+1=
     \sum_{j=1}^{n-1}j
     =
     \frac{n(n-1)}{2}
@@ -985,25 +981,14 @@ as elimination itself.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Cost Comparison}
-
-\begin{block}{Consider the following }
-    Suppose it took 60,000 seconds to solve $Ax=b$ with \textbf{Naive GE}. 
-\end{block}
-
-\begin{itemize}
-    \item If Naive GE costs 60,000 then
-        \begin{align*}
-            \frac{2}{3}n^3 &= 60000\\
-            n^3 &= \frac{3}{2}60000 = 90000\\
-            n^2 &= (90000)^{2/3} \approx 2000 
-        \end{align*}
-
-    \item \textbf{Partial pivoting}: add 2,000 extra seconds (30 minutes)
-
-    \item \textbf{Full pivoting}: add extra 30,000 seconds (8 hours)
-\end{itemize}
-
-    
+\question{For $n=1000$, how many comparisons does each pivot search strategy require over the entire solve?}
+\onslide<2->{
+\begin{align*}
+C_{\mathrm{partial}} &= \frac{1000(999)}{2}=499{,}500,\\
+C_{\mathrm{full}} &= \frac{1000(1001)(2001)}{6}-1000\\
+&=333{,}832{,}500.
+\end{align*}
+\keyidea{Full pivoting makes about $668$ times as many comparisons here. This ratio describes the search, not the runtime of the whole solve.}}
 \end{frame}
 
 
@@ -1011,23 +996,18 @@ as elimination itself.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Scaled Partial Pivoting}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}
-\frametitle{A compromise between partial and full}
-
-\define{Scaled Partial Pivoting}{
-
-\textbf{Scaled partial pivoting} is a strategy where pivot element is chosen to be the largest numeber (in abs. value) within the column below the pivot scaled by the largest element in the row
-}
-
-\begin{center}
-    \pgfimage[height=3.5cm]{./figs/partial_pivoting}
-\end{center}
-\begin{itemize}
-   \item Calculate $s_i$ = the largest entry in row $i$ in absolute value
-
-   \item Swap pivot row with largest \textbf{scaled pivot value} $\max_j \left| \frac{a_{ij}}{s_i}\right|$
-
-\end{itemize}
+\begin{frame}{Scaled Partial Pivoting}
+\define{Row Scale}{Compute each scale once from the original coefficient matrix:
+\[
+s_i=\max_{1\le j\le n}|a_{ij}|.
+\]
+A zero scale means a zero row, so $A$ is singular.}
+At step $k$, compare the active entries relative to their own rows:
+\[
+p=\arg\max_{i=k,\ldots,n}\frac{|a_{ik}|}{s_i}.
+\]
+Swap rows $k$ and $p$ in $[A\mid b]$ and swap their scales.
+\keyidea{The scales follow their rows. Only the pivot comparisons use the ratios; elimination uses the actual entries.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % \begin{frame}{SPP Implementation Details}
@@ -1186,7 +1166,7 @@ Perform GE with scaled partial pivoting to triangularize the following system
     0 & 1 & -8 & 4 \\
     \end{array}\right]
     \]
-    \item Carry on with final elimination. Done.
+\item $R_3\leftarrow R_3-\tfrac12R_2$ gives $[0\quad0\quad-9\mid2]$.
     
     
     
@@ -1225,8 +1205,7 @@ Perform GE with scaled partial pivoting to triangularize the following system
 \end{itemize}
 
 \keyidea{
-Scaled partial pivoting adds $\mO(n^2)$ comparisons because
-the row scales are computed only \textbf{once}.
+Computing scales once and comparing ratios adds $\mO(n^2)$ comparisons and $\mO(n^2)$ divisions.
 }
 
 \end{frame}
@@ -1257,7 +1236,7 @@ Factors to consider:
     \includegraphics[scale=0.35]{figs/meme-pivoting.jpg}
 \end{center}
 \keyidea{
-In practice, most gravitate to partial pivoting because it is stable enough without the implementation overhead
+Partial pivoting is a common default: it bounds the multipliers and adds only a quadratic search cost. It cannot guarantee accuracy for every system.
 }
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
