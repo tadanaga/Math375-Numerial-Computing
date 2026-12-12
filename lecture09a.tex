@@ -1,6 +1,5 @@
 \documentclass[10pt]{beamer}
-% \documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 
 \title[Math/CS 375]{Lecture 09 - A}
 \subtitle{\S 4.1 Polynomial Interpolation }
@@ -832,7 +831,7 @@ a_3 \\
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Lagrange Interpolation}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Revisit the Same Three Points}
+\begin{frame}[label=lagr1]{Revisit the Same Three Points}
 \begin{block}{Data}
 \[
 (0,3),\qquad (2,-1),\qquad (3,0).
@@ -846,27 +845,24 @@ and solved a coupled linear system for the coefficients.
 
 \question{Can we choose a basis that makes each condition determine just one coefficient?}
 
-\onslide<2->{
 Consider these three quadratic polynomials:
 \[
 x(x-2),\qquad (x-2)(x-3),\qquad x(x-3).
 \]
-}
 % Talking point: do not introduce the general formula yet.
 % Ask which two nodes make each product vanish.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Build Zeros into the Basis}
-Label the nodes $x_0=0$, $x_1=2$, $x_2=3$.
-Order the same three products by the node where they are nonzero:
+\begin{frame}[label=lagr2]{Build Zeros into the Basis}
+Label the nodes $x_0=0$, $x_1=2$, $x_2=3$. Each product vanishes at two of them:
 \[
 q_0(x)=(x-2)(x-3),\qquad
 q_1(x)=x(x-3),\qquad
 q_2(x)=x(x-2).
 \]
 \begin{center}
-\renewcommand{\arraystretch}{1.4}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{c|ccc}
 $x$ & $q_0(x)$ & $q_1(x)$ & $q_2(x)$\\ \hline
 $0$ & $6$ & $0$ & $0$\\
@@ -874,187 +870,72 @@ $2$ & $0$ & $-2$ & $0$\\
 $3$ & $0$ & $0$ & $3$
 \end{tabular}
 \end{center}
-\keyidea{At each data node, exactly one basis function survives.}
-% All three have degree two, but they are linearly independent:
+\begin{block}{The New Interpolation}
+$$p(x)=c_0q_0(x)+c_1q_1(x)+c_2q_2(x)$$
+\end{block}
+\question{Read the table: what kind of linear system do $c_0,c_1,c_2$ satisfy?}
+% All three have degree two but are linearly independent:
 % evaluate a zero linear combination at 0, 2, and 3.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Find the Coefficients One at a Time}
-Write the interpolant in the new basis:
-\[
-p(x)=c_0(x-2)(x-3)+c_1x(x-3)+c_2x(x-2).
-\]
-\begin{align*}
-p(0)=3 &\quad\Longrightarrow\quad 6c_0=3
-    &&\Longrightarrow\quad c_0=\tfrac12,\\[2mm]
-p(2)=-1 &\quad\Longrightarrow\quad -2c_1=-1
-    &&\Longrightarrow\quad c_1=\tfrac12,\\[2mm]
-p(3)=0 &\quad\Longrightarrow\quad 3c_2=0
-    &&\Longrightarrow\quad c_2=0.
-\end{align*}
-\[
-\boxed{p(x)=\frac12(x-2)(x-3)+\frac12x(x-3).}
-\]
-\keyidea{No elimination is needed: the three equations are independent of one another.}
-% Pause after substituting each node and ask which terms disappear.
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Same Polynomial, Different Basis}
-Expanding only to compare with our earlier answer:
+\begin{frame}[label=lagr3]{Find the Coefficients One at a Time}
+To interpolate $(0,3)$, $(2,-1)$, $(3,0)$, each condition gives one equation:
 \[
 \begin{aligned}
-p(x)&=\frac12(x-2)(x-3)+\frac12x(x-3)\\
-&=\frac12(x^2-5x+6)+\frac12(x^2-3x)\\
-&=\boxed{x^2-4x+3}.
+p(0)=3 &\;\Longrightarrow\; 6c_0=3 &&\Longrightarrow\; c_0=\tfrac12,\\[1mm]
+p(2)=-1 &\;\Longrightarrow\; -2c_1=-1 &&\Longrightarrow\; c_1=\tfrac12,\\[1mm]
+p(3)=0 &\;\Longrightarrow\; 3c_2=0 &&\Longrightarrow\; c_2=0.
 \end{aligned}
 \]
-\begin{itemize}
-    \item The data and degree bound determine the interpolating polynomial.
-    \item The basis determines how we represent and compute it.
-    \item The factored form is already a complete answer.
-\end{itemize}
-\keyidea{We changed the building blocks, not the interpolating polynomial.}
+\[
+\boxed{p(x)=\tfrac12(x-2)(x-3)+\tfrac12\,x(x-3).}
+\]
+\textbf{Check:} this polynomial is the same as $x^2-4x+3$ which we obtained earlier.
+\keyidea{The system is diagonal, so no elimination is needed.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Make the Surviving Value Equal to One}
-Our products take values $6$, $-2$, and $3$ at their own nodes.
-Divide each product by that value:
+\begin{frame}[label=lagr4]{Make the Surviving Value Equal to One}
+Divide each product by its value at its own node ($6$, $-2$, and $3$):
 \[
 \ell_0(x)=\frac{(x-2)(x-3)}{6},\qquad
 \ell_1(x)=\frac{x(x-3)}{-2},\qquad
 \ell_2(x)=\frac{x(x-2)}{3}.
 \]
-\begin{center}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{c|ccc}
-$x$ & $\ell_0(x)$ & $\ell_1(x)$ & $\ell_2(x)$\\ \hline
-$0$ & $1$ & $0$ & $0$\\
-$2$ & $0$ & $1$ & $0$\\
-$3$ & $0$ & $0$ & $1$
-\end{tabular}
-\end{center}
-\keyidea{Each normalized basis function is 1 at its own node and 0 at the other nodes.}
-% Normalization preserves the zeros. These are the Lagrange basis functions.
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{The Data Values Become the Coefficients}
-For $(x_0,y_0)=(0,3)$, $(x_1,y_1)=(2,-1)$, $(x_2,y_2)=(3,0)$,
+Each $\ell_k$ is $1$ at its own node and $0$ at the other two, so the data values become the coefficients:
 \[
-\boxed{p(x)=3\ell_0(x)-\ell_1(x)+0\ell_2(x).}
+\boxed{p(x)=3\,\ell_0(x)-1\,\ell_1(x)+0\,\ell_2(x).}
 \]
-Indeed,
+Check: $p(0)=3$, $p(2)=-1$, and $p(3)=0$.
+
+\define{Lagrange Basis Functions}{
+Lagrange basis functions $\ell_i(x)$ are polynomials that satisfy 
 \begin{align*}
-p(0)&=3(1)-1(0)+0(0)=3,\\
-p(2)&=3(0)-1(1)+0(0)=-1,\\
-p(3)&=3(0)-1(0)+0(1)=0.
+    \ell_i(x_j)=0 & \quad & \text{if }i\ne j\\    
+    \ell_i(x_j)=1 & \quad & \text{if }i= j    
 \end{align*}
-\keyidea{After normalization, the interpolation coefficients are simply $y_0,y_1,y_2$.}
-% Contrast c_0=c_1=1/2 in the unnormalized basis with coefficients 3,-1,0 here.
-% The 0/1 property holds at the nodes, not at every x.
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Seeing the Lagrange Basis}
-\begin{center}
-\begin{tikzpicture}
-\begin{axis}[
-    width=9cm,height=4.6cm,
-    axis lines=middle,
-    xmin=-0.15,xmax=3.15,ymin=-0.5,ymax=1.35,
-    xtick={0,2,3},ytick={0,1},
-    samples=100,domain=0:3,
-    legend style={at={(0.5,1.03)},anchor=south,legend columns=3}
-]
-\addplot[blue,thick] {(x-2)*(x-3)/6};
-\addlegendentry{$\ell_0$}
-\addplot[red,thick] {x*(x-3)/(-2)};
-\addlegendentry{$\ell_1$}
-\addplot[teal,thick] {x*(x-2)/3};
-\addlegendentry{$\ell_2$}
-\addplot[only marks,blue,forget plot] coordinates {(0,1) (2,0) (3,0)};
-\addplot[only marks,red,forget plot] coordinates {(0,0) (2,1) (3,0)};
-\addplot[only marks,teal,forget plot] coordinates {(0,0) (2,0) (3,1)};
-\end{axis}
-\end{tikzpicture}
-\end{center}
-\begin{itemize}
-    \item At a node, one function is 1 and the others are 0.
-    \item Between nodes, the functions vary and can be negative.
-\end{itemize}
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Generalize the Construction}
-Given distinct nodes $x_0,\ldots,x_n$, build a product for node $x_k$:
-\[
-q_k(x)=\prod_{\substack{i=0\\i\ne k}}^n(x-x_i).
-\]
-\begin{itemize}
-    \item Include a factor for every node except $x_k$.
-    \item Then $q_k(x_j)=0$ whenever $j\ne k$.
-    \item Distinct nodes ensure
-    \[
-    q_k(x_k)=\prod_{\substack{i=0\\i\ne k}}^n(x_k-x_i)\ne0.
-    \]
-\end{itemize}
-Normalize exactly as in the example:
-\[
-\ell_k(x)=\frac{q_k(x)}{q_k(x_k)}.
-\]
-% Numerator creates the zeros. Denominator makes the surviving value 1.
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Lagrange Basis Functions}
-\define{Lagrange Basis}{
-For distinct nodes $x_0,\ldots,x_n$, define
-\[
-\ell_k(x)=\prod_{\substack{i=0\\i\ne k}}^n
-\frac{x-x_i}{x_k-x_i},
-\qquad k=0,\ldots,n.
-\]
 }
-Their defining property is
-\[
-\ell_k(x_j)=
-\begin{cases}
-1,&j=k,\\
-0,&j\ne k.
-\end{cases}
-\]
-\begin{itemize}
-    \item Each $\ell_k$ is a polynomial of degree $n$.
-    \item The $n+1$ functions form a basis for polynomials of degree at most $n$.
-    \item The basis depends on the nodes, not on the values $y_i$.
-\end{itemize}
-% Independence: if sum a_k ell_k(x)=0, evaluation at x_j gives a_j=0.
+
+\begin{center}
+    \textit{This idea can be generalized to any number of points!}
+\end{center}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{The Lagrange Interpolation Formula}
-\begin{block}{Theorem}
-For data $(x_i,y_i)$ with distinct nodes $x_0,\ldots,x_n$,
-the unique interpolating polynomial of degree at most $n$ is
+\begin{frame}[label=lagr5]{Lagrange Interpolation in General}
+For distinct nodes $x_0,\ldots,x_n$, repeat the same two steps for each node $x_k$,
+using every node except $x_k$:
+\begin{align*}
+\text{Build zeros:}\quad & q_k(x)=\prod_{i\ne k}(x-x_i),\\
+\text{Normalize:}\quad & \ell_k(x)=\frac{q_k(x)}{q_k(x_k)}=\prod_{i\ne k}\frac{x-x_i}{x_k-x_i}.
+\end{align*}
+Weighting each $\ell_k$ by its data value gives the interpolating polynomial:
 \[
-\boxed{p_n(x)=\sum_{k=0}^n y_k\ell_k(x).}
+\boxed{p_n(x)=\sum_{k=0}^n y_k\,\ell_k(x).}
 \]
-\end{block}
-\textbf{Why does it work?}
-\begin{itemize}
-    \item Each term has degree at most $n$, so their sum does too.
-    \item At any node $x_j$, every term except the $j$th vanishes:
-    \[
-    p_n(x_j)=\sum_{k=0}^n y_k\ell_k(x_j)=y_j.
-    \]
-\end{itemize}
+Since $\ell_k(x_j)=1$ when $j=k$ and $0$ otherwise, $p_n(x_j)=y_j$.
 \keyidea{Build the zeros, normalize to 1, and weight by the data values.}
-% Uniqueness follows from the earlier theorem.
-% Alternatively, the difference of two degree-at-most-n interpolants
-% has n+1 distinct roots and must be the zero polynomial.
 \end{frame}
 
 

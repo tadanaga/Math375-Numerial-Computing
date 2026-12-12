@@ -1,6 +1,6 @@
 \documentclass[10pt]{beamer}
 %\documentclass[handout,10pt]{beamer}
-\usepackage{my_style}
+\usepackage{unm-beamer}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -228,11 +228,7 @@ tic
 toc
 \end{lstlisting}
         \item Output: Elapsed time in seconds.
-    \end{itemize}
-
-\vspace{3mm}
-
-\begin{example}
+        \item Time matrix-vector product
 \begin{lstlisting}[mathescape]
 A = rand(1000,1000);
 x = rand(1000,1);
@@ -241,7 +237,9 @@ y = A*x;
 elapsed_time = toc;
 fprintf('Elapsed time: %f seconds\n', elapsed_time);
 \end{lstlisting}
-\end{example}
+    \end{itemize}
+
+
 \end{frame}
 
 
