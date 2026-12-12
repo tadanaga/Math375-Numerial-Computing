@@ -14,11 +14,11 @@
 \end{frame}
 
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item How do you solve a \emph{general} linear system?
     \item How expensive is it to perform Gaussian elimination?
-    \item What are some problems with the "naive" algorithm?
+    \item Why can elimination fail even when $A$ is nonsingular?
 \end{itemize}
 \end{frame}
 
@@ -187,7 +187,7 @@ Solve
 \begin{frame}{General Procedure for $n\times n$}{Part 1}
 
 \begin{itemize}
-    \item[1.] Form the \textbf{augmented system} - matrix formed by appending $[A|b]$
+\item[1.] Append $b$ to $A$ to form the \textbf{augmented matrix} $[A\mid b]$.
     \[
     \begin{bmatrix}
         x & x & x & x & \big| & x \\
@@ -310,9 +310,9 @@ values.)\\
 \begin{frame}{Gaussian Elimination}
 
 {\method{Gaussian Elimination}
-{ $n\times n$ matrix $A$, $n \times 1$ right hand side $b$ }
-{Upper triangular augmented system}
-{This algorithm does not assume anything about $A$. It is a general solver. }}
+{A square matrix $A$ and right-hand side $b$}
+{An equivalent upper triangular system $Ux=c$}
+{Use row operations to eliminate entries below each pivot. Without row exchanges, all pivots must be nonzero for a unique solve.}}
 
 
 \begin{block}{Getting the solution to $Ax=b$}
@@ -336,7 +336,7 @@ values.)\\
 						 0 & 0  &  0   & x''' & x''' \end{bmatrix}$ 
 	\end{tabular}
 \end{center}
-\item Solve system with back sub 
+\item Solve $Ux=c$ by backward substitution.
 \end{enumerate}
 \end{block}
 \end{frame}
@@ -371,7 +371,7 @@ Perform Gaussian elimination on the system $Ax=b$ where
 
 \begin{frame}{GE Example}{Part 2}
 \begin{enumerate}
-    \item[2.] Choose 3 as the first pivot element. 
+\item[2.] Choose $-3$ as the first pivot.
 \begin{equation*}
     \tilde{A}  =
       \left[
@@ -383,8 +383,8 @@ Perform Gaussian elimination on the system $Ax=b$ where
 
     \item[3.] How many times does $\boxed{-3}$ divide into $6$? Perform row operation to zero out the element below.
     \begin{itemize}
-        \item $xmult =6/-3=-2$
-        \item $R_2\leftarrow R_2-(xmult)R_1$
+        \item $m_{21} =6/-3=-2$
+        \item $R_2\leftarrow R_2-(m_{21})R_1$
     \end{itemize}
 \begin{equation*}
     \tilde{A}_{(1)} = \left[
@@ -401,8 +401,8 @@ Perform Gaussian elimination on the system $Ax=b$ where
 
     \item[4.] How many times does $\boxed{-3}$ divide into $3$? Perform row operation to zero out the element below.
     \begin{itemize}
-        \item $xmult =3/-3=-1$
-        \item $R_3\leftarrow R_3-(xmult)R_1$
+        \item $m_{31} =3/-3=-1$
+        \item $R_3\leftarrow R_3-(m_{31})R_1$
     \end{itemize}
     \begin{equation*}
     \tilde{A}_{(1)} = \left[
@@ -435,8 +435,8 @@ Perform Gaussian elimination on the system $Ax=b$ where
 
     \item[6.] How many times does $\boxed{-2}$ divide into $-2$? Perform row operation to zero out the element below.
     \begin{itemize}
-        \item $xmult = -2/-2=1$
-        \item $R_3\leftarrow R_3 -(xmult)R_2$
+        \item $m_{32} = -2/-2=1$
+        \item $R_3\leftarrow R_3 -(m_{32})R_2$
     \end{itemize}
 
 \begin{equation*}
@@ -511,22 +511,18 @@ given $A$, $b$
                            
 for $k=1\dots n-1$          
     for $i = k+1\ldots n$      
-        for $j = k\ldots n$      
-            $a_{ij} = a_{ij} - (a_{ik}/a_{kk}) a_{kj}$
-        end                      
-        $b_{i} = b_{i} - (a_{ik}/a_{kk}) b_{k}$
+      $t = a_{ik}$  % keep the original entry
+      for $j = k+1,\ldots,n$
+         $a_{ij} = a_{ij} - (t/a_{kk}) a_{kj}$
+      end
+      $b_i = b_i - (t/a_{kk}) b_k$
+      $a_{ik} = 0$
     end                        
 end                          
 \end{lstlisting}
 \vspace{0.3cm}
 
-\begin{block}{Two ways to Optimize}
-    
-\begin{itemize}
-    \item[1.] Precompute the multiplier $a_{ik}/a_{kk}$ before line 5
-    \item[2.] Line 6, if $j=k$ the value $a_{ij}$ is always zero. Just skip it.
-\end{itemize}
-\end{block}
+\question{Which division is repeated for every entry in the same row? Why must we save $a_{ik}$ before overwriting it?}
 
 
 
@@ -534,18 +530,18 @@ end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Gaussian Elimination Algorithm}
-%      $a_{ik} = xmult$
+%      $a_{ik} = m_{ik}$
 \begin{lstlisting}[mathescape,label=algo:fwdelim,caption=Optimized Version]
 given $A$, $b$
                                
 for $k=1\dots n-1$          
     for $i = k+1\ldots n$      
-        $xmult = a_{ik}/a_{kk}$     % precompute multiplier
+        $m_{ik} = a_{ik}/a_{kk}$     % precompute multiplier
         $a_{ik} = 0$                % zero out elements below pivot
         for $j = k+1\ldots n$        % start loop at j=k+1
-            $a_{ij} = a_{ij} - (xmult) a_{kj}$
+            $a_{ij} = a_{ij} - (m_{ik}) a_{kj}$
         end                      
-        $b_{i} = b_{i} - (xmult) b_{k}$
+        $b_{i} = b_{i} - (m_{ik}) b_{k}$
     end                        
 end                          
 \end{lstlisting}
@@ -555,17 +551,17 @@ end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Gaussian Elimination Algorithm: Storing Multipliers}
-\begin{lstlisting}[mathescape,label=algo:fwdelim]
+\begin{lstlisting}[mathescape,label=algo:storedmultipliers]
 given $A$, $b$
                            
 for $k=1\dots n-1$          
     for $i = k+1\ldots n$      
-        $xmult = a_{ik}/a_{kk}$
-        $a_{ik} = xmult$      % save multiplier
+        $m_{ik} = a_{ik}/a_{kk}$
+        $a_{ik} = m_{ik}$      % save multiplier
         for $j = k+1\ldots n$      
-            $a_{ij} = a_{ij} - (xmult) a_{kj}$
+            $a_{ij} = a_{ij} - (m_{ik}) a_{kj}$
         end                      
-        $b_{i} = b_{i} - (xmult) b_{k}$
+        $b_{i} = b_{i} - (m_{ik}) b_{k}$
     end                        
 end                          
 \end{lstlisting}
@@ -593,7 +589,7 @@ end
                                                     0 &  0 & -2 \end{array}
            \right|\begin{array}{r} -1 \\ -9 \\ 2 \end{array}\negthickspace\right]
     $$
-    \item Storing the multipliers $xmult$ in the lower triangle
+    \item Storing the multipliers $m_{ik}$ in the lower triangle
     $$
       \left[
            \left.\negthickspace\begin{array}{rrr}  -3 &  2 & -1  \\
@@ -616,18 +612,14 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Naive Gaussian Elimination Algorithm}
 
-\question{
-    What is the cost of Gaussian elimination? \\[5pt]
-    \quad or rather\\[5pt]
-    What is the cost to solve a \underline{general system}?
-}
+\question{How many FLOPs does it take to solve a dense $n\times n$ system with one right-hand side?}
 
 
 \vspace{5mm}
 \begin{itemize}
     \item Solve = Gaussian Elimination + Back Substitution
     \item We already know Backward Substitution is $\mathcal{O}(n^2)$
-    \item What about Gaussian elimination?
+\item Count the optimized elimination loop, including updates to $b$. Count subtractions as additions and omit assignments.
 \end{itemize}
 \vfill
 
@@ -672,12 +664,12 @@ $$
 $$
 \begin{itemize}
     \item 1 division: $6/-3 = -2$
-    \item 3 multiplications: $-2R_1 = [\phantom{-}6 \phantom{-}-4\; \phantom{-}2\; | \phantom{-}2]$  
-    \item 3 subtractions: $R_2 - 2 R_1 = [\phantom{-}0\; -2\; \phantom{-}5\; | -9]$ 
+\item 3 multiplications: $(-2)[2,-1\mid -1]=[-4,2\mid 2]$
+\item 3 subtractions: $R_2-(-2)R_1=[0,-2,5\mid -9]$
 \end{itemize}
 \end{itemize}
 \begin{alertblock}{}
-Note: We don't count $6-(-3)(-2)=0$ at $A_{21}$ because the result it always $0$
+We assign $a_{21}=0$ directly, so this entry costs no FLOPs.
 \end{alertblock}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -698,11 +690,11 @@ $$
 $$
 \begin{itemize}
     \item 1 division: $3/-3 = -1$
-    \item 3 multiplications: $-R_1 = [\phantom{-}3\; -2\; \phantom{-}1\; | \phantom{-}1]$
+\item 3 multiplications: $(-1)[2,-1\mid -1]=[-2,1\mid 1]$
     \item 3 subtractions: $R_3 - (-R_1) = [\phantom{-}0\; -2\; \phantom{-}3\; | -7]$ 
 \end{itemize}
 
-\item Step 3: Eliminate $a_{23}$
+\item Step 3: Eliminate $a_{32}$
 $$
     \left[\left.\negthickspace\begin{array}{rrr}  -3 &  2 & -1 \\
                                                 0 & \boxed{-2} &  5 \\
@@ -716,8 +708,8 @@ $$
 $$
 \begin{itemize}
     \item 1 division: $-2/-2 = 1$
-    \item 2 multiplications: $ (1)R_1 = [\phantom{-}0\; -2\; \phantom{-}5\; | -9]$
-    \item 2 subtractions: $R_3 - R_1 = [\phantom{-}0\; \phantom{-}0\; -2\; | \phantom{-}2]$ 
+\item 2 multiplications: $(1)[5\mid -9]=[5\mid -9]$
+\item 2 subtractions: $R_3-R_2=[0,0,-2\mid 2]$
 \end{itemize}
 \end{itemize}
 \end{frame}
@@ -729,7 +721,7 @@ $$
 \item FLOP summary
 \begin{center}
 \begin{tabular}{c c c c c c}\hline
- Row & Step & Add & Multiply & Divide & Total \\\hline
+ Pivot & Step & Add & Multiply & Divide & Total \\\hline
  1 &  Eliminate element $a_{21}$ & 3 & 3& 1 & 7\\
  1 &  Eliminate element $a_{31}$ & 3 & 3& 1 & 7\\
  2 &  Eliminate element $a_{32}$ & 2 & 2 & 1 & 5\\\hline
@@ -741,8 +733,8 @@ $$
 \begin{block}{What's the pattern?}
 Let $n=3$. 
 \begin{itemize}
-    \item In row 1, there are $n-1=2$ elements that need to be eliminated. Each elimination requires $n$ additions, $n$ multiplications, and 1 division. 
-    \item In row 2, there are $n-2=1$ element(s) that need to be eliminated. Each elimination requires $n-1$ additions, $n-1$ multiplications, and 1 division.
+\item Pivot 1: eliminate two entries in column 1. Each costs $1+2(3)=7$ FLOPs.
+\item Pivot 2: eliminate one entry in column 2. It costs $1+2(2)=5$ FLOPs.
     
 \end{itemize}
 \end{block}
@@ -765,7 +757,7 @@ Let $n=3$.
     \item This is the pattern for a $3\times 3$
 \begin{center}
 \begin{tabular}{c c c c c c}\hline
- Row & Step & Add & Multiply & Divide & Total \\\hline
+ Pivot & Step & Add & Multiply & Divide & Total \\\hline
  1 &  Eliminate element $a_{21}$ & 3 & 3& 1 & 7\\
  1 &  Eliminate element $a_{31}$ & 3 & 3& 1 & 7\\
  2 &  Eliminate element $a_{32}$ & 2 & 2 & 1 & 5\\\hline
@@ -775,13 +767,13 @@ Let $n=3$.
 \item<2>  This is the pattern for a $4\times 4$
 \begin{center}
 \begin{tabular}{c c c c c c}\hline
- Row & Step & Add & Multiply & Divide & Total \\\hline
+ Pivot & Step & Add & Multiply & Divide & Total \\\hline
  1 &  Eliminate element $a_{21}$ & 4 & 4& 1 & 9\\
  1 &  Eliminate element $a_{31}$ & 4 & 4& 1 & 9\\
  1 &  Eliminate element $a_{41}$ & 4 & 4& 1 & 9\\
  2 &  Eliminate element $a_{32}$ & 3 & 3 & 1 & 7\\
  2 &  Eliminate element $a_{42}$ & 3 & 3 & 1 & 7\\
- 3 &  Eliminate element $a_{34}$ & 2 & 2 & 1 & 5\\\hline
+ 3 &  Eliminate element $a_{43}$ & 2 & 2 & 1 & 5\\\hline
 \end{tabular}
 \end{center}
 \end{itemize}
@@ -790,20 +782,20 @@ Let $n=3$.
 \begin{frame}{The Pattern for $4\times4$}
     \begin{center}
 \begin{tabular}{c c c c c c}\hline
- Row & Step & Add & Multiply  \\\hline
+ Pivot & Step & Add & Multiply  \\\hline
  1 &  Eliminate element $a_{21}$ & 4 & 4\\
  1 &  Eliminate element $a_{31}$ & 4 & 4\\
  1 &  Eliminate element $a_{41}$ & 4 & 4\\
  2 &  Eliminate element $a_{32}$ & 3 & 3 \\
  2 &  Eliminate element $a_{42}$ & 3 & 3\\
- 3 &  Eliminate element $a_{34}$ & 2 & 2 \\\hline
+ 3 &  Eliminate element $a_{43}$ & 2 & 2 \\\hline
 \end{tabular}
 \end{center}
 Let $n=4$
 \begin{itemize}
-    \item \textbf{Row 1:} $4+4+4=n+n+n=(n-1)n$ Adds 
-    \item \textbf{Row 2:} $3+3=(n-1)+(n-1)=(n-2)(n-1)$ Adds
-    \item \textbf{Row 3:} $2=(n-2)=(n-3)(n-2)$ Adds
+    \item \textbf{Pivot 1:} $4+4+4=n+n+n=(n-1)n$ Adds 
+    \item \textbf{Pivot 2:} $3+3=(n-1)+(n-1)=(n-2)(n-1)$ Adds
+    \item \textbf{Pivot 3:} $2=(n-2)=(n-3)(n-2)$ Adds
 \end{itemize}
 \begin{alertblock}{}
     There is a consistent pattern in the way the number of operations decrease.
@@ -827,18 +819,18 @@ $$
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Cost for a $n\times n$}{Part 1}
+\begin{frame}{Cost for an $n\times n$}{Part 1}
 \begin{itemize}
     \item Next, let's extrapolate the results for the $3 \times 3$ to determine cost for a general $n \times n$.\\[3mm]
 
-    \item Key is to count operations by rows\\[3mm]
+    \item Key is to count operations by pivot column\\[3mm]
 
 
     \item Operation count:
     
 \begin{center}
 \begin{tabular}{c c c c}\hline
-Row $j$ & Add & Multiply & Divide\\\hline
+Pivot & Add & Multiply & Divide\\\hline
 1 & $n(n-1)$ & $n(n-1)$ & $n-1$\\
 2 & $(n-1)(n-2)$ & $(n-1)(n-2)$ & $n-2$\\
 \vdots & \vdots &\vdots &\vdots \\
@@ -850,86 +842,43 @@ Total: &  $\sum_{j=2}^{n} j(j-1)$ & $\sum_{j=2}^{n} j(j-1)$ &  $\sum_{j=1}^{n-1}
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Cost for a $n\times n$}{Part 2}
-\begin{itemize}
-    \item Total operations as summations
-\begin{center}
-\begin{tabular}{c c}\hline\\
-add & $\sum_{j=2}^{n} j(j-1) \approx \sum_{j=1}^nj^2$ \\[5pt]
-multiply & $\sum_{j=2}^{n} j(j-1) \approx \sum_{j=1}^nj^2 $\\[5pt]
-divide & $\sum_{j=1}^{n-1} j$ \\[7pt]
-\hline
-\end{tabular}
-\end{center}
-
-\vspace{5mm}
-
-\item Let's use the formulas $\sum_{j=1}^{p} j = \frac{p(p+1)}{2}$ and
-$\sum_{j=1}^{p} j^2= \frac{p(p+1)(2p+1)}{6}$
-\begin{center}
-\begin{tabular}{c c}\hline\\
-add & $\frac{n(n-1)(2n-1)}{6}$ \\[8pt]
-multiply & $\frac{n(n-1)(2n-1)}{6}$\\[8pt]
-divide & $\frac{n(n-1)}{2}$ \\[7pt] 
-\hline
-\end{tabular}
-\end{center}
-\end{itemize}
+\begin{frame}{Counting FLOPs}{Forward elimination}
+At pivot $k$, there are $n-k$ rows below the pivot. Each needs
+one division and $n-k+1$ updates, including the right-hand side.
+\[
+\begin{aligned}
+\text{Multiplications}=\text{Subtractions}
+&=\sum_{j=1}^{n-1}j(j+1)\\
+&=\frac{(n-1)n(2n-1)}{6}+\frac{n(n-1)}{2}\\
+&=\frac{n(n^2-1)}{3}.
+\end{aligned}
+\]
+\[
+\text{Divisions}=\sum_{j=1}^{n-1}j=\frac{n(n-1)}{2}.
+\]
 \end{frame}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{frame}{Cost for a $n\times n$}{Part 3}
-\begin{itemize}
-    \item Solve = Gaussian Elimination + Back Substitution  
-    \item \textbf{Gaussian elimination}
-    \begin{center}
-\begin{tabular}{c c}\hline\\
-add & $\frac{n(n-1)(2n-1)}{6}$ \\[4pt]
-multiply & $\frac{n(n-1)(2n-1)}{6}$\\[4pt]
-divide & $\frac{n(n-1)}{2}$ \\[4pt] 
-\hline
-\end{tabular}
-\end{center}
-    \item \textbf{Back substitution}
-\begin{center}
-\begin{tabular}{c c}\hline \\
-add-subtracts & $\frac{n(n - 1)}{2}$\\[4pt]
-multiply-divides & $\frac{n(n + 1)}{2}$\\[4pt]
-\hline
-\end{tabular}
-\end{center}
-\end{itemize}
-\end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Total Cost for Naive Gaussian Elimination}
-Combining the cost of forward elimination, updating $b$, and backward substitution
-gives
-\begin{center}
-\begin{tabular}{c c}\hline\\
-add-subtracts & $\frac{n(n-1)(2n-1)}{6} + \frac{n(n - 1)}{2} + \frac{n(n - 1)}{2}$\\[5pt]
-&  $=\frac{n(n-1)(2n+5)}{6}= \frac{1}{3}n^3 + \mO(n^2)$\\[6pt]
-multiply-divides & $\frac{n(n^2 - 1)}{3}+\frac{n(n - 1)}{2}+ \frac{n(n + 1)}{2}$\\[5pt]
-& $=\frac{n(n^2 + 3n-1)}{3}=\frac{1}{3}n^3 + \mO(n^2)$\\[6pt]
-\hline
-\end{tabular}
-\end{center}
-
-\keyidea{
-\begin{itemize}
-    \item The cost to solve a general system $Ax=b$ is
-\begin{equation*}
-  \frac{2}{3} n^3  + \mO(n^2) \quad \textrm{FLOPs}
-\end{equation*}
-    \item $\mO(n^3)$ is expensive but it is necessary 
-\end{itemize}
-}
+\begin{frame}{Total Cost of a Dense Solve}
+\begin{align*}
+\text{Forward elimination} &:
+  \quad 2\frac{n(n^2-1)}{3}+\frac{n(n-1)}{2},\\
+\text{Backward substitution} &: \quad n^2.
+\end{align*}
+\begin{example}
+For $n=3$, elimination costs $8+8+3=19$ FLOPs.
+Backward substitution adds $9$, for a total of $28$ FLOPs.
+\end{example}
+\keyidea{For one right-hand side, the total cost is
+\[
+\frac23n^3+\frac32n^2-\frac76n=\frac23n^3+\mO(n^2).
+\]
+Elimination dominates for large $n$.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Why ``Naive''?}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{}
+\begin{frame}{Pivot Selection}
 
 \question{
 Why is the algorithm called the ``Naive'' Gaussian elimination?
@@ -946,7 +895,7 @@ Why is the algorithm called the ``Naive'' Gaussian elimination?
         x & x & x & x &  x
     \end{bmatrix}
     \]
-    \item Naive GE choose the pivot elements to be $a_{ii}$ for $i = 1$ to $n-1$
+\item Naive GE uses the current diagonal entry $a_{ii}$ without searching for a better pivot.
     \vfill 
     \item There are \textit{drawbacks} to this method
     \vfill 
@@ -1033,7 +982,7 @@ $$
         \left[\left.\negthickspace\begin{array}{rrrr}  2 &  4 & -2 \\
                                                         0 &  \boxed{0} &  5 \\
                                                         0 &  1 &  6  \end{array}
-               \right|\begin{array}{r} -4 \\ 7 \\ -3 \end{array}\negthickspace\right]
+               \right|\begin{array}{r} -4 \\ 7 \\ 3 \end{array}\negthickspace\right]
     \end{equation*}
     \item \textbf{Problem!} The next pivot element $a_{22}$  is a zero!
     \end{itemize}
@@ -1080,7 +1029,7 @@ A=
 \item Cost of each pivoting algorithm
 \vfill
 
-\item Effect of small pivot elements in rounding
+\item How small pivots can amplify rounding errors
 \vfill
 \end{itemize}
 \end{frame}
