@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 10 - B}
-\subtitle{\S 6.1, 6.2 Constructing Quadratic and Cubic Splines}
+\subtitle{\S\S 6.1, 6.2: Constructing Quadratic and Cubic Splines}
 
 \begin{document}
 % -------------------------------------------------
@@ -13,25 +13,26 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item How do you construct a quadratic spline?
     \item What is a cubic spline? 
     \item Is the cubic spline unique?
     \item How do you construct a natural cubic spline?
+    \item How can we interpolate a surface in MATLAB?
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Spline Interpolation}
-\method{Spline Interpolation}{Set of points $(t_i,y_i)$, Degree of smoothness $d$}{Continuous piecewise polynomial $S(x)$}{ Splines interpolate data and do not suffer from large fluctuations between data points. The user controls the smoothness of the interpolation.}
+\method{Spline Interpolation}{Knots $t_0<\cdots<t_n$, values $y_i$, and degree $d$}{A piecewise polynomial with $S(t_i)=y_i$}{Match neighboring pieces at the knots and supply any needed boundary conditions.}
 \vspace{3mm}
 \begin{itemize}
-  \item User controls degree of smoothness
+  \item For degree $d$, we match derivatives through order $d-1$, including function values.
   \begin{itemize}
-      \item $d=1$: connect the dots 
-      \item $d=2$: piecewise parabolas 
-      \item $d=3$: piecewise cubics\\[3mm] 
+      \item $d=1$: continuous line segments
+      \item $d=2$: quadratic pieces with matching slopes
+      \item $d=3$: cubic pieces with matching first and second derivatives\\[2mm]
   \end{itemize}
   \item Example: $d=2 \qquad$
 \begin{tikzpicture}[scale=0.7,>=stealth]
@@ -53,15 +54,15 @@ We will answer these questions:\\[3mm]
 }
 % Quadratic spline segments (schematic curves)
 \draw[thick,blue]
-    (P0) .. controls (0.75,1.3) .. (P1)
+    (P0) .. controls (0.5,1.3) and (1,1.466667) .. (P1)
     node[midway,above] {$S_0$};
 
 \draw[thick,blue]
-    (P1) .. controls (2.25,1.5) .. (P2)
+    (P1) .. controls (2,1.533333) and (2.5,1.366667) .. (P2)
     node[midway,above] {$S_1$};
 
 \draw[thick,blue]
-    (P2) .. controls (3.6,0.5) .. (P3)
+    (P2) .. controls (3.5,0.633333) and (4,0.9) .. (P3)
     node[midway,above] {$S_2$};
 % Data points
 \foreach \p in {P0,P1,P2,P3} {
@@ -92,9 +93,9 @@ We will answer these questions:\\[3mm]
         samples=100,
     ]
     % Quadratic spline segment s0(x) for [-1, 0]
-    \addplot[color=blue, thick, domain=-1:0] {x^2-1}; % Example function for s0(x)
+    \addplot[color=blue, thick, domain=-1:0] {-1*(x+1)^2};
     % Quadratic spline segment s1(x) for [0, 1]
-    \addplot[color=orange, thick, domain=0:1] {x^2 -1}; % Example function for s1(x)
+    \addplot[color=orange, thick, domain=0:1] {3*x^2-2*x-1};
     % Data points
     \addplot[color=red, only marks, mark=*] 
         coordinates {(-1, 0) (0, -1) (1, 0)};
@@ -109,7 +110,7 @@ We will answer these questions:\\[3mm]
     S_0(x) &= ax^2 + bx+c\\
     S_1(x) & = dx^2 + ex+f
     \end{align*}
-    \item We may set up a linear system
+    \item Impose the extra condition $S_0'(-1)=0$.
 \end{itemize}
 
 \end{frame}
@@ -138,7 +139,7 @@ We will answer these questions:\\[3mm]
 
 \begin{itemize}
     \item Nodes: 
-    $$(-1,0) \quad (0,-1),\quad (1,0)$$
+    $$(-1,0),\quad (0,-1),\quad (1,0)$$
     \item Interpolation at endpoints 
     \begin{align*}
     S_0(-1)&=0  &\implies  a -b+c &=0\\ 
@@ -190,8 +191,8 @@ We will answer these questions:\\[3mm]
     $$
     \item The solution is
     $$
-    x=\begin{bmatrix}
-        1 & 0 & -1 & 1 & 0 & -1
+    [a,b,c,d,e,f]^T=\begin{bmatrix}
+        -1 & -2 & -1 & 3 & -2 & -1
     \end{bmatrix}^T$$
 \end{itemize}
 
@@ -211,10 +212,10 @@ We will answer these questions:\\[3mm]
         samples=100,
     ]
     % Quadratic spline segment s0(x) for [-1, 0]
-    \addplot[color=blue, thick, domain=-1:0] {x^2-1}; % Example function for s0(x)
+    \addplot[color=blue, thick, domain=-1:0] {-1*(x+1)^2};
 
     % Quadratic spline segment s1(x) for [0, 1]
-    \addplot[color=orange, thick, domain=0:1] {x^2 -1}; % Example function for s1(x)
+    \addplot[color=orange, thick, domain=0:1] {3*x^2-2*x-1};
 
     % Data points
     \addplot[color=red, only marks, mark=*] 
@@ -225,14 +226,14 @@ We will answer these questions:\\[3mm]
 \begin{itemize}
     \item Since the solution is
     $$
-    x=\begin{bmatrix}
-        1 & 0 & -1 & 1 & 0 & -1
+    [a,b,c,d,e,f]^T=\begin{bmatrix}
+        -1 & -2 & -1 & 3 & -2 & -1
     \end{bmatrix}^T$$
     \item The quadratic spline is given by 
     $$
-    \begin{dcases}
-    x^2 -1, &x\in[-1,0]\\
-    x^2 -1, &x\in[0,1]
+    S(x)=\begin{dcases}
+    -(x+1)^2, &x\in[-1,0]\\
+    3x^2-2x-1, &x\in[0,1].
     \end{dcases}
     $$
 \end{itemize}
@@ -243,7 +244,7 @@ We will answer these questions:\\[3mm]
 \sectionframe{Bidiagonal System}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Few Problems with the System}
+\begin{frame}{Can We Use Fewer Unknowns?}
     $$
     \begin{bmatrix}
         1 & -1 & 1 & 0 & 0 &0\\
@@ -251,22 +252,22 @@ We will answer these questions:\\[3mm]
         0 & 0 & 0 & 0 & 0 & 1\\
         0 & 0 & 0 & 1 & 1 & 1\\
         0 & 1 & 0 & 0 & -1 & 0\\
-        0 & 1 & 0 & 0 & 0 & 0\\
+        -2 & 1 & 0 & 0 & 0 & 0\\
     \end{bmatrix}\begin{bmatrix}
-        a_0\\b_0\\c_0\\a_1\\b_1\\c_1
+        a\\b\\c\\d\\e\\f
     \end{bmatrix}=\begin{bmatrix}
         0\\-1\\-1\\0\\0\\0
     \end{bmatrix}
     $$
 \begin{itemize}
-    \item Setting up this system by hand is very awkward
-    \item Sparsity pattern is weird
-    \item Size is $3n$
+    \item Each interval introduces three coefficients.
+    \item Most equations involve only one or two adjacent pieces.
+    \item With $n$ intervals, the system has $3n$ unknowns.
 \end{itemize}
 \vspace{2mm}
 
 \keyidea{
-Solving for the coefficients directly is not scalable or structured.
+Can we exploit this local structure by solving for just one slope per knot?
 }
 
 
@@ -291,7 +292,7 @@ be the slope of the spline at each node.
 
 \item These values describe the \textbf{shape} of the spline
 
-\item The slopes at the nodes can derive the spline pieces $S_i(x)$
+\item We can reconstruct each piece from its left slope and endpoint values.
 
 \end{itemize}
 
@@ -316,13 +317,13 @@ On each interval $[t_i,t_{i+1}]$, we want:
 
 A quadratic polynomial is uniquely determined by:
 \[
-\text{value + slope at two points}
+\text{two endpoint values and one endpoint slope.}
 \]
 
 \bigskip
 
 \keyidea{
-Knowing $y_i,y_{i+1},z_i,z_{i+1}$ determines $S_i(x)$ completely.
+Once $y_i,y_{i+1}$ and $z_i$ are fixed, the right slope $z_{i+1}$ is determined.
 }
 
 \end{frame}
@@ -372,7 +373,7 @@ p_2(1)=c=2
 p_2'(1)=b=1
 \]
 
-\item Now use conditions at $x=2$:
+\item Now use the condition at $x=2$:
 \[
 p_2(2)=a(1)^2 + b(1) + c = a + b + c = 5
 \]
@@ -381,7 +382,7 @@ a + 1 + 2 = 5 \Rightarrow a = 2
 \]
 \item Result 
 $$
-    p(x)= 2(x-1)^2 +(x-1)+2
+    p_2(x)=2(x-1)^2+(x-1)+2
 $$
 
 
@@ -399,7 +400,7 @@ $$
 \begin{itemize}
 
 
-\item Instead of $ S_i(x) = a_i x^2 + b_i x + c_i$, we will let 
+\item Center at $t_i$ and choose the quadratic coefficient to match both endpoint slopes:
     \[
 S_i(x)
 =
@@ -415,9 +416,9 @@ S_i'(x)
 \]
 \item Notice that we immediately get 
 \begin{itemize}
-    \item $S(t_i)=y_i$,
-    \item $S'(t_i)=z_i$,
-    \item $S'(t_{i+1})=z_{i+1}$.
+    \item $S_i(t_i)=y_i$,
+    \item $S_i'(t_i)=z_i$,
+    \item $S_i'(t_{i+1})=z_{i+1}$. We still need $S_i(t_{i+1})=y_{i+1}$.
 \end{itemize}
 \end{itemize}
 % \onslide<2>{
@@ -432,7 +433,7 @@ S_i'(x)
         S_i(t_{i+1}) = y_{i+1} 
     $$
 
-\item Substituting $x=t_{i+1}$ into 
+\item Substituting $x=t_{i+1}$ into the quadratic gives
 \begin{align*}    
 S_i(t_{i+1})=&\frac{z_{i+1}-z_i}{2h_i}(t_{i+1}-t_i)^2+ z_i(t_{i+1}-t_i) + y_i\\
 =&\frac{z_{i+1}-z_i}{2}h_i+ z_ih_i + y_i=y_{i+1}
@@ -452,7 +453,7 @@ z_i+z_{i+1}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{The Bidiagonal System}
 
-Explicitly writing out this equation for values of $i\dots$
+Each interval gives one equation:
 \[
 z_i + z_{i+1}
 =
@@ -467,14 +468,14 @@ i=n-1:\quad & z_{n-1} + z_n = r_{n-1}
 \end{align*}
 
 \onslide<2>{
-In $Ax=b$ form, we get a \textbf{bidiagonal matrix}!
+Prescribe $z_0=s$. The system is now \textbf{lower bidiagonal}:
 \[
 \begin{bmatrix}
-1 & 1 &   &   &   \\
-  & 1 & 1 &   &   \\
-  &   & 1 & 1 &   \\
-  &   &   & \ddots & \ddots \\
-  &   &   &        & 1 \;\; 1
+1 & & & & \\
+  1 & 1 & & & \\
+  & 1 & 1 & & \\
+  & & \ddots & \ddots & \\
+  & & & 1 & 1
 \end{bmatrix}
 \begin{bmatrix}
 z_0\\
@@ -485,9 +486,9 @@ z_n
 \end{bmatrix}
 =
 \begin{bmatrix}
+s\\
 r_0\\
 r_1\\
-r_2\\
 \vdots\\
 r_{n-1}
 \end{bmatrix}
@@ -501,8 +502,8 @@ r_{n-1}
 \begin{frame}{Quadratic Spline Algorithm}
 
 \begin{enumerate}
-    \item Choose an initial derivative value $z_0 = S'(t_0)$.
-    \item Use the recurrence to set up a linear system 
+    \item Choose an initial slope $z_0=S'(t_0)=s$.
+    \item For $i=0,\ldots,n-1$, use
     \[
     z_i + z_{i+1}
       =
@@ -510,17 +511,17 @@ r_{n-1}
     \]
     $$
     \begin{bmatrix}
-        1 &1 & & \\
-          &1 &1& \\
-          & &\ddots&\ddots \\
-          & && 1&  1
+        1 & & & \\
+          1 & 1 & & \\
+          & \ddots & \ddots & \\
+          & & 1 & 1
     \end{bmatrix}\begin{bmatrix}
         z_0\\z_1\\\vdots\\z_n 
     \end{bmatrix} = \begin{bmatrix}
-        r_0\\r_1\\\vdots\\r_n
+        s\\r_0\\\vdots\\r_{n-1}
     \end{bmatrix}
     $$
-    \item Do back substitution and then compute the spline function with the formula 
+    \item Use forward substitution: $z_{i+1}=r_i-z_i$. Then form
         \[
         S_i(x)
         =
@@ -533,7 +534,7 @@ r_{n-1}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Summary}
 \begin{itemize}
-    \item A system in terms of the spline coefficients is awkward
+    \item Direct approach: six coefficients for two intervals.
         $$
     \begin{bmatrix}
         1 & -1 & 1 & 0 & 0 &0\\
@@ -541,31 +542,31 @@ r_{n-1}
         0 & 0 & 0 & 0 & 0 & 1\\
         0 & 0 & 0 & 1 & 1 & 1\\
         0 & 1 & 0 & 0 & -1 & 0\\
-        0 & 1 & 0 & 0 & 0 & 0\\
+        -2 & 1 & 0 & 0 & 0 & 0\\
     \end{bmatrix}\begin{bmatrix}
-        a_0\\b_0\\c_0\\a_1\\b_1\\c_1
+        a\\b\\c\\d\\e\\f
     \end{bmatrix}=\begin{bmatrix}
         0\\-1\\-1\\0\\0\\0
     \end{bmatrix}
     $$
-    \item A system in terms of  $S'(t_i)=z_i$ is structured 
+    \item Slope approach: $z_0=0$, $r_0=-2$, and $r_1=2$.
     $$
     \begin{bmatrix}
-        1 &1 & & \\
-          &1 &1& \\
-          & & 1&    1
+        1 & 0 & 0\\
+          1 & 1 & 0\\
+          0 & 1 & 1
     \end{bmatrix}\begin{bmatrix}
         z_0\\z_1\\z_2
     \end{bmatrix} = \begin{bmatrix}
-        r_0\\r_1\\r_2
+        0\\-2\\2
     \end{bmatrix}
     $$
 \end{itemize}
 \keyidea{
 Advantages: 
 \begin{itemize}
-    \item Systematic
-    \item Smaller linear system 
+    \item The slopes are $(z_0,z_1,z_2)=(0,-2,4)$.
+    \item Only $n+1$ unknowns instead of $3n$.
     \item Fast $\mO(n)$ solve
 \end{itemize}
 }
@@ -584,7 +585,7 @@ A function $S(x)$ is a \textbf{spline of degree 3} if:
   \item $S'(x)$ is continuous on $[a,b]$
   \item $S''(x)$ is continuous on $[a,b]$
   \item There is a partition $a=t_0<t_1<\dots<t_n=b$ such that $S(x)$ is
-cubic on each subinterval $[t_i,t_{i+1}]$.
+a polynomial of degree at most three on each $[t_i,t_{i+1}]$.
 \end{enumerate}
 }
 
@@ -596,7 +597,7 @@ cubic on each subinterval $[t_i,t_{i+1}]$.
 Two differences from \textbf{degree two} splines:
 \begin{itemize}
     \item Condition 4: $S''(x)$ is continuous 
-    \item Condition 5: Each spline piece is cubic 
+    \item Condition 5: The pieces may now have degree three.
 \end{itemize}
 \end{frame}
 
@@ -626,7 +627,7 @@ Two differences from \textbf{degree two} splines:
 
 
 % Label nodes
-\node[below right] at (0,0) {$x_1$};
+\node[below right] at (axis cs:0,0) {$t_1$};
 
 
 % Highlight the junction
@@ -646,11 +647,11 @@ Two differences from \textbf{degree two} splines:
 \begin{itemize}
     \item For continuity of $S'(x)$ we need 
     $$
-        S_0'(x_1) = S_1'(x_1)
+        S_0'(t_1)=S_1'(t_1)=-4
     $$
     \item For continuity of $S''(x)$ we need 
     $$
-        S_0''(x_1) = S_1''(x_1)
+        S_0''(t_1)=S_1''(t_1)=0
     $$
 \end{itemize}
 
@@ -666,7 +667,7 @@ Two differences from \textbf{degree two} splines:
 \begin{itemize}
 \item  Each component of $S(x)$ has the form
 \begin{equation*}
-  S_i(x) = ax^3 + bx^2 + cx + d
+  S_i(x)=a_i x^3+b_i x^2+c_i x+d_i
 \end{equation*}
 \vfill 
 \item Cubics have \textbf{4 unknown coefficients} per subinterval 
@@ -675,7 +676,7 @@ Two differences from \textbf{degree two} splines:
 \vfill
 \begin{block}{Number of Unknown Coefficients}
 A cubic spline has
-$$ \textbf{4n total unknowns}$$
+$$4n\text{ unknown coefficients.}$$
 \end{block}
 \vfill
 \end{itemize}
@@ -712,15 +713,15 @@ $$ \textbf{4n total unknowns}$$
 % }
 % % Quadratic spline segments (schematic curves)
 % \draw[thick,blue]
-%     (P0) .. controls (0.75,1.3) .. (P1)
+%     (P0) .. controls (0.5,1.3) and (1,1.466667) .. (P1)
 %     node[midway,above] {$S_0$};
 
 % \draw[thick,blue]
-%     (P1) .. controls (2.25,1.5) .. (P2)
+%     (P1) .. controls (2,1.533333) and (2.5,1.366667) .. (P2)
 %     node[midway,above] {$S_1$};
 
 % \draw[thick,blue]
-%     (P2) .. controls (3.6,0.5) .. (P3)
+%     (P2) .. controls (3.5,0.633333) and (4,0.9) .. (P3)
 %     node[midway,above] {$S_2$};
 % % Data points
 % \foreach \p in {P0,P1,P2,P3} {
@@ -730,15 +731,15 @@ $$ \textbf{4n total unknowns}$$
 % \end{center}
 
 \begin{itemize}
-    \item Interpolation at the endpoints $S_i(t_i)=y_i$ and $S_i(t_{i+1})=y_{i+1}$ so
-    $$ \textbf{2n constraints}$$
-    \item We need continuous 1st order derivative $S_i'=S_{i+1}'$ at interior nodes so 
-    $$\textbf{n-1 constraints}$$
-    \item We need continuous 2nd order derivative $S_i''=S_{i+1}''$ at interior nodes so 
-    $$\textbf{n-1 constraints}$$
-\begin{block}{Number of Unknown Coefficients}
-A general cubic spline with $n+1$ nodes has 
-    $$\textbf{4n-2 total constraints}$$
+    \item Each piece interpolates both endpoints:
+    $$2n\text{ constraints}$$
+    \item Match slopes at each interior knot:
+    $$S_{i-1}'(t_i)=S_i'(t_i)\qquad (n-1\text{ constraints})$$
+    \item Match second derivatives at each interior knot:
+    $$S_{i-1}''(t_i)=S_i''(t_i)\qquad (n-1\text{ constraints})$$
+\begin{block}{Number of Constraints}
+Before imposing boundary conditions we have
+    $$2n+2(n-1)=4n-2\text{ constraints.}$$
 \end{block}
 \end{itemize}
     
@@ -748,23 +749,23 @@ A general cubic spline with $n+1$ nodes has
 \begin{frame}{Uniqueness for Cubic Splines}
 
 \begin{block}{Underdetermined}
-$$\textbf{4n unknowns}\quad vs.\quad \textbf{4n-2 constraints}$$
+$$4n\text{ unknowns}\qquad 4n-2\text{ constraints}$$
 \end{block}
 
 Common options to fill two missing constraints:\\[3mm]
   \begin{itemize}
     \item \textbf{Natural}: $S''(t_0)=S''(t_n)=0$ \bigskip 
-    \item \textbf{Clamped}: $S'(t_0)=a$, $S'(t_n)=b$ \bigskip
+    \item \textbf{Clamped}: prescribe slopes $S'(t_0)=s_0$, $S'(t_n)=s_n$.\bigskip
     %\item not-a-knot: $S'''(x)$ continuous at $t_1$ and $t_{n-1}$
-    \item \textbf{Periodic}: $S'$ and $S''$ are periodic at the ends\\
+    \item \textbf{Periodic}: for $y_0=y_n$, require\\
        $S'(t_0) = S'(t_n)$ and $S''(t_0) = S''(t_n)$
   \end{itemize}
 \vspace{4mm}
 \keyidea{
 \begin{itemize}
-    \item A generic cubic spline is \textbf{NOT} unique
-    \item Cubic splines are\textbf{ missing two constraints} 
-    \item A common choice to use include natural conditions 
+    \item The data alone do not determine a unique cubic spline.
+    \item Two additional independent conditions are needed.
+    \item We will use natural boundary conditions.
 \end{itemize}
 }
 
@@ -809,7 +810,7 @@ Common options to fill two missing constraints:\\[3mm]
 
 \begin{block}{Problem}
 \begin{itemize}
-    \item Given $n+1$ data points $(t_i, y_i)$ for $i=0$ to $n$
+    \item Given $(t_i,y_i)$ with $t_0<\cdots<t_n$, let $h_i=t_{i+1}-t_i$.
     \item Assume natural conditions $S''(t_0) = S''(t_n)=0$
     \item Construct the cubic spline 
 \end{itemize}
@@ -817,12 +818,12 @@ Common options to fill two missing constraints:\\[3mm]
 
 \begin{block}{The Idea}
     \begin{itemize}
-\item Instead of $S_i(x)= a_ix^3 + b_ix^2 + c_ix + d_i$, let 
+\item For cubics, use $z_i=S''(t_i)$ instead of slopes. Write
     \begin{equation*}
       S_i(x) = \frac{z_i}{6h_i}(t_{i+1}-x)^3 +\frac{z_{i+1}}{6h_i}(x-t_i)^3 + C_i(x-t_i) + D_i(t_{i+1}-x),
     \end{equation*}
 
-\item Set up a linear system for $z_i=S''(t_i)$
+\item Match slopes at interior knots to solve for the $z_i$.
 \end{itemize}
 \end{block}
     
@@ -852,12 +853,12 @@ $$
 \begin{frame}{Natural Cubic Spline: Step 2}
 
 \begin{itemize}
-\item We require these six conditions on the spline
+\item For a piece $S_i$, consider the following conditions:
 \begin{enumerate}
     \item $S_i(t_i)=y_i$
     \item $S_i(t_{i+1})=y_{i+1}$
-    \item $S_i'(t_{i})=S'_{i-1}(t_i)$
-    \item $S_i'(t_{i+1})=S'_{i+1}(t_{i+1})$
+    \item $S_i'(t_i)=S_{i-1}'(t_i)$ if $i>0$
+    \item $S_i'(t_{i+1})=S_{i+1}'(t_{i+1})$ if $i<n-1$
     \item $S_i''(t_{i})=z_i$
     \item $S_i''(t_{i+1})=z_{i+1}$
 \end{enumerate}
@@ -868,7 +869,7 @@ $$
     \item Condition 6: $S_i''(t_{i+1})=z_{i+1}$
     \end{itemize}
     \vfill 
-    \item Now we enforce the other 4 conditions
+    \item Interpolate both endpoints and match slopes once per interior knot.
 \end{itemize}
    
 \end{frame}
@@ -894,31 +895,31 @@ $$
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[shrink]{Natural Cubic Spline: Step 3}
+\begin{frame}[shrink]{Natural Cubic Spline: Matching Slopes}
 \vspace{-10pt}
 
-\begin{equation*}
-  S_i(x) = \frac{z_i}{6h_i}(t_{i+1}-x)^3
-+\frac{z_{i+1}}{6h_i}(x-t_i)^3 
-+\left(\frac{y_{i+1}}{h_i} - \frac{h_i}{6}z_{i+1}\right)(x-t_i)
+\begin{align*}
+  S_i(x) &= \frac{z_i}{6h_i}(t_{i+1}-x)^3
++\frac{z_{i+1}}{6h_i}(x-t_i)^3\\
+&\quad+\left(\frac{y_{i+1}}{h_i}-\frac{h_i}{6}z_{i+1}\right)(x-t_i)
 +\left(\frac{y_i}{h_i} - \frac{h_i}{6}z_i\right) (t_{i+1}-x)
-\end{equation*}\vspace{-1pt}
+\end{align*}\vspace{-1pt}
 
 \begin{itemize}
     \item We know the derivatives
         \begin{align*}
           S'_i(x) &= -\frac{z_i}{2h_i}(t_{i+1}-x)^2 +\frac{z_{i+1}}{2h_i}(x-t_i)^2 + C_i-D_i\\
-          S'_{i-1}(x) &= -\frac{z_{i-1}}{2h_i}(t_{i}-x)^2 +\frac{z_{i}}{2h_{i-1}}(x-t_{i-1})^2 + C_{i-1}-D_{i-1}\\
+          S'_{i-1}(x) &= -\frac{z_{i-1}}{2h_{i-1}}(t_{i}-x)^2 +\frac{z_{i}}{2h_{i-1}}(x-t_{i-1})^2 + C_{i-1}-D_{i-1}
         \end{align*} 
 
-\item Apply Condition 3: $S'_i(t_i) = S'_{i-1}(t_i)$: \vspace{-3pt}
+\item Evaluate at the shared knot $t_i$ for $1\le i<n$:
     \begin{align*}
-      S'_i(t_i) &= -\frac{h_i}{6}z_{i+1}  +C_i-D_i\\
-      S'_{i-1}(t_i) &= \frac{h_{i-1}}{6}z_{i} + C_{i-1}-D_{i-1}
+      S_i'(t_i)&=-\frac{h_i}{2}z_i+C_i-D_i\\
+      S_{i-1}'(t_i)&=\frac{h_{i-1}}{2}z_i+C_{i-1}-D_{i-1}
     \end{align*}
-\item We have 
+\item Equating the slopes gives
 $$
--\frac{h_i}{6}z_{i+1}  +C_i-D_i = \frac{h_{i-1}}{6}z_{i} + C_{i-1}-D_{i-1}
+-\frac{h_i}{2}z_i+C_i-D_i=\frac{h_{i-1}}{2}z_i+C_{i-1}-D_{i-1}.
 $$
 \end{itemize}
 \end{frame}
@@ -926,28 +927,28 @@ $$
 \begin{frame}{Natural Cubic Spline: Step 4}
 \begin{itemize}
 
-\item Substitute $C_i, D_i$ and simplify each side
+\item Substitute the formulas for $C$ and $D$ on each interval.
 
-\item Left-hand side:
+\item Slope from the right:
 \begin{align*}
--\frac{h_i}{6}z_{i+1} + C_i - D_i
-&= -\frac{h_i}{6}z_{i+1}
+S_i'(t_i)
+&=-\frac{h_i}{2}z_i
 + \left(\frac{y_{i+1}}{h_i} - \frac{h_i}{6}z_{i+1}\right)
 - \left(\frac{y_i}{h_i} - \frac{h_i}{6}z_i\right) \\
 &= \frac{y_{i+1}-y_i}{h_i}
-- \frac{h_i}{3}z_{i+1}
-+ \frac{h_i}{6}z_i
+-\frac{h_i}{3}z_i
+-\frac{h_i}{6}z_{i+1}
 \end{align*}
 
-\item Right-hand side:
+\item Slope from the left:
 \begin{align*}
-\frac{h_{i-1}}{6}z_i + C_{i-1} - D_{i-1}
-&= \frac{h_{i-1}}{6}z_i
+S_{i-1}'(t_i)
+&=\frac{h_{i-1}}{2}z_i
 + \left(\frac{y_i}{h_{i-1}} - \frac{h_{i-1}}{6}z_i\right)
 - \left(\frac{y_{i-1}}{h_{i-1}} - \frac{h_{i-1}}{6}z_{i-1}\right) \\
 &= \frac{y_i - y_{i-1}}{h_{i-1}}
 + \frac{h_{i-1}}{6}z_{i-1}
-- \frac{h_{i-1}}{3}z_i
++\frac{h_{i-1}}{3}z_i
 \end{align*}
 
 \end{itemize}
@@ -960,17 +961,17 @@ $$
 \item The simplified form of $S'_i(t_i) = S'_{i-1}(t_i)$ is:
 \begin{align*}
 \frac{y_{i+1}-y_i}{h_i}
-- \frac{h_i}{3}z_{i+1}
-+ \frac{h_i}{6}z_i
+-\frac{h_i}{3}z_i
+-\frac{h_i}{6}z_{i+1}
 =
 \frac{y_i - y_{i-1}}{h_{i-1}}
 + \frac{h_{i-1}}{6}z_{i-1}
-- \frac{h_{i-1}}{3}z_i
++\frac{h_{i-1}}{3}z_i
 \end{align*}
 
-\item Rearranging gives the final equation:
+\item Multiply by six and collect the $z$ terms:
 
-\begin{block}{Formula for $z$'s}
+\begin{block}{One Equation per Interior Knot}
 \begin{equation*}
 h_{i-1}z_{i-1} + 2(h_i+h_{i-1})z_i + h_i z_{i+1}
 = 6(b_i - b_{i-1}),
@@ -987,7 +988,7 @@ b_i = \frac{y_{i+1}-y_i}{h_i}
 \begin{frame}{Tridiagonal System}
 
 \begin{itemize}
-    \item This is a recurrence equation
+    \item Each interior knot couples three neighboring second derivatives:
 \[
 h_{i-1}z_{i-1} + 2(h_i+h_{i-1})z_i + h_i z_{i+1}
 = 6(b_i - b_{i-1}), \quad i=1,\dots,n-1,
@@ -1018,7 +1019,7 @@ z_{i-1}, \quad z_i, \quad z_{i+1}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Natural Cubic Spline: Summary}
-The $z_i$ are defined by
+For $i=1,\dots,n-1$, slope matching gives
 \begin{equation*}
   h_{i-1}\red{z_{i-1}} + 2(h_i+h_{i-1})\red{z_i} + h_{i}\red{z_{i+1}} = 6(b_i-b_{i-1}) =: v_i
 \end{equation*}
@@ -1056,7 +1057,7 @@ v_i & = & 6(b_i - b_{i-1})
 \begin{frame}{Natural Cubic Spline: Conclusion}
 
 \begin{enumerate}
-    \item Calculate $h_i=t_{i+1}-t_i$, $b_i=\frac{1}{h_i}(y_{i+1}-y_i)$,$u_i = 2 (h_i + h_{i-1} )$, and $v_i = 6(b_i - b_{i-1})$
+    \item For $0\le i<n$, compute $h_i=t_{i+1}-t_i$ and $b_i=(y_{i+1}-y_i)/h_i$. For $1\le i<n$, set $u_i=2(h_{i-1}+h_i)$ and $v_i=6(b_i-b_{i-1})$.
 
     \item Set up the tridiagonal system 
     \[
@@ -1076,7 +1077,7 @@ z_0\\z_1\\  \vdots\\  z_{n-1}\\z_n\\
 \end{bmatrix}
 \] 
 
-    \item Solve the system
+    \item Solve for the second derivatives $z_i$.
 
     \item Construct the spline function
 \begin{equation*}
@@ -1094,18 +1095,18 @@ where
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Algorithm: page 269 NMC7 (page 391, NMC6)}
-In practice, you do not actually construct a tridiagonal system and solve it (though it is more convenient). It is more efficient to directly solve for  $z_i$ in a loop. \bigskip
+Store just the three diagonals and the right-hand side. This takes $\mO(n)$ storage. \bigskip
 
-See algorithm in the book for efficient implementation. \bigskip 
+Use forward elimination followed by back substitution. \bigskip
 
 \begin{enumerate}
   \item Compute for $i=0,\dots,n-1$
   \begin{equation*}
   h_i=t_{i+1}-t_i\qquad b_i=\frac{1}{h_i}(y_{i+1}-y_{i})
   \end{equation*}
-  \item Set $u$, $v$:
-  \item Tridiagonal solve to get $z$
-  \item Substitute into the nested form for $S(x)$ equation 12, page 270 NMC7 (NMC6: equation 12 page 392)
+  \item For $1\le i<n$, set $u_i=2(h_{i-1}+h_i)$ and $v_i=6(b_i-b_{i-1})$.
+  \item Solve the tridiagonal system with $z_0=z_n=0$.
+  \item Evaluate each piece in nested form (NMC7, p.~270, Eq.~12; NMC6, p.~392).
 \end{enumerate}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1133,7 +1134,7 @@ z_0\\z_1\\  z_2\\  z_3\\  \vdots\\  z_{n-2}\\  z_{n-1}\\z_n\\
 0\\v_1\\  v_2\\  v_3\\  \vdots\\  v_{n-2}\\  v_{n-1}\\0\\
 \end{bmatrix}
 \] 
-    \keyidea{This is a tridiagonal system. Finding the natural cubic spline only costs $\mO(n)$ FLOPs.}
+    \keyidea{Positive interval widths make the matrix strictly diagonally dominant. The natural spline is unique and costs $\mO(n)$ FLOPs to construct.}
     \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1149,7 +1150,7 @@ z_0\\z_1\\  z_2\\  z_3\\  \vdots\\  z_{n-2}\\  z_{n-1}\\z_n\\
 \begin{itemize}
     \item Recall this example 
     \item There are $17$ data points
-    \item That means we must fit a degree $sixteen$ polynomial
+    \item One global interpolant can have degree as high as $16$.
 \end{itemize}
 \end{frame}
 
@@ -1161,11 +1162,11 @@ z_0\\z_1\\  z_2\\  z_3\\  \vdots\\  z_{n-2}\\  z_{n-1}\\z_n\\
 \end{figure}
 
 \begin{itemize}
-    \item Polynomial interpolation plotted in blue has large oscillations near the end
-    \item Cubic spline interpolation plotted in dashed lines is well-behaved 
+    \item The blue polynomial oscillates near the ends.
+    \item The dashed cubic spline follows the data closely.
 \end{itemize}
 \keyidea{
-Cubic splines avoid Runge’s phenomenon by using low-degree polynomials locally instead of one high-degree polynomial globally.
+The cubic spline keeps the degree fixed as we add points. It can still overshoot between knots.
 }
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1180,6 +1181,8 @@ Cubic splines avoid Runge’s phenomenon by using low-degree polynomials locally
 
 \item Example: 25 discrete points on $f(x,y)=x^2+y^2$
 \begin{lstlisting}
+[X,Y] = meshgrid(linspace(0,1,5));
+x = X(:); y = Y(:); z = x.^2 + y.^2;
 scatter3(x,y,z)
 \end{lstlisting}
 \cols{
@@ -1219,7 +1222,7 @@ z_n
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Face}
 \begin{itemize}
-    \item A panel created from connecting 4 points is called a \textbf{face}
+    \item On a rectangular grid, four adjacent corners form a \textbf{face}.
     \begin{figure}
     \includegraphics[width=0.4\linewidth]{figs/scatterdata_b.png}
 \end{figure}
@@ -1235,7 +1238,7 @@ z_n
 
 
 \begin{itemize}
-    \item This format is not great because we cannot determine faces 
+    \item Coordinate lists alone do not specify which points are neighbors.
        \[
     x=
 \begin{bmatrix}
@@ -1260,7 +1263,7 @@ z_n
 \end{bmatrix}
 \]
 
-    \item This format is better because faces are implicit
+    \item In a grid, adjacent rows and columns determine the faces.
 \[
 X=
 \begin{bmatrix}
@@ -1283,9 +1286,9 @@ z_{11} & \cdots & z_{1n}\\
 z_{m1} & \cdots & z_{mn}
 \end{bmatrix}.
 \]
-    \item Use \texttt{meshgrid} in matlab
+    \item In MATLAB, \texttt{meshgrid} repeats $x$ across rows and $y$ down columns.
 \begin{lstlisting}
-x = linspace(0,1,N);
+N = 5; x = linspace(0,1,N);
 y = linspace(0,1,N);
 [X,Y] = meshgrid(x,y);
 Z = X.^2 + Y.^2;
@@ -1300,7 +1303,7 @@ Z = X.^2 + Y.^2;
 \begin{frame}[fragile]{Visualization}
 
 \begin{lstlisting}
-x = linspace(0,1,N);
+N = 5; x = linspace(0,1,N);
 y = linspace(0,1,N);
 [X,Y] = meshgrid(x,y); % X and Y are matrices
 Z = X.^2 + Y.^2;       % Z is also a matrix
@@ -1309,7 +1312,7 @@ surf(X,Y,Z)
 
 \cols{
 \begin{itemize}
-    \item Suppose $X$, $Y$, and $Z$ are matrices housing rectangular grid of coordinates
+    \item Each $(X_{ij},Y_{ij},Z_{ij})$ is one vertex of the grid.
     \item Function \texttt{surf(X,Y,Z)} plots all faces based on adjacency
 \end{itemize}
 }{
@@ -1326,7 +1329,7 @@ surf(X,Y,Z)
 \begin{frame}{Function \texttt{interp1()}}
     
 \begin{itemize}
-    \item You may fit a spline on 3 original data points stored in \texttt{x} and \texttt{y}
+    \item Start with \texttt{x = [-1 0 1]} and \texttt{y = [0 -1 0]}.
 \begin{center}
 \begin{tikzpicture}[scale=0.55]
     \begin{axis}[
@@ -1351,7 +1354,8 @@ surf(X,Y,Z)
 \end{tikzpicture}
 \end{center}
 
-    \item Then \texttt{yq = interp1(x,y,xq)} generates extra points $(xq_i,yq_i)$
+    \item Choose query points \texttt{xq}. For the curve shown, use\\
+    \texttt{yq = interp1(x,y,xq,'spline');} (the default is linear).
 \begin{center}
 \begin{tikzpicture}[scale=0.55]
     \begin{axis}[
@@ -1371,7 +1375,7 @@ surf(X,Y,Z)
 
     % Data points
     \addplot[color=blue, only marks, mark=*] 
-        coordinates {(-1, 0) (-0.66, -0.5644) (-0.33,-0.8911)  (0.66, -0.5644) (0.33,-0.8911)(0, -1) (1, 0)};
+        coordinates {(-0.66,-0.5644) (-0.33,-0.8911) (0.33,-0.8911) (0.66,-0.5644)};
     \addplot[color=red, only marks, mark=*] 
         coordinates {(-1, 0) (0, -1) (1, 0)};
     
@@ -1386,7 +1390,7 @@ surf(X,Y,Z)
 \begin{frame}[fragile]{Function \texttt{interp2()}}
 
 \begin{itemize}
-    \item The function \texttt{interp2} works the same way with matrices
+    \item Refine the grid by interpolating each coordinate over row and column indices.
 
 \begin{lstlisting}
 level = 1;
@@ -1396,7 +1400,7 @@ Zq = interp2(Z,level,'spline');
 mesh(Xq,Yq,Zq)
 \end{lstlisting}
 
-    \item Parameter \texttt{level} controls the refinement
+    \item With \texttt{level = 1}, each interval is split in two: a $5\times5$ grid becomes $9\times9$.
 
 \begin{figure}
     \centering
@@ -1416,9 +1420,9 @@ mesh(Xq,Yq,Zq)
 
 \cols{
 \begin{itemize}
-    \item  A general object can contain multiple surfaces
-    \item Each half is called a \textbf{patch}
-    \item Access patch with last index 
+    \item For a sphere, one $(x,y)$ can have two heights $z$.
+    \item Use one \textbf{patch} for each hemisphere.
+    \item Use the third index to select a patch:
     $$
     X(:,:,k), \; Y(:,:,k), \; Z(:,:,k)
     $$
@@ -1441,8 +1445,8 @@ X(:,:,2), Y(:,:,2), Z(:,:,2) % bottom half
 \begin{frame}{Interpolated Sphere}
 \cols{
     \begin{itemize}
-        \item Interpolate each patch with \texttt{interp2}
-        \item Plot the surface of each interpolation with \texttt{surf}
+        \item Refine each patch separately with \texttt{interp2}.
+        \item Use \texttt{surf} for each patch and \texttt{hold on} to display both.
     \end{itemize}
 }{
 \begin{figure}
