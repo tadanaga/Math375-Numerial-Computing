@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 11 - A}
-\subtitle{\S 5.1, 5.3 Numerical Integration}
+\subtitle{\S\S 5.1, 5.3: Numerical Integration}
 
 \begin{document}
 \begin{frame}
@@ -12,13 +12,13 @@
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item What is numerical integration and why do we care?
-    \item What are Riemann sums and how are they insufficient for numerical integration?
-    \item What is the trapezoidal method and how accurate is it?
-    \item What is Simpson's rule and how accurate is it?
-    \item What are Newton-Cotes rules and how are they related to splines? 
+    \item How does the choice of sample point affect a Riemann sum?
+    \item How does the trapezoidal rule use both endpoints?
+    \item What arithmetic can we save with equally spaced nodes?
+    \item How can we estimate the order of accuracy numerically?
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -26,12 +26,12 @@ We will answer these questions:\\[3mm]
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{What is Numerical Integration?}
     \define{Numerical Integration}{
-    \textbf{Numerical integration} refers to a method which approximates the integral $$\int_\Omega f(X)\,dX.$$
+    \textbf{Numerical integration} uses function values to approximate a definite integral such as $$\int_\Omega f(X)\,dX.$$
     }
     \begin{itemize}
         \item For this class, we will only cover 1D integrals 
             $$\int_a^b f(x)\,dx$$
-        \item All 1D numerical integration discussed do carry over to higher dimensions
+        \item Many of these ideas extend to higher dimensions.
     \end{itemize}
 \end{frame}
 
@@ -75,7 +75,7 @@ We will answer these questions:\\[3mm]
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Motivation for Numerical Integration}
 \begin{itemize}
-    \item Suppose you \emph{did} know $f(x)$ but you had no way of finding the antiderivative 
+    \item What if we know $f(x)=e^{-x^2}$ but have no elementary antiderivative?
         \begin{center}
         
         \begin{tikzpicture}
@@ -92,23 +92,13 @@ We will answer these questions:\\[3mm]
             \addplot[name path=f, color=black, thin] {exp(-x^2)};
         
             % Define the x-axis as a path
-            \path[name path=axis] (\pgfkeysvalueof{/pgfplots/xmin},0) -- (\pgfkeysvalueof{/pgfplots/xmax},0);
+            \path[name path=axis] (axis cs:-1,0) -- (axis cs:1,0);
         
-            % Define the clipping path for shading
-            \def\clippath{
-                (-1,0) rectangle (1,1)
-            }
-        
-            % Draw the curve with shading
+            % Highlight the part of the curve being integrated.
             \addplot +[
                 name path=A, domain=-1:1, 
                 mark=none,
-                postaction={decorate, red, line width=1pt, 
-                    decoration={ 
-                        soft clip,
-                        soft clip path={\clippath},
-                    },
-                },
+                red, line width=1pt,
             ] {exp(-x^2)};
         
             % Shade the area between the curve and the x-axis
@@ -126,14 +116,14 @@ We will answer these questions:\\[3mm]
         
     \item We can approximate the value of
         \begin{equation*}
-          \int_{a}^{b} f(x) \,dx
+          \int_{-1}^{1} e^{-x^2}\,dx
         \end{equation*}
-        even when the anti-derivative does not exist in closed form.
+        directly from function values.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{More Examples}
-There are many more examples:
+Consider these integrands on intervals where they are continuous:
 \begin{itemize}
     \item $\int e^{-x^3}\,dx$
     \item $\int \sin(x^2)\,dx$
@@ -143,19 +133,19 @@ There are many more examples:
     \item $\int \ln\ln x\,dx$
     \item $\int x^x\,dx$
 \end{itemize}
-    \keyidea{There's no closed-form solution but we still want to evaluate them.}
+    \keyidea{We can approximate definite integrals without finding elementary antiderivatives.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Why?}
-Integrals have meaningful information:\\[2mm]
+What can we calculate by integrating?\\[2mm]
 \begin{itemize}
-    \item Total distance traveled 
-    \item Total work done 
-    \item Total mass 
-    \item Center of mass
-    \item Total revenue
-    \item Total anything\\ $\vdots$
-    \item Differential equations 
+    \item Total distance from speed over time
+    \item Work from force along a path
+    \item Total mass from density
+    \item Center of mass from mass and moments
+    \item Total revenue from a revenue rate
+    \item Total charge from electric current
+    \item Change in a solution from its derivative
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -164,8 +154,8 @@ Integrals have meaningful information:\\[2mm]
 \begin{frame}[shrink]{Riemann Sums}{Definitions}
 \define{Partition}{
 \begin{itemize}
-    \item The \textbf{partition} of $[a,b]$ is a set of $n+1$ distinct and ordered points 
-        $$P=\{x_0=a,\; x_1,\, x_2,\, \ldots,x_i,\, x_{i+1},\, \ldots \;, x_n =b\}$$ 
+    \item A \textbf{partition} of $[a,b]$ consists of $n+1$ ordered points
+        $$a=x_0<x_1<\cdots<x_n=b.$$
     \item The \textbf{subinterval} $[x_i, x_{i+1}]$ has a width of $\Delta x_i = x_{i+1}-x_i$. 
 
     \item The \textbf{sample point} $x_i^* \in [x_i, x_{i+1}]$ acts as a representative of the subinterval. 
@@ -174,7 +164,7 @@ Integrals have meaningful information:\\[2mm]
 
 \define{Riemann Sum}{
 \begin{itemize}
-  \item Let $y=f(x)$ be defined over $[a,b]$ that is divided into a partition $P$.
+  \item Given $f$ on $[a,b]$, choose one sample point in each subinterval.
   \item Then the \textbf{Riemann sum} of $f(x)$ over the partition $P$ is defined to be 
     $$R(f,P) = \sum_{i=0}^{n-1} f(x^*_i) \Delta x_i $$
 
@@ -186,8 +176,8 @@ Integrals have meaningful information:\\[2mm]
 \begin{frame}{Upper and Lower Riemann Sums}
 \define{Upper and Lower Sums}{
 \begin{itemize}
-    \item Let $m_i $ be the \textbf{lower bound} of $f$ on $[x_i,x_{i+1}]$
-    \item Let $M_i$ be the \textbf{upper bound} of $f$ on $[x_i,x_{i+1}]$ 
+    \item For bounded $f$, let $m_i=\inf_{x\in[x_i,x_{i+1}]}f(x)$.
+    \item Let $M_i=\sup_{x\in[x_i,x_{i+1}]}f(x)$.
     \item The \textbf{Lower Sum} of $f$ on $P$ is
         \begin{equation*}
         L(f;P) = \sum_{i=0}^{n-1} m_i \Delta x_i
@@ -199,7 +189,7 @@ Integrals have meaningful information:\\[2mm]
 \end{itemize}
 }
 
-These are tools to define the integral
+For continuous functions, these are the minimum and maximum on each subinterval. The sums bracket the integral
 $$
 I = \int_a^b f(x)\,dx
 $$
@@ -252,7 +242,7 @@ $$
 
 The area of the shaded region is what we want to calculate
 $$
-    I=\int_0^2 f(x)\,dx
+    I=\int_0^2 \bigl((x-1)^2+1\bigr)\,dx=\frac83.
 $$
 \end{center}
 \end{frame}
@@ -355,12 +345,12 @@ $$
 
 % Labels
 \node at (axis cs:1,1.9) {\small n=10};
-\node at (axis cs:1,1.7) {\small U=2.6800};
+\node at (axis cs:1,1.7) {\small $U=2.8800$};
 
 \end{axis}
 \end{tikzpicture}
 
-This is a upper bound for $I$
+This is an upper bound for $I$:
 $$
     I<U
 $$
@@ -370,25 +360,25 @@ $$
 
 \begin{frame}{A Technical Definition}
 \begin{itemize}
-  \item As $n\to \infty$ the lower and upper sums converge to some number $I$
+  \item For an integrable function and any partition,
   $$
     \text{Lower Sum} \le I \le \text{Upper Sum}
   $$
 
   
 \define{The Integral}{
-    The integral $\int_a^b f(x) dx$ is the limit 
-      $$\lim_{n\rightarrow\infty} L(f;P)$$
-    and 
-    $$\lim_{n\rightarrow\infty} U(f;P)$$
-    when they both agree.
+    Let $\|P\|=\max_i\Delta x_i$ be the largest subinterval width. A bounded function is Riemann integrable if
+      $$\lim_{\|P\|\to0}L(f;P)=\lim_{\|P\|\to0}U(f;P)=I.$$
+    Their common limit is $I=\int_a^b f(x)\,dx$.
+    \par\smallskip
+    Increasing $n$ alone can leave a wide subinterval unchanged.
 }
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Other Riemann Sums}
-There are specific names for sums depending on how we select the sample point 
+For continuous $f$, different choices of $x_i^*$ give different sums:
     $$R(f,P) = \sum_{i=0}^{n-1} f(\underbrace{x^*_i}_{\text{sample point}}) \Delta x_i $$
 \begin{itemize}
     \item Upper Sum 
@@ -409,8 +399,8 @@ There are specific names for sums depending on how we select the sample point
     \begin{itemize}
         \item Upper sum
         \item Lower sum
-        \item Right Riemann 
-        \item Left Riemann 
+        \item Right-endpoint sum
+        \item Left-endpoint sum
         \item Midpoint Rule
     \end{itemize}
 \end{itemize}
@@ -474,16 +464,16 @@ There are specific names for sums depending on how we select the sample point
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Overview}
-   Understand why some algorithms are better than others. 
+   How does the shape we integrate affect accuracy?
    \bigskip
    
-   Understand how to evaluate the algorithm performance. 
+   How does the error change when we halve the width?
    \bigskip
 
-   Learn how to implement them. 
+   How much arithmetic does each rule require?
    \bigskip
 
-   List of  algorithms:
+   Rules for this lecture and the next:
    \begin{itemize}
      \item Trapezoid Rule
      \item Composite Trapezoid Rule
@@ -596,7 +586,7 @@ There are specific names for sums depending on how we select the sample point
 % -------------
 
 \begin{frame}{Improvement over Rectangles}
-\question{What shape could approximate this area better than this rectangle?}
+\question{What shape uses both endpoint heights instead of just one?}
 \begin{figure}
     \centering
     \begin{tikzpicture}
@@ -621,7 +611,7 @@ There are specific names for sums depending on how we select the sample point
 \addplot [
     fill=blue!40!white, draw=black, opacity=0.6
 ] coordinates {
-    (0,0) (0,1.5) (2,1.5) (2,0)
+    (0,0) (0,1) (2,1) (2,0)
 };
 \end{axis}
 \end{tikzpicture}
@@ -667,21 +657,21 @@ A trapezoid
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\begin{frame}{Trapezoids $>$ Rectangles}
+\begin{frame}{From Rectangles to Trapezoids}
 Goal:  Approximate
 \begin{equation*}
 \int_a^b f(x)\,dx
 \end{equation*}
-Geometrically, the definite integral is related to the area under $f(x)$.\bigskip
+The integral measures signed area.\bigskip
 \begin{itemize}
-\item Simple Idea: Riemann integration says:\\
-   Approximate the area under $f(x)$ with a sum of areas of \underline{rectangles}. 
+\item Rectangle rule:\\
+   Replace $f$ by a constant on each subinterval.
    \bigskip
-\item Better Idea: Trapezoidal rule says: \\ 
-Approximate the area under $f(x)$ with a sum of areas of \underline{trapezoids}. \bigskip
+\item Trapezoidal rule:\\
+Connect adjacent samples with a line and integrate that line.\bigskip
 \end{itemize}
 
-\keyidea{The area of a trapezoid will better approximate an integral than most rectangles.}
+\keyidea{The trapezoidal rule integrates every linear function exactly.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1009,12 +999,12 @@ Add up multiple trapezoids!
    \begin{enumerate}
       \item Consider a partition $P=\{x_0=a, x_1, x_2, \dots, x_n = b\}$ of $[a,b]$.
 
-      \item In each interval $[x_i,x_{i+1}]$ of width $h_i$, use the basic Trapezoid:
+      \item Apply the trapezoidal rule on each interval of width $h_i=x_{i+1}-x_i$:
             \begin{equation*}
               \int_a^b f(x)\,dx \approx \sum_{i=0}^{n-1}
             \frac{f(x_i)+f(x_{i+1})}{2} h_i 
             \end{equation*}
-        \item \textbf{Composite Trapezoid} adds the area of $n$ trapezoids
+        \item Add the $n$ signed areas to obtain the composite rule.
    \end{enumerate}
    
    \begin{center}
@@ -1058,18 +1048,18 @@ The trapezoids do not have to have equal width.
 
 \begin{itemize}
     
-    \item Need the function 
-    $$f(x)$$
-    \item Need a vector for the partition 
+    \item Evaluate the function once at each node:
+    $$y_i=f(x_i),\quad i=0,\ldots,n.$$
+    \item The partition is
     $$P=\{x_0=a, x_1, x_2, \dots, x_n = b\}$$
     
-    \item Add up the sum in a for loop
+    \item Accumulate one trapezoid per interval:
 \end{itemize}
 \begin{lstlisting}[mathescape]
 $sum = 0$
 for $i=0$ to $n-1$
   $h_i = x_{i+1} - x_i$ % width of this interval
-  $sum = sum + h_i \cdot (f(x_i)+f(x_{i+1}))/2$
+    $sum = sum + h_i \cdot (y_i+y_{i+1})/2$
 end
 \end{lstlisting}
 \end{frame}
@@ -1084,11 +1074,11 @@ Approximate the integral
 $$
 \int_{0}^{4} \sqrt{x}\,dx
 $$
-using composite trapezoidal method with the partition $P=\{0,2,4\}$.
+using the composite trapezoidal rule with $P=\{0,2,4\}$.
 \end{example}
 \begin{align*}
-    \int_{0}^{4} \sqrt{x}\,dx &\approx T_1 + T_2\\ 
-                               &= h\frac{b_1+b_2}{2} + h\frac{b_2+b_3}{2}\\
+    \int_0^4 \sqrt{x}\,dx &\approx T_0+T_1\\
+                               &=h\frac{y_0+y_1}{2}+h\frac{y_1+y_2}{2}\\
                                &= (2)\frac{f(0)+f(2)}{2} + (2)\frac{f(2)+f(4)}{2}\\
                                &= \sqrt0+\sqrt2 + \sqrt2+\sqrt4\\
                                &= 2\sqrt2 +2\approx 4.83\\
@@ -1241,11 +1231,11 @@ $$
 \int_a^b f(x)\,dx \approx \sum_{i=0}^{n-1}\frac{f(x_i)+f(x_{i+1})}{2} h_i
 $$
 \end{block}
-If $h$ is uniform...
+If $h_i=h=(b-a)/n$ for every interval,
     \begin{align*}
       \int_a^b f(x)\,dx &\approx \sum_{i=0}^{n-1}\frac{f(x_i)+f(x_{i+1})}{2} h_i\\ 
        &= \sum_{i=0}^{n-1}\frac{f(x_i)+f(x_{i+1})}{2} h\\ 
-       &= \frac{h}{2}\sum_{i=0}^{n-1}f(x_i)+f(x_{i+1})\\  
+       &=\frac{h}{2}\sum_{i=0}^{n-1}\bigl(f(x_i)+f(x_{i+1})\bigr)\\
        &= \frac{h}{2}\left(f(x_0) + 2 f(x_1) + 2f(x_2) + \dots + 2 f(x_{n-1}) + f(x_n)\right)
     \end{align*}
 \begin{center}
@@ -1268,31 +1258,31 @@ $$
     \int_a^b f(x)\,dx &\approx \frac{h}{2}\left(f(x_0) + 2 f(x_1) + 2f(x_2) + \dots + 2 f(x_{n-1}) + f(x_n)\right)\\
           &=      h    \left(\frac{1}{2} f(x_0) +   f(x_1) +  f(x_2) + \dots +   f(x_{n-1}) + \frac{1}{2} f(x_n)\right)
 \end{align*}
-    \item You can save on FLOPs by distributing $\frac12$ 
+    \item Each interior value appears twice. Only the endpoints need half weight.
 \end{itemize}
 \end{block}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}[fragile]{Compare Implementation}
+\begin{frame}[fragile]{MATLAB: Compare Implementations}
 
 \begin{itemize}
-\item General 
-\begin{lstlisting}[mathescape]
-$sum = 0$
-for $i=0$ to $n-1$
-  $h_i = x_{i+1} - x_i$ % width of this interval
-  $sum = sum + h_i \cdot (f(x_i)+f(x_{i+1}))/2$
+\item General spacing: sorted nodes \texttt{x}, samples \texttt{y = f(x)}.
+\begin{lstlisting}
+I = 0;
+for i = 1:numel(x)-1
+    hi = x(i+1) - x(i);
+    I = I + hi*(y(i)+y(i+1))/2;
 end
 \end{lstlisting}
-\item Uniform Width
-\begin{lstlisting}[mathescape]
-$h = (b-a)/n$
-$x = \mathrm{linspace}(a,b,n+1)$
-$y = f(x(2:end-1))$ % evaluate f at all interior nodes
-$e = (f(a)+f(b))/2$ % endpoints
-$I = h \cdot (e+\mathrm{sum}(y))$
+\item Uniform spacing: use a vectorized function \texttt{f}.
+\begin{lstlisting}
+h = (b-a)/n;
+x = linspace(a,b,n+1);
+y = f(x);
+e = (y(1)+y(end))/2;
+I = h*(e + sum(y(2:end-1)));
 \end{lstlisting}
 \end{itemize}
     
@@ -1351,15 +1341,15 @@ Combine heights before scaling:
 \end{columns}
 
 \keyidea{
-Both cost $O(n)$, but uniform spacing reduces the arithmetic.
-Both need only $n+1$ function evaluations if values are stored.
+Count arithmetic after sampling, excluding grid construction.
+Both use $n+1$ stored values and $\mO(n)$ work.
 }
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Uniform Composite Trapezoid Formula}
 
-\method{Uniform Composite Trapezoidal Method}{Continuous function $f(x)$, interval $[a,b]$, number of subintervals $n$}{Approximation to $\int_a^b f(x) \,dx$}{Using trapezoids instead of rectangles leads to a better approximation.}
+\method{Uniform Composite Trapezoidal Rule}{Function $f$, interval $[a,b]$, and $n\ge 1$ subintervals}{Approximation to $\int_a^b f(x)\,dx$}{Average the endpoints, add the interior heights, and scale by $h$.}
 
 \begin{itemize}
 \item Let $h = \frac{b-a}{n}$ and $x_i = a+ih$ for $ i = 0$ to $n$
@@ -1378,19 +1368,19 @@ $$
 \begin{itemize}
     \item Test composite trapezoid for
         \begin{equation*}
-          \int_0^5 x e^{-x}
+          \int_0^5 x e^{-x}\,dx
         \end{equation*}
 
-    \item The exact solution is known: $\int_0^5 x e^{-x} = 1- 6e^{-5}$
+    \item The exact value is $\int_0^5 x e^{-x}\,dx=1-6e^{-5}$.
 
     \begin{alertblock}{}
     What is the order of accuracy?      
     \end{alertblock}
     \bigskip
 
-    \item Find $h^p$ numerically with the test 
+    \item If $E_k=|I-T_k|\approx C h_k^p$, estimate the order $p$ using
         \begin{equation*}
-          p \approx \frac{log(err^{(k)}/err^{(k-1)})}{log(h^{(k)}/h^{(k-1)})}
+          p\approx\frac{\log(E_{k-1}/E_k)}{\log(h_{k-1}/h_k)}.
         \end{equation*}
         
     \item Run \texttt{trap\_int\_test.m}
@@ -1401,7 +1391,7 @@ $$
 \sectionframe{Summary}
 %%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Trapezoids are Better than Rectangles}
+\begin{frame}{Which Estimate Is Closer on This Grid?}
 \begin{center}
 \begin{tikzpicture}
 \begin{axis}[
@@ -1512,8 +1502,8 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
 \end{tikzpicture}
 \end{center}
 \begin{itemize}
-    \item The Riemann sum is a very basic way to approximate integrals 
-    \item Adding up trapezoids leads to a better approximation
+    \item For $I=\int_0^5 xe^{-x}\,dx\approx0.9596$, the right sum is $0.8949$ and the trapezoidal estimate is $0.8780$.
+    \item The rectangles win here. What happens as we refine the grid?
 \end{itemize}
 \end{frame}
 
@@ -1525,12 +1515,12 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
     $$
     \int_a^b f(x)\,dx \approx    h    \left(\frac{1}{2} f(x_0) +   f(x_1) +  f(x_2) + \dots +   f(x_{n-1}) + \frac{1}{2} f(x_n)\right)
     $$
-    \item The experimental result is 
+    \item For $f\in C^2[a,b]$, the error satisfies
     $$
-        E = \mO(h^2)
+        |I-T_n|=\mO(h^2).
     $$
 
-    \item The trapezoid method has \textbf{quadratic accuracy}
+    \item When the leading error is proportional to $h^2$, halving $h$ cuts the error by a factor of about four.
 \end{itemize}
     
 \end{frame}
@@ -1541,9 +1531,9 @@ coordinates {(4,0) (4,{4*exp(-4)}) (5,{5*exp(-5)}) (5,0)};
 \begin{itemize}
     \item Mathematical proof that $E=\mO(h^2)$ (under certain assumptions)
         \vfill 
-    \item Simpson's Method - improvement over trapezoid method
+    \item Simpson's rule: integrate a quadratic interpolant.
         \vfill 
-    \item Newton-Cotes methods - a generalization of numerical integration
+    \item Newton--Cotes rules: integrate interpolants on equally spaced nodes.
     \vfill 
 \end{itemize}
 \end{frame}
