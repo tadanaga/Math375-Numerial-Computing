@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 09 - C}
-\subtitle{\S 4.2,6.1 Interpolation Error}
+\subtitle{\S\S 4.2, 6.1: Interpolation Error}
 
 
 \begin{document}
@@ -14,12 +14,12 @@
 \end{frame}
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item How well does interpolation approximate a function?
-    \item When does polynomial interpolation lead to disaster? 
-    \item What are Chebyshev nodes and how are they related to interpolation?
-    \item What are splines? In what way are they advantageous over standard polynomial interpolation?
+    \item Can adding more points make the approximation worse?
+    \item Why cluster Chebyshev nodes near the endpoints?
+    \item How can we avoid fitting one high-degree polynomial?
 \end{itemize}
 \end{frame}
 
@@ -28,32 +28,32 @@ We will answer these questions:\\[3mm]
 \begin{frame}{Quantifying Error for Interpolation}
 
 {\question{
-    How can we quantify how well of an interpolation $p(x)$ approximates the unknown function $f(x)$?
+    How well does $p_n(x)$ approximate $f(x)$ between the nodes?
 }}
 
 \begin{block}{}
-    In polynomial interpolation, we assume that the data points $(x_i,y_i)$ come from some unknown continuous function $f(x)$
+    If we only know the samples $y_i=f(x_i)$, we cannot measure the error between nodes directly.
 \end{block}
 
 \begin{block}{}
-    \textbf{Simple answer:} We can choose our own function $f(x)$ and create our data points  $e(x)=f(x)-p_n(x)$. 
+    \textbf{Experiment:} Sample a known function, interpolate the data, then compare $p_n$ with $f$ between the nodes.
 \end{block}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Quantifying Error for Interpolation}{Strategy}
-Strategy for quantifying error : 
+To measure interpolation error:
 \begin{enumerate}
     \item Choose a function $f(x)$
 
-    \item Choose $n+1$ values of $x$ to get the $x_i$
+    \item Choose $n+1$ distinct nodes $x_0,\ldots,x_n$.
 
     \item Generate data points $(x_i,y_i)$ where $y_i =f(x_i)$
 
-    \item Interpolate $(x_i,y_i)$ to get our polynomial $p(x)$
+    \item Construct $p_n$ of degree at most $n$ with $p_n(x_i)=y_i$.
 
-    \item Calculate the error $e(x) = f(x) - p(x)$
+    \item Evaluate $e(x)=f(x)-p_n(x)$ on a finer grid.
 \end{enumerate}
 
 \vspace{5mm}
@@ -63,18 +63,18 @@ Extracting the value of $y=f(x)$ at finite discrete points is called \textbf{sam
 }
 }
 
-\question{How do choose the sample points?}
+\question{How do we choose the sample points?}
 
 \end{frame}
 
 
 \begin{frame}[fragile]{Evenly Distributed Sample Points}
 \begin{itemize}
-\item To get $n+1$ equally spread out over $[a,b]$, we first break up $[a,b]$ into $n$ subintervals $$h = \frac{b-a}{n}$$
-\item The first point is always $x_0=a$ and the last is always $x_{n+1}=b$
-\item The points in between are given by $x_i = x_0 + ih$
-\method{Equispaced Discretization}{Interval $[a,b]$, Number of points $n+1$}{Set of equally spaced out points $\{x_i\}$}{Use the constant space $h=(b-a)/n$ to determine the points.}
-\item In Matlab, this is simply 
+\item Divide $[a,b]$ into $n\ge1$ equal subintervals of width $h=(b-a)/n$.
+\item The endpoints are $x_0=a$ and $x_n=b$.
+\item All $n+1$ nodes satisfy $x_i=a+ih$, $i=0,\ldots,n$.
+\method{Equispaced Sampling}{Interval $[a,b]$ and $n$ subintervals}{$n+1$ nodes}{Start at $a$ and take $n$ steps of size $h$.}
+\item In MATLAB, this is simply 
 \end{itemize}
 \begin{lstlisting} 
 >> xx = linspace(a,b,n+1);
@@ -86,7 +86,7 @@ Extracting the value of $y=f(x)$ at finite discrete points is called \textbf{sam
 \begin{frame}{Discretization Example}
 
 \begin{example}
-    Discretize the interval $[0,1]$ into equispaced 5 points. 
+    Choose five equally spaced nodes on $[0,1]$, including both endpoints.
 \end{example}
 
 \begin{itemize}
@@ -132,16 +132,16 @@ Extracting the value of $y=f(x)$ at finite discrete points is called \textbf{sam
     \begin{itemize}
         \item Let $f(x)$ be our test function sampled on $[a,b]$ 
 
-        \item Leg $g(x)$ be our interpolation using data from $(a,(f(a)),\dots,(b,f(b))$
+        \item Let $p_n$ interpolate $f$ at the $n+1$ sample nodes.
 
         \begin{block}{Visual Error}
-            Plot $f(x)$ and $g(x)$ together and see the difference.
+            Plot $f$ and $p_n$ on the same axes.
         \end{block}
 
         \begin{block}{Max Discrepancy}
             We may define 
             $$
-                E = \max_{x\in(a,b)} |f(x)-p(x)|
+                E=\max_{x\in[a,b]} |f(x)-p_n(x)|
             $$
         \end{block}
     \end{itemize}
@@ -152,11 +152,11 @@ Extracting the value of $y=f(x)$ at finite discrete points is called \textbf{sam
 \begin{frame}[fragile]{Interpolate $y=\sin(x)$ with $n=4$}
 \cols{
 \begin{itemize}
-    \item Consider sampling $f(x)=\sin(x)$ over $[0,2\pi]$ with
-        $n = 4$
-    \item Interpolation is roughly
-    $$p(x) \approx 1.697 x - 0.8106x^2 + 0.086 x^3 $$
-    \item There is visual difference between the true function (blue curve) and the interpolation (dashed curve) 
+    \item Sample $\sin x$ at five equally spaced nodes
+        on $[0,2\pi]$.
+    \item The degree-four term vanishes:
+    $$p_4(x)=\frac{8x(x-\pi)(x-2\pi)}{3\pi^3}.$$
+    \item The dashed curve matches the blue curve at the nodes but differs between them.
 \end{itemize}
 }
 {
@@ -167,11 +167,11 @@ Extracting the value of $y=f(x)$ at finite discrete points is called \textbf{sam
 \begin{frame}[fragile]{Interpolate $y=\sin(x)$ with $n=8$}
 \cols{
 \begin{itemize}
-    \item Same interpolation with 
-        $$n = 8$$
-    \item No visual error on $[0,\pi]$! 
+    \item Now use nine equally spaced nodes
+        on $[0,2\pi]$.
+    \item The curves nearly coincide at this scale.
 
-    \item $n=8$ looks better than $n=4$
+    \item The error is smaller than for $n=4$.
 \end{itemize}
 }
 {
@@ -179,9 +179,9 @@ Extracting the value of $y=f(x)$ at finite discrete points is called \textbf{sam
 }    
 
 \begin{itemize}
-    \item Logic says
+    \item More samples helped for sine.
 
-$$ \text{increase } n \Rightarrow \text{use more information} \Rightarrow \text{decrease error}$$
+\question{Does increasing $n$ always reduce the error?}
 \end{itemize}
 
 \end{frame}
@@ -189,7 +189,7 @@ $$ \text{increase } n \Rightarrow \text{use more information} \Rightarrow \text{
 \begin{frame}{Beyond the Sample Points}
 
 \begin{itemize}
-    \item We sampled $\sin(x)$ only on $[0,\pi]$.
+    \item New experiment: sample $\sin x$ at five nodes on $[0,\pi]$.
     \item What happens if we evaluate the polynomial beyond $\pi$?
 \end{itemize}
 
@@ -227,7 +227,7 @@ Estimate values \textbf{outside} the sampled interval:
 
 \onslide<2->{
 \keyidea{
-The polynomial approximation $p(x)\approx f(x)$ is only valid in the data range
+Outside the sampled interval we are extrapolating. Agreement at the nodes gives no guarantee of accuracy beyond them.
 }
 }
 
@@ -238,16 +238,16 @@ The polynomial approximation $p(x)\approx f(x)$ is only valid in the data range
 
 
 \begin{frame}{Case Study: Runge Function}
-Consider \textbf{Runge function}
+Consider \textbf{Runge's function} on $[-1,1]$:
   \[
   f(x) = \frac{1}{1 + 25x^2}
   \]
 \cols{
 Properties:
 \begin{itemize}
-\item no singularities - \textit{good}
-\item bounded - \textit{good}
-\item smooth - \textit{good}
+\item no real singularities
+\item bounded
+\item smooth
 \item We write this as $f\in C^{\infty}_b(\mathbb{R})$
 \end{itemize}
 }{
@@ -272,9 +272,9 @@ Runge's function is very nice on paper. How well does equispaced interpolation c
 \textbf{Answer:} Not very well\smallskip
 \begin{itemize}
 % \item We were expecting to see $p_4(x) \approx f(x)$ and $p_8(x)\approx f(x)$
-\item $p_4(x)$ using 5 nodes looks bad 
-\item $p_8(x)$ using 9 nodes \textit{looks even worse} 
-\item $p_n(x)$ will continue to worsen as $n$ is increased
+\item With five nodes, $p_4$ misses the shape between nodes.
+\item With nine nodes, $p_8$ oscillates more near the ends.
+\item For this function, equally spaced interpolants do not converge uniformly on $[-1,1]$.
 
 % \item Can show that, when using equispaced interpolatory points, 
 % \[
@@ -289,7 +289,7 @@ Runge's function is very nice on paper. How well does equispaced interpolation c
 \begin{center}
 $$f(x) = \sin(x)$$
 \includegraphics[width=\textwidth]{figs/interp_n8.png}\\
-No visible error
+Small error at this scale
 \end{center}
 
 }{
@@ -306,7 +306,7 @@ Very inaccurate
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Rolle's Theorem}
 \begin{block}{Theorem}
-    If $f(a)=f(b)$ then $\exists c\in(a,b)$ such that $f'(c)=0$.
+    Let $a<b$. If $f$ is continuous on $[a,b]$, differentiable on $(a,b)$, and $f(a)=f(b)$, then $f'(c)=0$ for some $c\in(a,b)$.
 \end{block}
 
 \begin{figure}[h]
@@ -355,7 +355,7 @@ Very inaccurate
 \end{tikzpicture}
 \end{figure}
 
-\keyidea{If $f(x)$ returns to the same value, then at some point, it must have turned around.}
+\keyidea{Under these assumptions, equal endpoint values guarantee a horizontal tangent somewhere in between.}
 
 \end{frame}
 \begin{frame}{Two-Point Interpolation}
@@ -415,14 +415,14 @@ coordinates {
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Some analysis...}
+\begin{frame}{Building a Function with Three Zeros}
 \begin{block}{Interpolation Error}
     $$
     e(x) = f(x) - p_1(x)
     $$
 \end{block}
 
-\begin{block}{Consider this function}
+\begin{block}{Assume $f\in C^2[a,b]$ and fix $x\in[a,b]$ distinct from $x_0,x_1$}
     \begin{equation*}
   g(t) := e(t) - \frac{(t-x_0)(t-x_1)}{(x-x_0)(x-x_1)}e(x)
 \end{equation*}
@@ -447,9 +447,9 @@ Notice that
 
 Since $g(t)=0$ at $t=x_0, x_1, x$
 \begin{itemize}
-  \item That implies $g'(t)$ is zero at \textbf{two} points 
-  \item That implies $g''(t)$ is zero at \textbf{one} point; call it $c$
-  \item Then
+  \item Rolle's theorem gives at least two distinct zeros of $g'$.
+  \item Applying it again gives a point $c$ with $g''(c)=0$.
+  \item Since $p_1''=0$, we obtain
 \begin{align*}
   0 & = g''(c) = e''(c) - 2 \frac{e(x)}{(x-x_0)(x-x_1)}\\
     & = f''(c) - 2 \frac{e(x)}{(x-x_0)(x-x_1)}\\
@@ -462,7 +462,7 @@ Since $g(t)=0$ at $t=x_0, x_1, x$
 \begin{frame}{Error Formula for Two Points}
 
 \begin{block}{Result}
-    Suppose $f(x)$ is approximated by an interpolation $p_1(x)$ at two points $x_0$ and $x_1$. The error is given by 
+    Let $f\in C^2[a,b]$ and let $p_1$ interpolate $f$ at two distinct nodes in $[a,b]$. For each $x\in[a,b]$, some $c\in(a,b)$ satisfies
     $$
     e(x) = f(x)-p_1(x) = \frac{(x-x_0)(x-x_1)}{2} f''(c)
     $$
@@ -526,11 +526,11 @@ coordinates {
   e(x) = f(x) - p_2(x)
 \end{equation*}
 
-  \item For this case, we let 
+  \item For $f\in C^3[a,b]$ and $x$ distinct from the three nodes, set
 \begin{equation*}
   g(t) := e(t) - \frac{(t-x_0)(t-x_1)(t-x_2)}{(x-x_0)(x-x_1)(x-x_2)}e(x)
 \end{equation*}
-  \item Then we take 3 derivatives and find that
+  \item Four zeros give $g'''(c)=0$ by three applications of Rolle's theorem. Thus
 \begin{align*}
   e(x) &= \frac{(x-x_0)(x-x_1)(x-x_2)}{6} f'''(c)
 \end{align*}
@@ -542,8 +542,8 @@ coordinates {
 \begin{frame}{Analysis of Interpolation Error: General Result}
 \vspace{-0.5cm}
 \begin{block}{Theorem: Interpolation Error I}
-  If $p_n(x)$ is the (at most) $n$ degree polynomial interpolating $f(x)$ at
-$n+1$ distinct points and if $f^{(n+1)}$ is continuous, then 
+  Let $f\in C^{n+1}[a,b]$ and let $p_n$ of degree at most $n$ interpolate $f$ at $n+1$ distinct nodes in $[a,b]$.
+For each $x\in[a,b]$, there is a $c\in(a,b)$, possibly depending on $x$, such that
 \begin{equation*}
   e(x) = f(x) - p_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!}  \prod_{i=0}^{n}(x-x_i)
 \end{equation*}
@@ -552,9 +552,9 @@ Proof in the book NMC 7th page 181.
 
 \vspace{4ex}
 \begin{itemize}
-    \item At a glance, it looks like the error decreases like $O(\frac{1}{n!})$ (that's extremely fast!)
-    \item So why did the error Runge's function grow? 
-    \item That last term $\prod_{i=0}^{n}(x-x_i)$ doesn't depend on $f$. Just how large is it?
+    \item The factorial grows quickly, but the derivative and product also depend on $n$.
+    \item Why did the error grow for Runge's function?
+    \item How large can the product be on $[a,b]$?
 \end{itemize}
 \end{frame}
 
@@ -564,7 +564,7 @@ Proof in the book NMC 7th page 181.
 
 \begin{block}{Interpolation error formula}
 \[
-f(x)-p_n(x)=\frac{f^{(n+1)}(\xi_x)}{(n+1)!}\prod_{i=0}^n (x-x_i)
+f(x)-p_n(x)=\frac{f^{(n+1)}(c)}{(n+1)!}\prod_{i=0}^n (x-x_i)
 \]
 \end{block}
 
@@ -575,30 +575,30 @@ The product term
 \[
 \prod_{i=0}^n (x-x_i)
 \]
-depends only on the location of the interpolation points.
+depends on $x$ and the nodes, independently of $f$.
 }
 
 \pause
 
 \begin{itemize}
-    \item Each factor $(x-x_i)$ is the distance from $x$ to the node $x_i$
-    \item So the error is small when these distances are small
+    \item Each $|x-x_i|$ is the distance from $x$ to node $x_i$.
+    \item At a node one factor vanishes, so the error is zero.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Equally spaced nodes on a fixed interval}
 
 {
-\question{What if assume the points $x_i$ are equispaced:
+\question{How large can the product be for equally spaced nodes
 \[
-x_i=a+ih, \qquad i=0,\dots,n
+x_i=a+ih,\quad i=0,\ldots,n,\qquad h=(b-a)/n
 \]
-with spacing $h$.
+on $[a,b]$?
 }
 }
 \pause
 
-If $x=a+th$. Then
+Write $x=a+th$ with $0\le t\le n$. Then
 \[
 x-x_i=(a+th)-(a+ih)=h(t-i).
 \]
@@ -611,14 +611,14 @@ Therefore,
 =
 \prod_{i=0}^n h(t-i)
 =
-h^{n+1}\underbrace{\prod_{i=0}^n (t-i)}_{\text{grows like }n!}.
+h^{n+1}\prod_{i=0}^n(t-i).
 \]
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Product Term}
 
 \begin{block}{Theorem: Bounding Lemma}
-Suppose $x_i$ are equispaced in $[a,b]$ for $i=0,\dots,n$.  Then
+Let $x_i=a+ih$, $h=(b-a)/n$, $n\ge1$. For every $x\in[a,b]$,
 \begin{equation*}
   \prod_{i=0}^n |x-x_i| \leq \frac{h^{n+1}}{4} n!
 \end{equation*}
@@ -626,9 +626,9 @@ Suppose $x_i$ are equispaced in $[a,b]$ for $i=0,\dots,n$.  Then
 Proof in the book NMC 7th page 182.\\[2mm]
 
 \keyidea{
-    The error terms has factorial in the numerator and denominator which wind up canceling
+    Taking absolute values and using $n!/(n+1)!=1/(n+1)$ gives
     $$
-      e(x) = \frac{f^{(n+1)}(c)}{(n+1)!}  \prod_{i=0}^{n}(x-x_i) \le \frac{f^{(n+1)}(c)h^{n+1}}{4}  \frac{n!}{(n+1)!} =\frac{f^{(n+1)}(c)h^{n+1}}{4(n+1)} 
+      |e(x)|\le \frac{|f^{(n+1)}(c)|}{(n+1)!}\frac{h^{n+1}n!}{4}=\frac{|f^{(n+1)}(c)|h^{n+1}}{4(n+1)}.
     $$
 }
 
@@ -639,34 +639,34 @@ Proof in the book NMC 7th page 182.\\[2mm]
 \begin{frame}{Analysis of Interpolation Error: Equispaced Points}
 
 \begin{block}{Error Bound}
-Assuming interpolation points $x_i$ are equispaced: 
+For equally spaced nodes and $x\in[a,b]$,
 $$
-e(x) \le \frac{f^{(n+1)}(c)h^{n+1}}{4(n+1)} 
+|e(x)|\le \frac{|f^{(n+1)}(c)|h^{n+1}}{4(n+1)}.
 $$
 \end{block}
 
 \begin{block}{Theorem: Interpolation Error II}
-Let $|f^{(n+1)}(x)|\leq M$, then with the above,
+Let $M_{n+1}=\max_{t\in[a,b]}|f^{(n+1)}(t)|$. Then
 \begin{equation*}
-  |e(x)|=|f(x) - p_n(x)| \leq \frac{M h^{n+1}}{4(n+1)}
+  |e(x)|=|f(x)-p_n(x)|\le \frac{M_{n+1}h^{n+1}}{4(n+1)}.
 \end{equation*}
 \end{block}
-What is $\lim_{h\rightarrow0} \frac{M h^{n+1}}{4(n+1)}$?
+As $n$ increases, $h=(b-a)/n$ shrinks. What happens to $M_{n+1}$?
 \end{frame}
 
 \begin{frame}{The Takeaway} 
 \begin{block}{}
-The error for interpolation with $n+1$ nodes can be estimated with 
-    $$|e_n (x)| = |f(x) - p_n(x)| \leq \frac{M h^{n+1}}{4(n+1)},$$
-where  $|f^{(n+1)}(x)|\leq M$. 
+For $n+1$ equally spaced nodes on $[a,b]$,
+    $$|f(x)-p_n(x)|\le \frac{M_{n+1}h^{n+1}}{4(n+1)},$$
+where $M_{n+1}=\max_{t\in[a,b]} |f^{(n+1)}(t)|$ and $h=(b-a)/n$.
 \end{block}
 \vspace{5mm}
 \begin{itemize}
-    \item If a function $f(x)$ can be turned into 0 with enough derivatives, then it can be perfectly represented by polynomial interpolation (zero error).\\[3mm]
+    \item If $f$ is a polynomial of degree at most $n$, then $M_{n+1}=0$ and interpolation is exact.\\[2mm]
 
-    \item If a function's upper bound gets larger with each derivative, then there is no guarantee on the polynomial error will decrease with $n$.\\[3mm]
+    \item If the bound tends to zero, the maximum error does too.\\[2mm]
 
-    \item Runge function is hard to interpolate because the $max(f^{(n)})$ gets larger with respect to $n$
+    \item If the bound grows, we need more information to decide what the actual error does.
     
 \end{itemize}  
 \end{frame}
@@ -684,7 +684,7 @@ where  $|f^{(n+1)}(x)|\leq M$.
         y''' &= -\cos x\\
         y^{(4)} &= \sin x
     \end{align*}
-    \item The derivatives are always \textbf{bounded} between $1$ and $-1$
+    \item Every derivative has magnitude at most $1$, so the bound tends to zero.
 \end{itemize}
 }
 {
@@ -693,20 +693,20 @@ where  $|f^{(n+1)}(x)|\leq M$.
 \end{frame}
 
 \begin{frame}{Runge's Function}
-\question{Why was interpolation so bad for $y=\frac{1}{1+x^2}$?}
+\question{Why does the same argument fail for $f(x)=1/(1+25x^2)$?}
 \cols{
 \begin{itemize}
-    \item The issue is \textbf{not the function values} --- it is the \textbf{derivatives}
+    \item The function is bounded by $1$, but its derivatives grow rapidly.
 
-    \item Higher derivatives become \textbf{very large} near the endpoints
+    \item At the center, for example,
 
-    \item So the constant $M$ in the error bound
+    we have
     \[
-    |f^{(n+1)}(x)| \leq M
+    f^{(2k)}(0)=(-25)^k(2k)!.
     \]
-    is \textbf{large}
+    So $M_{2k}\ge 25^k(2k)!$.
 
-    \item Even if $h$ is small, a large $M$ $\Rightarrow$ large error
+    \item The bound cannot guarantee small error. The plot shows oscillations near the ends.
 \end{itemize}
 }
 {
@@ -714,7 +714,7 @@ where  $|f^{(n+1)}(x)|\leq M$.
 }    
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Chebychev Nodes}
+\sectionframe{Chebyshev Nodes}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Issue at the Endpoints}
@@ -742,68 +742,68 @@ In Runge's function, the worst error is observed near the endpoints.
 \begin{frame}{Fixes}
 We have two options:
 \begin{enumerate}
-  \item Move the nodes to the problematic areas 
-  \item Restrict the maximum order of the polynomial (splines)
+  \item Cluster nodes near the endpoints.
+  \item Use splines: join low-degree polynomials smoothly across subintervals.
 \end{enumerate}
 
 \bigskip
 \bigskip
 
 Option \#1: Cluster the nodes towards the endpoints
-\begin{block}{Chebychev Nodes in $[-1,1]$}    
+\begin{block}{Chebyshev Nodes in $[-1,1]$}    
 \begin{equation*}
-  x_i = \cos\left(\pi \frac{2i+1}{2n+2}\right), \quad i=0,\dots,n
+  t_i=\cos\left(\frac{(2i+1)\pi}{2(n+1)}\right),\quad i=0,\ldots,n
 \end{equation*}
 \end{block}
 \bigskip
-Option \#2: Piecewise polynomials... we discuss later
+Option \#2: We will study piecewise polynomials later.
 \end{frame}
 
 
 
 
-\begin{frame}{Chebychev Nodes}
+\begin{frame}{Chebyshev Nodes}
 \begin{center}
     \includegraphics[scale=1.2]{figs/Chebyshev-nodes-proj.png}
 \end{center}
 \begin{itemize}
-\item Nodes from equidistant points on a circle are projected down to the $x$-axis
+\item Project points at equally spaced angles on the upper unit semicircle onto the $x$-axis.
 \end{itemize}
 \end{frame}
 
 \begin{frame}
-\frametitle{Chebychev Nodes}
+\frametitle{Chebyshev Nodes}
 \begin{equation*}
   \includegraphics[scale=0.35]{./figs/chebychev}
 \end{equation*}
 \begin{block}{Key Idea}
 \begin{itemize}
-    \item With equispaced interpolation, the error is the worst at the endpoints.
-    \item Chebyshev lets us systematically create nodes clustered at the endpoints.
+    \item For Runge's function with equispaced nodes, errors peak near the endpoints, not at them.
+    \item Chebyshev nodes cluster near both ends.
 \end{itemize}
 \end{block}
 \end{frame}
 
 \begin{frame}
-\frametitle{Chebychev Nodes}
-High degree polynomials using equispaced points suffer from many oscillations
+\frametitle{Chebyshev Nodes}
+High-degree interpolants on equally spaced nodes can oscillate near the ends.
 \begin{equation*}
   \includegraphics[height=4cm]{./figs/cheb-n4}
 \end{equation*} 
 
-\method{Chebychev Sampling}{Interval $[a,b]$, number of points $n+1$}{Set of points $(x_i)$ on $[a,b]$ clustered at endpoints}{Clustering at the ends reduces the error of interpolation}
+\method{Chebyshev Sampling}{Nodes $t_i$ on $[-1,1]$ and target interval $[a,b]$}{Nodes $x_i$ on $[a,b]$}{Map each node by $x_i=\frac{a+b}{2}+\frac{b-a}{2}t_i$.}
 \end{frame}
 
-\begin{frame}{Is Chebychev the solution?}
+\begin{frame}{Do Chebyshev Nodes Help?}
 \begin{equation*}
   \includegraphics[height=4cm]{./figs/cheb-n4} 
   \includegraphics[height=4cm]{./figs/cheb-n8} 
 \end{equation*} 
     \begin{itemize}
-    \item The figures above shows interpolation with $n=4$ and $n=8$. 
+    \item Compare $n=4$ (left) with $n=8$ (right).
     \question{
-        Will Chebychev get better as $n$ increases?\\ 
-        Or will it encounter trouble like equispaced interpolation? 
+        For Runge's function, will the maximum error decrease as $n$ increases?\\
+        How does this compare with equally spaced nodes?
     }
     \onslide<2>{
         \item Homework!
