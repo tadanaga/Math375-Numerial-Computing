@@ -15,7 +15,7 @@
 
 % -------------------------------------------------
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item How do you measure the cost of an algorithm?
     \item How and why do you benchmark code?
@@ -31,7 +31,7 @@ We will answer these questions:\\[3mm]
 %----------------------------------------------------
 
 \begin{frame}{BLAS}
-\textbf{Basic Linear Algebra Subprograms} (BLAS) interface introduced APIs for common linear algebra tasks:
+The \textbf{Basic Linear Algebra Subprograms} (BLAS) group common operations into three levels:
   \begin{itemize}
   \item Level 1: vector operations (dot products, vector norms, etc) e.g.
     \[
@@ -40,7 +40,7 @@ We will answer these questions:\\[3mm]
 
   \item Level 2: matrix-vector operations, e.g.
     \[
-    y \leftarrow \alpha A x +  B y
+        y \leftarrow \alpha A x + \beta y
     \]
 
   \item Level 3: matrix-matrix operations, e.g.
@@ -48,14 +48,14 @@ We will answer these questions:\\[3mm]
     C \leftarrow \alpha A B +  \beta C
     \]
   \end{itemize}
-BLAS is highly optimized. Almost everywhere software runs some version of BLAS under the hood.
+Many numerical libraries use optimized BLAS implementations.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{FLOPs}
 \define{FLOP}{
 \begin{itemize}
-    \item Adding, subtracting, multiplying, and dividing two floats is called a \textbf{floating point operation} (FLOP) 
+    \item Each floating-point addition, subtraction, multiplication or division counts as one \textbf{FLOP}.
     \item The plural will be abbreviated as FLOPs 
 \end{itemize}
 }
@@ -70,7 +70,7 @@ BLAS is highly optimized. Almost everywhere software runs some version of BLAS u
         \end{align*}
     \begin{itemize}
     \item 3 multiplications, 1 addition, 1 subtraction
-    \item Evaluating $p(x)$ costs 5 FLOPs
+    \item Evaluating $p(t)$ as written costs 5 FLOPs.
     \end{itemize}
 \end{itemize}
 \end{frame}
@@ -80,7 +80,7 @@ BLAS is highly optimized. Almost everywhere software runs some version of BLAS u
 \begin{example}
     How many FLOPs are required to compute the inner product 
         $$ u^T v $$
-    of vectors of length $n$? What is operation count in Big-O notation? 
+of vectors of length $n$? What is the cost in Big-O notation?
 \end{example}
 
 \begin{itemize}
@@ -91,7 +91,7 @@ BLAS is highly optimized. Almost everywhere software runs some version of BLAS u
   \end{align*}
   \item $n$ multiplies
   \item $n-1$ additions
-  \item There is exactly $2n-1$ FLOPs 
+  \item There are exactly $2n-1$ FLOPs.
   \item Cost is $\mO(n)$ FLOPs
 \end{itemize}
 \end{frame}
@@ -102,15 +102,16 @@ BLAS is highly optimized. Almost everywhere software runs some version of BLAS u
 \begin{example}
     How many FLOPs are required to compute the matrix-vector product
         $$ v = Au$$
-    in Big-O notation?
+for a dense $n\times n$ matrix $A$?
 \end{example}
 
 \begin{itemize}
     \item The algorithm is
 \begin{lstlisting}[mathescape]
+$v \leftarrow \mathbf{0}$  % length n
 for $i=1,\dots,n$
    for $j=1,\dots,n$
-      v(i) $\leftarrow$  v(i) +  a(i,j)*u(j)  % executed n^2 times
+      v(i) $\leftarrow$  v(i) +  A(i,j)*u(j)  % executed n^2 times
    end
 end
 \end{lstlisting}
@@ -123,11 +124,12 @@ end
 \begin{example}
     How many FLOPs are required to compute the matrix-matrix product 
         $$C = AB$$
-    in Big-O notation? (Assume we are using standard algorithm)
+for two dense $n\times n$ matrices using the standard algorithm?
 \end{example}
 \begin{itemize}
 \item The algorithm is
 \begin{lstlisting}[mathescape]
+$C \leftarrow \mathbf{0}$  % n by n
 for $j=1,\dots,n$
    for $i=1,\dots,n$
       for $k=1,\dots,n$
@@ -141,6 +143,23 @@ end
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Why Do the FLOP Counts Differ?}
+\question{An inner product costs $2n-1$ FLOPs. Why did our loops count $2n$?}
+\onslide<2->{
+Starting the sum at zero adds the first product to zero.
+Starting with $u_1v_1$ saves one addition per inner product.
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lcc}
+Product & Start with first term & Start at zero\\ \hline
+$u^Tv$ & $2n-1$ & $2n$\\
+$Au$ & $2n^2-n$ & $2n^2$\\
+$AB$ & $2n^3-n^2$ & $2n^3$
+\end{tabular}
+\end{center}
+\keyidea{The exact count depends on the algorithm. Both versions have the same order of growth.}}
+\end{frame}
+
 \begin{frame}[shrink]{The Order of Computation Matters}
 
 \begin{example}
@@ -187,7 +206,7 @@ but their computational costs are very different.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Why do we time our code?}
 
-    \textbf{Benchmarking code} refers to calculating the wallclock runtime of your code from beginning to end.\\[5mm]
+Benchmarking measures how long a piece of code takes to run.\\[5mm]
 
     Reasons:\\[3mm]
     \begin{itemize}
@@ -201,7 +220,7 @@ but their computational costs are very different.
 
 \begin{frame}[fragile]{Tic-Toc}
     \begin{itemize}
-        \item Matlab provides \texttt{tic} and \texttt{toc} commands to measure elapsed time.
+        \item MATLAB provides \texttt{tic} and \texttt{toc} commands to measure elapsed time.
         \item Basic usage:
 \begin{lstlisting}[mathescape]
 tic
@@ -213,7 +232,7 @@ toc
 
 \vspace{3mm}
 
-\textbf{Example:}
+\begin{example}
 \begin{lstlisting}[mathescape]
 A = rand(1000,1000);
 x = rand(1000,1);
@@ -222,13 +241,14 @@ y = A*x;
 elapsed_time = toc;
 fprintf('Elapsed time: %f seconds\n', elapsed_time);
 \end{lstlisting}
+\end{example}
 \end{frame}
 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}[fragile]{Timing $u'v$ in Matlab}
+\begin{frame}[fragile]{Timing $u'v$ in MATLAB}
 \begin{lstlisting}
 n = 1000; % size of vectors
 u = rand(n,1);
@@ -258,8 +278,8 @@ avg_time = toc/10; % average result
    \vspace{-7pt}
 \begin{itemize}
     \item Plot runtime on log-log scale 
-    \item Runtime plots rarely look perfect due to \textbf{randomness}
-    \item Ten trials is \textit{not enough!}
+    \item Timings vary with system load and memory access.
+    \item Repeat the experiment to see how stable the estimates are.
 \end{itemize}
 \end{frame}
 
@@ -278,7 +298,7 @@ avg_time = toc/10; % average result
             \Delta x = 4\\
             \Delta y = 4
         \end{align*}
-    \item Slope $m = \frac{\Delta y}{\Delta x}=1$ which means cost is $\mO(n)$
+    \item A slope near $1$ suggests roughly linear runtime over this range.
 \end{itemize}
 \end{frame}
 
@@ -298,9 +318,9 @@ avg_time = toc/10; % average result
     \vspace{3mm}
     \begin{block}{Optional}
     \begin{itemize}
-        \item Vectorize your code: Matlab favors vectorized code over for-loops.\\[3mm]
-        \item Profiling: Use Matlab's \texttt{profile} command for detailed performance analysis. It is useful for spotting bottle necks.\\[3mm]
-        \item Alerts: You can program Matlab to play a sound or send an email when it is finished.
+        \item Vectorize your code: MATLAB favors vectorized code over for-loops.\\[3mm]
+        \item Profiling: Use MATLAB's \texttt{profile} command for detailed performance analysis. It is useful for spotting bottlenecks.\\[3mm]
+        \item Alerts: You can program MATLAB to play a sound or send an email when it is finished.
     \end{itemize}
     \end{block}
 \end{frame}
@@ -375,7 +395,7 @@ avg_time = toc/10; % average result
 \onslide<1->{
 
 \define{Diagonal Matrix}{
-A matrix $A$ is \textbf{diagonal} if $a_{ij}=0$ for all $i\neq j$. 
+A matrix $A$ is \textbf{diagonal} if $a_{ij}=0$ for all $i\neq j$.  For a unique solution, assume $a_{ii}\ne 0$ for every $i$.
 }
 Suppose you wish to solve $Ax=b$, where
 \begin{equation*}
@@ -415,7 +435,7 @@ for $i=1\ldots n$
 end                         
 \end{lstlisting}
 
-\method{Diagonal Solve}{Diagonal matrix $A$, right hand side $b$}{
+\method{Diagonal Solve}{Nonsingular diagonal $A$, right-hand side $b$}{
 Solution to $Ax=b$
 }{
 Take advantage of the structure of $A$
@@ -437,8 +457,8 @@ end
 
 \keyidea{
 \begin{itemize}
-    \item Solving $Ax=b$ costs only $\mO(n)$ FLOPs
-    \item $\mO(n)$ cost is considered to be \textit{very fast}
+    \item Each of the $n$ components requires one division.
+    \item Total: $n$ FLOPs, or $\mO(n)$.
 \end{itemize}
 }
 
@@ -467,7 +487,7 @@ and
         \end{bmatrix}
 \end{equation*}
 
-The triangular systems
+With nonzero diagonal entries, the systems
 \begin{equation*}
     Ly = b \ \ \ \ \ \ \ \ \ Ux = c
 \end{equation*}
@@ -552,7 +572,7 @@ end
 \end{lstlisting}
 
 \method{Backward substitution}
-{Upper triangular $U$, right-hand side $b$}
+{Nonsingular upper triangular $U$, right-hand side $b$}
 {Solution to $Ux=b$}
 {Solve backwards $x_n$, $x_{n-1}$, $\ldots$, $x_1$ for max efficiency}
 \end{frame}
@@ -586,7 +606,7 @@ end
 \item Solve in forward order 
 \begin{align*}
       x_1 &= \frac{8}{4} = 2
-    & x_2 &= \frac{1}{3} \left( -1 + 2 x_3 \right) = \frac{3}{3} = 1
+    & x_2 &= \frac{1}{3} \left( -1 + 2 x_1 \right) = \frac{3}{3} = 1
     \\
     & &  x_3 &= \frac{9+2x_1-x_2}{2}=6.
 \end{align*}
@@ -614,7 +634,7 @@ end
 \end{lstlisting}
 
 \method{Forward substitution}
-{Lower triangular $L$, right-hand side $b$}
+{Nonsingular lower triangular $L$, right-hand side $b$}
 {Solution to $Lx=b$}
 {Solve in forward sequence $x_1$,$\ldots$,$x_n$ for max efficiency}
 
@@ -627,7 +647,7 @@ Forward and backward substitution are \textbf{triangular solves}.
 \begin{frame}{Operation-Counting Formula}
 
 {
-\question{How expensive is to perform triangular solves for a matrix of size $n$?}
+\question{How many FLOPs does a triangular solve of size $n$ require?}
 }
 
 
@@ -755,8 +775,8 @@ x_1
 A \textbf{tridiagonal} matrix has the form
 \begin{equation*}
 \begin{bmatrix}
-d_1 & c_1 &       &         &       &       &          &    \\
-a_1 & d_2 & c_2   &         &       &       &          &    \\
+d_1 & c_1 &       &         &       &       &          \\
+a_1 & d_2 & c_2   &         &       &       &          \\
      & \ddots & \ddots   & \ddots &       &          &    \\
      &       & a_{i-1} & d_i   & c_{i} &          &    \\
      &       &         & \ddots & \ddots & \ddots    &    \\
@@ -774,7 +794,7 @@ The empty entries denote zeros.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Review: Elementary Row Operations}
 
-The following operations preserve the solution set of $Ax=b$:
+Apply each operation to the entire augmented row of $[A\mid b]$ to preserve the solution set:
 
 \begin{itemize}
     \item Swap two rows:
@@ -842,33 +862,23 @@ upper bidiagonal system:
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Tridiagonal}
-\begin{equation*}
-\begin{bmatrix}
-d_1 & c_1 &       &         &       &       &          &    \\
-a_1 & d_2 & c_2   &         &       &       &          &    \\
-& a_2 & d_3   & c_3     &       &       &          &    \\
-&     & \ddots & \ddots   & \ddots &       &          &    \\
-&     &       & a_{i-1} & d_i   & c_{i} &          &    \\
-&     &       &         & \ddots & \ddots & \ddots    &    \\
-&     &       &         &       & \ddots & \ddots    & c_{n-1}   \\
-&     &       &         &       &       & a_{n-1}  & d_n   \\
-\end{bmatrix}
-\end{equation*}
-Start forward elimination (without pivoting)
-\begin{enumerate}
-  \item subtract $a_1/d_1$ times row 1 from row 2
-  \item this eliminates $a_1$, changes $d_2$ and does not touch $c_2$
-  \item continuing:
-\begin{equation*}
-  d_{i} = d_{i} - \left(\frac{a_{i-1}}{d_{i-1}} c_{i-1}\right)
-\end{equation*}
-for $i=2\dots n$
-\end{enumerate}
+\begin{frame}{Tridiagonal Systems}{Forward Elimination}
+\question{How does eliminating $a_{i-1}$ change row $i$?}
+Start with $\widetilde d_1=d_1$ and $\widetilde b_1=b_1$.
+For $i=2,\ldots,n$, use the updated previous row:
+\[
+q_i=\frac{a_{i-1}}{\widetilde d_{i-1}},
+\qquad R_i\leftarrow R_i-q_iR_{i-1}.
+\]
+\begin{align*}
+\widetilde d_i &= d_i-q_i c_{i-1},\\
+\widetilde b_i &= b_i-q_i\widetilde b_{i-1}.
+\end{align*}
+\keyidea{The superdiagonal stays unchanged. This algorithm assumes all pivots $\widetilde d_i$ are nonzero.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Tridiagonal}
+\begin{frame}{Tridiagonal Systems}{Backward Substitution}
 \begin{equation*}
   \begin{bmatrix}
 {d}_1 & c_1 &       &         &       &       &          &    \\
@@ -881,7 +891,7 @@ for $i=2\dots n$
     &     &       &         &       &       & & {\tilde{d}}_n   \\
   \end{bmatrix}
 \end{equation*}
-This leaves an upper triangular (2-band).  With back substitution:
+The resulting system is upper bidiagonal. Solve from the bottom up:
 \begin{enumerate}
   \item $x_n = {\tilde{b}}_n/{\tilde{d}}_n$
   \item $x_{i} = (1/{\tilde{d}}_{i})({\tilde{b}}_{i} - c_{i}x_{i+1})$ for $i = n-1$ to 1
@@ -893,9 +903,9 @@ This leaves an upper triangular (2-band).  With back substitution:
 \begin{lstlisting}[mathescape,caption=Thomas Algorithm]
 input: $n, a, d, c, b$
 for $i=2$ to $n$
-   $xmult = a_{i-1}/d_{i-1}$
-   $d_i = d_i - xmult \cdot c_{i-1}$
-   $b_i = b_i - xmult \cdot b_{i-1}$
+   $q_i = a_{i-1}/d_{i-1}$
+   $d_i \leftarrow d_i - q_i c_{i-1}$
+   $b_i \leftarrow b_i - q_i b_{i-1}$
 end
 $x_{n} = b_{n}/d_{n}$
 for $i=n-1$ down to $1$
@@ -905,66 +915,61 @@ end
 
 \vspace{4mm}
 
-The algorithm to solve a tridiagonal system is also $\mO(n)$ - \emph{very fast!}
+The algorithm overwrites $d$ and $b$ with $\widetilde d$ and $\widetilde b$.
 
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% \begin{frame}{Cost of the Tridiagonal Solve}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Cost of the Tridiagonal Solve}
 
-% \question{
-% How many FLOPs does the Thomas algorithm require
-% for an $n\times n$ system?
-% }
+\question{
+How many FLOPs does the Thomas algorithm require
+for an $n\times n$ system?
+}
 
-% \begin{itemize}
-%     \item<2-> Each forward-elimination step computes
-%     \[
-%     \begin{aligned}
-%         q_i &= a_{i-1}/d_{i-1}
-%             && \text{1 FLOP},\\
-%         d_i &\leftarrow d_i-q_i c_{i-1}
-%             && \text{2 FLOPs},\\
-%         b_i &\leftarrow b_i-q_i b_{i-1}
-%             && \text{2 FLOPs}.
-%     \end{aligned}
-%     \]
-%     There are $n-1$ steps, giving $5(n-1)$ FLOPs.
+\begin{itemize}
+    \item<2-> Each forward-elimination step computes
+    \[
+    \begin{aligned}
+        q_i &= a_{i-1}/d_{i-1}
+            && \text{1 FLOP},\\
+        d_i &\leftarrow d_i-q_i c_{i-1}
+            && \text{2 FLOPs},\\
+        b_i &\leftarrow b_i-q_i b_{i-1}
+            && \text{2 FLOPs}.
+    \end{aligned}
+    \]
+    There are $n-1$ steps, giving $5(n-1)$ FLOPs.
 
-%     \vfill
+    \vfill
 
-%     \item<3-> The resulting system is upper bidiagonal.
-%     Backward substitution costs
-%     \[
-%         1+3(n-1)=3n-2 \text{ FLOPs}.
-%     \]
+    \item<3-> The resulting system is upper bidiagonal.
+    Backward substitution costs
+    \[
+        1+3(n-1)=3n-2 \text{ FLOPs}.
+    \]
 
-%     \item<4-> The total cost is
-%     \[
-%         \boxed{5(n-1)+(3n-2)=8n-7=\mO(n).}
-%     \]
-% \end{itemize}
+    \item<4-> The total cost is
+    \[
+        \boxed{5(n-1)+(3n-2)=8n-7=\mO(n).}
+    \]
+\end{itemize}
 
-% \end{frame}
-% \begin{frame}{General Banded System}
-% \define{Banded System}{
-% A $n\times n$ matrix is \textbf{banded} if it contain zero elements $a_{ij}=0$ for $|i-j|\geq k$.
-% }
-
-% \begin{itemize}
-%   \item Elements $a_{ij}$ with $i=j$ corresponds to the diagonal
-%   \item The integer $|i-j|$ corresponds to distance from diagonal
-%   \item \textbf{Bandwidth} $m = 2k-1$ = maximum width of nonzero elements  
-% \begin{center}
-% \pgfimage[width=0.4\textwidth]{./figs/band5} 
-% \end{center}
-%   \item Consider distance $k=3$ 
-%   \item The bandwidth is $m=2(3)-1=5$
-% \end{itemize}
-
-% \end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{frame}
+\begin{frame}{Banded Systems}
+\define{Bandwidth}{
+Suppose the nonzero entries lie within $p$ diagonals below
+and $q$ diagonals above the main diagonal. Counting the main
+diagonal, the band has width $m=p+q+1$.}
+\begin{example}
+\begin{itemize}
+\item Upper bidiagonal: $p=0$, $q=1$, so $m=2$.
+\item Tridiagonal: $p=q=1$, so $m=3$.
+\item Two diagonals on each side: $p=q=2$, so $m=5$.
+\end{itemize}
+\end{example}
+\end{frame}
 
 \begin{frame}{$m$-band Cost}
 \begin{tabular}{c c c}
@@ -973,13 +978,8 @@ The algorithm to solve a tridiagonal system is also $\mO(n)$ - \emph{very fast!}
 \pgfimage[width=0.3\textwidth]{./figs/band11b}\\
 $m=5$ & $m=11$ & $m=11$\\
 \end{tabular}
-
-\begin{block}{Cost for banded systems}
-\begin{itemize}
-    \item  If $A$ has bandwidth $m$, then solving $Ax=b$ cost $\mO(m^2n)$ FLOPs.\\
-    \item This information is not in your textbook.
-\end{itemize}
-\end{block}
+\keyidea{Elimination that exploits the band costs $\mO(m^2n)$ FLOPs.
+For fixed bandwidth $m$, the cost grows linearly with $n$.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
