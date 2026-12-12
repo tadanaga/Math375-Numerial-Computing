@@ -13,12 +13,12 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item What is \textbf{degree of precision}?
-    \item In what way are \textbf{Newton-Cotes methods} restrictive?
+    \item What does \textbf{degree of precision} measure?
+    \item What do we give up by fixing the Newton--Cotes nodes?
     \item What is the main idea behind \textbf{Gaussian quadrature}?
-    \item How does its \textbf{performance} compare?
+    \item How do we apply the two-point rule on an arbitrary interval?
 \end{itemize}
 \end{frame}
 
@@ -39,7 +39,7 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
 
 
 \question{
-    What is the degree of precision for the Newton-Cotes integration methods?
+    What is the degree of precision for the Newton--Cotes integration methods?
 }
 
 
@@ -59,20 +59,20 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
     \item The exact integral is 
 
         \begin{align*}
-            \int_1^3 2x+1\, dx = \left. x^2 + x\right|_1^3 = 8+2 = 10\\ 
+            \int_1^3 (2x+1)\,dx=\bigl[x^2+x\bigr]_1^3=12-2=10.
         \end{align*}
     \item The trapezoid approximation is 
         $$
-        \int_1^3 2x+1\, dx \approx \frac{f(3)+f(1)}{2}(3-1) = \frac{7+3}{2}(2) = 10
+        T=\frac{f(1)+f(3)}{2}(3-1)=\frac{3+7}{2}(2)=10.
         $$
 \end{itemize}
 
 \begin{block}{Note}
-    Degree of precision for Trapezoid method is $r=1$.
+    The rule is exact for every line, but for $x^2$ on $[0,1]$ it gives $1/2$ instead of $1/3$. Thus $r=1$.
 \end{block}
 \end{frame}
 
-\begin{frame}{Visual}
+\begin{frame}{Why the Trapezoidal Rule Is Exact for Lines}
 
 \begin{figure}
     \centering
@@ -82,11 +82,11 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
         xlabel={$x$}, ylabel={$y$},
         grid=major, 
         thick,
-        domain=0:2,
+        domain=1:3,
         samples=100,
     ]
         % Define and plot the function f(x) = sin(x)
-        \addplot[name path=func, color=blue, thick, domain=1:3] {2*x*+1};
+        \addplot[name path=func, color=blue, thick, domain=1:3] {2*x+1};
         % \addlegendentry{$f(x) = \sin(x)$};
     
         % Define the x-axis path from x=0 to x=1.5
@@ -99,7 +99,7 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
             draw=none
         ] fill between [
             of=func and xaxis,
-            soft clip={domain=-1:1},
+            soft clip={domain=1:3},
         ];
 
     \end{axis}
@@ -107,24 +107,24 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
 \end{figure}
     \begin{itemize}
         \item The integral $\int_1^3 (2x+1)\,dx$ is the area of a trapezoid
-        \item This is always true when integrating a linear function
+        \item The line through the two endpoints coincides with $f$ everywhere.
     \end{itemize}
-    \keyidea{Trapezoid Method has \textbf{no error} for linear functions.}
+    \keyidea{For a linear function the interpolation error is zero, so the integration error is zero too.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Degree of Precision}{Newton-Cotes}
+\begin{frame}{Degree of Precision}{Newton--Cotes}
 
 \begin{itemize}
-    \item Recall that Newton-Cotes approximates $f(x)\approx p_n(x)$ and then integrates
+    \item With $n+1$ equally spaced nodes, integrate the interpolant $p_n$:
         $$I = \int_a^b f(x) \, dx \approx \int_a^b p_n(x)\, dx $$
         
-    \item If $f(x) = p_n(x)$, then there cannot be any error 
-        $$E = \int_a^b f(x) \, dx - \int_a^b p_n(x)\, dx = \int_a^b f(x)-p_n(x)\,dx = 0$$
+    \item If $f$ has degree at most $n$, uniqueness gives $p_n=f$. Thus
+        $$E=\int_a^b \bigl(f(x)-p_n(x)\bigr)\,dx=0.$$
 
-    \item Therefore 
+    \item Can the integral be exact even when $p_n\ne f$?
 
     \begin{block}{Note}
-        A Newton-Cotes method of degree $n$ has a degree of precision of \underline{at least $n$}, \textit{and sometimes higher}.        
+        A Newton--Cotes rule with $n+1$ nodes has precision \textbf{at least $n$}.
     \end{block}
     
 \end{itemize}
@@ -170,13 +170,13 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
     $$
     \item If we apply it to $f(x)=x^2+1$ then we get 
     $$
-        \int_{-1}^1 f(x)\,dx \approx  \frac{1}{3}(2+4+2)=\frac{8}{3}    $$
+        Q=\frac13(2+4+2)=\frac83=\int_{-1}^1(x^2+1)\,dx. $$
     \item This is \textbf{exact}!
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Degree of Precision for Simpson's}
+\begin{frame}{Why Is Simpson's Rule Exact for Cubics?}
 
     \cols{
         \centering
@@ -208,7 +208,7 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
 
     \end{axis}
     \end{tikzpicture}\\
-    $\int_{-1}^{1} x(x-0.5)(x+0.5)+3\,dx$
+    $f(x)=2x^3-\tfrac12x^2-\tfrac14x+3$
     
     }{
     \centering
@@ -243,19 +243,20 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
         % \addplot[mark=*, only marks, color=red] coordinates {(0, 0) (1.5, 1)};
     \end{axis}
     \end{tikzpicture}
-    $\int_{-1}^{1} p_2(x) \,dx$
+    $p_2(x)=-\tfrac12x^2+\tfrac74x+3$
     }
-    \vspace{5mm}
+    \vspace{1mm}
     \begin{itemize}
-        \item We know degree of precision is at least 2
+        \item Here $f(x)-p_2(x)=2(x^3-x)$ is odd. Its integral is zero.
         \onslide<2->{
-            \item Actually, the degree of precision is 3 - Verify this for Homework! 
-            $$\int_{-1}^{1} x(x-0.5)(x+0.5)+3\,dx = \int_{-1}^{1} p_2(x) \,dx$$
+            \item Homework: verify that the same cancellation works for every cubic on $[-1,1]$, but Simpson's rule fails for $x^4$.
+            $$\int_{-1}^1 f(x)\,dx=\int_{-1}^1p_2(x)\,dx=\frac{17}{3}.$$
         }
     \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Derivatives in the Error Formulas}
+\begin{frame}{What the Composite Error Formulas Tell Us}
+For smooth $f$, let $E=I-Q$ and let $h$ be the node spacing.
 
 \begin{itemize}
     \item    Trapezoid   $-\frac{(b-a)h^2}{12}f''(\xi)$ 
@@ -279,7 +280,7 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
 
 \define{Quadrature}{
 \begin{itemize}
-    \item  \textbf{Numerical Quadratures} are integration rules that can be expressed as the  weighted sum
+    \item A \textbf{quadrature rule} approximates an integral by a weighted sum:
     $$\int_a^b f(x)\,dx  \approx  \sum_{i=0}^n w_i f(x_i) $$
   \item The $w_i$ are called \textbf{weights}, the $x_i$ are called \textbf{nodes}
 \end{itemize}
@@ -287,15 +288,16 @@ The \textbf{degree of precision} is the largest integer $r$ for which the rule i
 \vspace{5pt}
 
 \begin{itemize}
-  \item  Newton-Cotes rules are quadratures with \textbf{equispaced nodes}  
+  \item Closed Newton--Cotes rules include both endpoints:
         $$x_i = a+ih, \quad  h=(b-a)/n$$
-  \item Example: Simpson's Rule 
+  \item Simpson's rule on $[0,1]$ uses $x_0=0$, $x_1=1/2$, $x_2=1$:
 $$    \int_0^1 f(x)\,dx \approx \frac{1}{6} f(x_0) + \frac{2}{3}
     f(x_1) + \frac{1}{6}f(x_2)$$
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Newton-Cotes}
+\begin{frame}{Closed Newton--Cotes Rules}
+Here $h=(b-a)/n$, with $n=1,2,3,4$ respectively.
 
 \begin{itemize}
     \item Trapezoid       $$\frac{(b-a)}{2}\left[f(a) + f(b)\right]$$
@@ -306,7 +308,7 @@ $$    \int_0^1 f(x)\,dx \approx \frac{1}{6} f(x_0) + \frac{2}{3}
 \end{itemize}
 
     \begin{alertblock}{}
-    Newton-Cotes are a subclass of quadratures with \textbf{equispaced} nodes.
+    The nodes are equally spaced. What if we could move them?
     \end{alertblock}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -314,14 +316,14 @@ $$    \int_0^1 f(x)\,dx \approx \frac{1}{6} f(x_0) + \frac{2}{3}
 
 {
 \define{Degrees of Freedom}{
-The number of free parameters in a numerical method is called the \textbf{degrees of freedom}.
+Each parameter we can choose independently gives one \textbf{degree of freedom}.
 }}
 
 \question{
     How many degrees of freedom are there for a \emph{general} quadrature with $n+1$ nodes?
 }
 
-    $$\sum_{i=0}^n w_i f(x_i) = \underbrace{ \underbrace{w_0}_{free} f(\underbrace{x_0}_{free})  + \cdots + w_n f(x_n)}_{n+1 \;\text{terms}}$$
+    $$\sum_{i=0}^n w_i f(x_i) = \underbrace{ \underbrace{w_0}_{\text{free}} f(\underbrace{x_0}_{\text{free}})  + \cdots + w_n f(x_n)}_{n+1 \;\text{terms}}$$
 \begin{itemize} 
     \item $\mathbf{n+1}$ weights 
     \item $\mathbf{n+1}$ node locations
@@ -329,40 +331,40 @@ The number of free parameters in a numerical method is called the \textbf{degree
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Degrees of Freedom}{Newton-Cotes}
+\begin{frame}{Degrees of Freedom}{Newton--Cotes}
 
 \question{
-    How many free variables are there in a \emph{Newton-Cotes} quadrature with $n+1$ nodes?
+    If we fix $n+1$ equally spaced nodes including the endpoints, what can we still choose?
 }
 
-    $$\sum_{i=0}^n w_i f(x_i) = \underbrace{ \underbrace{w_0}_{free} f(\underbrace{x_0}_{fixed})  + \cdots + w_n f(x_n)}_{n+1 \;\text{terms}}$$
+    $$\sum_{i=0}^n w_i f(x_i) = \underbrace{ \underbrace{w_0}_{\text{free}} f(\underbrace{x_0}_{\text{fixed}})  + \cdots + w_n f(x_n)}_{n+1 \;\text{terms}}$$
 \begin{itemize}
     \item Node locations are \textit{not} free
     \item They must be located at $x_i = a+\frac{b-a}{n}i$
-    \item Newton-Cotes has only $\mathbf{n+1}$ free variables
+    \item Only the $n+1$ weights remain to be determined.
 
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Utilizing Extra Freedom}
 
-\begin{block}{Newton-Cotes vs. General Quadratures}
+\begin{block}{Newton--Cotes vs. General Quadratures}
 \begin{itemize}
-    \item Newton-Cotes: $n+1$ degrees of freedom 
+    \item Newton--Cotes: $n+1$ degrees of freedom 
     \item General quadratures: $2n+2$ degrees of freedom
 \end{itemize}
 \end{block}
 
 \question{
-    If we free up the location of the nodes, 
-    What can we do with the extra degrees of freedom?
+    If we can choose the node locations too,
+    what can we do with the extra degrees of freedom?
 }
 
 
 \begin{itemize}
-  \item We can add extra constraints. 
-  \item We can choose to optimize some quantity 
-  \item We can optimize a quadrature for \textbf{degree of precision}!
+  \item Ask the rule to integrate more monomials exactly.
+  \item Each monomial gives one equation for the nodes and weights.
+  \item How high a \textbf{degree of precision} can we reach?
 \end{itemize}
 \end{frame}
 
@@ -432,7 +434,7 @@ The number of free parameters in a numerical method is called the \textbf{degree
 \begin{frame}{Cubic Function}{Moving the Nodes}
   Consider
     \begin{equation*}
-      \int_{1}^{2} x^3 + 1\,dx = 4.75
+      \int_1^2(x^3+1)\,dx=4.75
     \end{equation*}
     \begin{columns}
       \begin{column}{0.45\textwidth}
@@ -574,7 +576,7 @@ The number of free parameters in a numerical method is called the \textbf{degree
 \begin{frame}{Cubic Function}{Moving the Nodes}
   Consider
     \begin{equation*}
-      \int_{1}^{2} x^3 + 1\,dx = 4.75
+      \int_1^2(x^3+1)\,dx=4.75
     \end{equation*}
     \begin{columns}
       \begin{column}{0.45\textwidth}
@@ -708,7 +710,7 @@ The number of free parameters in a numerical method is called the \textbf{degree
       \end{column}
     \end{columns}
 \begin{alertblock}{}
-    Yes! We can achieve zero error with a trapezoid! 
+    Yes! Integrating the line through two interior samples gives $4.75$. The errors above and below the curve cancel.
 \end{alertblock}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -719,14 +721,14 @@ The number of free parameters in a numerical method is called the \textbf{degree
 {The quadrature weights $w_i$ and nodes $x_i$ are chosen to optimize the degree of precision.}
 
 \begin{itemize}
-    \item Gaussian Quadrature chooses $w_i$ and $x_i$ so that there is no error for polynomials 
+    \item Choose nodes and weights that integrate the monomials
         \begin{align*}
-            p_1(x), p_2(x), \cdots, p_k(x)
+            1,\ x,\ x^2,\ \ldots,\ x^k
         \end{align*}
-        where $k$ is the highest possible degree
+        exactly, with $k$ as large as possible.
 \end{itemize}
 
-\keyidea{The idea of Gaussian quadrature is to use general node positions to make degree of precision as high as possible.}
+\keyidea{By linearity, matching these $k+1$ integrals gives exactness for every polynomial of degree at most $k$.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -755,24 +757,24 @@ The number of free parameters in a numerical method is called the \textbf{degree
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\begin{frame}{Gaussian Quadrature with $n=1$}
+\begin{frame}{Two-Point Gaussian Quadrature}
   \begin{itemize}
-    \item Consider the case of $n=1$ (2-points)
+    \item With indices $0$ and $1$ we have two nodes and four unknowns.
     \item Consider $[a,b] = [-1,1]$ for simplicity
 
     \bigskip
     \begin{block}{Goal}
-        Let $p_k(x)$ be an arbitrary polynomial of degree $k$.\\
+        Let $p_k$ be any polynomial of degree at most $k$.\\
         Choose $w_0$, $w_1$, $x_0$, $x_1$ so that
             \begin{equation*}
-              \int_{-1}^{1} p_k(x)\, dx \approx w_0 p_k(x_0) + w_1 p_k(x_1)
+              \int_{-1}^{1}p_k(x)\,dx=w_0p_k(x_0)+w_1p_k(x_1)
             \end{equation*}
-        has \emph{zero error} for $k$ as high as possible.
+        holds for the largest possible $k$.
     \end{block}
   \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Gaussian Quadrature with $n=1$}{Let's try $p_1(x)$}
+\begin{frame}{Two Nodes}{Can we integrate every line?}
 \begin{itemize}
     \item In general, $p_1(x) = ax + b$
     \item The exact integral is 
@@ -781,37 +783,37 @@ The number of free parameters in a numerical method is called the \textbf{degree
         \end{equation*}
     \item The quadrature is 
         \begin{align*}
-        \int_{-1}^{1} p_1(x)\, dx &= w_0 p_1(x_0) + w_1 p_1(x_1)\\
+        Q(p_1)&=w_0p_1(x_0)+w_1p_1(x_1)\\
                                   &= w_0 (a x_0 + b) + w_1 (a x_1 + b) \\
                                   & = (w_0  x_0 + w_1  x_1)a + (w_0+w_1) b \tag{**}
         \end{align*}
-    \question{Is it possible to choose $x_0$, $x_1$, $\omega_0$, $\omega_1$ so that $(*)=(**)?$}
-    \item<2> Yes, very easily. $\omega_0=1,\omega_1=1,x_0=x_1=0$
+    \question{Can we make $(*)$ and $(**)$ agree for every $a,b$?}
+    \item<2> Yes. Set $w_0=w_1=1$ and $x_0=-s$, $x_1=s$ for any $0\le s\le1$.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Exactness for Linear Functions}
 
-\begin{block}{Formula: $\omega_0=1,\omega_1=1,x_0=x_1=0$ }
+\begin{block}{What if $s=0$?}
 $$
     \int_{-1}^1 f(x)\,dx \approx f(0)+f(0) = 2f(0)
 $$   
-\textit{(Note: don't use this formula in practice.)}
+The two nodes coincide. This is the one-point midpoint rule.
 \end{block}
 \begin{itemize}
     \item The formula above has \textit{no error} whenever $f(x)$ is linear
     \item Demonstration: $f(x)=4x-3$
     $$
-        \text{approx. }\int_{-1}^1 (4x-3)\,dx \approx 2f(0)=-6
+        Q(f)=2f(0)=2(-3)=-6.
     $$
     $$
         \text{exact }\int_{-1}^1 (4x-3)\,dx = (2x^2-3x)|_{-1}^1=-6
     $$
-    \item<2> Let's move on to \textit{quadratics}
+    \item<2> For $x^2$, the midpoint gives $0$ instead of $2/3$. How far apart should the nodes be?
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Gaussian Quadrature with $n=1$}{Let's try $p_2(x)$}
+\begin{frame}{Two Nodes}{Can we integrate every quadratic?}
 \begin{itemize}
     \item Let  $p_2(x) = ax^2 + bx + c$
     \item The exact integral is 
@@ -820,19 +822,19 @@ $$
         \end{equation*}
     \item The quadrature is 
         \begin{align*}
-        \int_{-1}^{1} p_2(x)\, dx &= w_0 p_2(x_0) + w_1 p_2(x_1)\\
+        Q(p_2)&=w_0p_2(x_0)+w_1p_2(x_1)\\
                                   &= w_0 (a x_0^2 + bx_0 + c) + w_1 (a x_1^2 + bx_1 + c) \\
                                   & = (w_0  x_0^2 + w_1  x_1^2)a + (w_0x_0 +w_1x_1) b + (w_0 + w_1)c \tag{**} 
         \end{align*}
-    \question{Is it possible to choose $x_0$, $x_1$, $\omega_0$, $\omega_1$ so that $(*)=(**)?$}
-    \item<2> \textbf{YES!} \textbf{3 conditions} and \textbf{4 unknowns} $\implies$ infinite combinations
+    \question{With unit weights and nodes $\pm s$, what must $s$ be?}
+    \item<2> Match the $x^2$ moment: $2s^2=2/3$, so $s=1/\sqrt3$.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Degree of Precision for $n=1$}
+\begin{frame}{How Far Can Two Nodes Take Us?}
 
 \begin{block}{Goal}
-    Find the degree of precision for a simple quadrature of the form
+    Find the highest precision attainable with
         $$\int_{-1}^1 f(x)\,dx \approx w_0 f(x_0) + w_1 f(x_1) $$
     where the variables $w_0$, $w_1$, $x_0$, and $x_1$ are all free.
 \end{block}
@@ -844,7 +846,7 @@ $$
 \end{itemize}
 
 \question{
-Is it possible to integrate a cubic with just $I\approx w_0 f(x_0) + w_1 f(x_1)$ with \textit{no error?} 
+Can the same two nodes integrate \emph{every} cubic exactly?
 }
 
 \end{frame}
@@ -853,7 +855,7 @@ Is it possible to integrate a cubic with just $I\approx w_0 f(x_0) + w_1 f(x_1)$
 \begin{frame}{Derivation}{Part 1}
 \begin{block}{Goal}
 Find $w_0$, $w_1$, $x_0$, $x_1$ so that the approximation 
-$$\int_{-1}^1 f(x) \; \mathit{dx} \approx w_0 f(x_0) + w_1 f(x_1)$$
+$$\int_{-1}^1 f(x) \,dx \approx w_0 f(x_0) + w_1 f(x_1)$$
 is exact for any cubic function $f(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3$.
 
 \end{block}
@@ -861,7 +863,7 @@ is exact for any cubic function $f(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3$.
 \begin{itemize}
     \item Exact integral is
     \begin{align*}
-        I=\int_{-1}^1 f(x) \; \mathit{dx} &= \int_{-1}^1 \left( c_0 + c_1 x + c_2 x^2 + c_3 x^3 \right) \; \mathit{dx} \\
+        I=\int_{-1}^1 f(x) \,dx &= \int_{-1}^1 \left( c_0 + c_1 x + c_2 x^2 + c_3 x^3 \right) \,dx \\
         &= 2 c_0 + 0 c_1 + \frac{2}{3}c_2 + 0 c_3
     \end{align*}
     % \item The quadrature
@@ -881,12 +883,12 @@ is exact for any cubic function $f(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3$.
 \item Approximation
     {\small
     \begin{align*}
-        w_0 f(x_0) + w_1 f(x_1)&= w_0 \left(c_0 + c_1 x_0 + c_2 x_0^2 + c_3 x_0^3 \right) + w_1 \left(c_0 + c_1 x_1 + c_2 x_1^2 + c_3 x_1^3 \right) \\
-        &= c_0(w_0+w_1) + c_1 (w_0x_0 +w_1x_1)  + \cdots \\
-         & \hspace{5mm} c_2(w_0x_0^2+w_1x_1^2) + c_3(w_0 x_0^3 + w_1 x_1^3)  \tag{**} 
+        Q(f)&=w_0f(x_0)+w_1f(x_1)\\
+        &=c_0(w_0+w_1)+c_1(w_0x_0+w_1x_1)\\
+         &\quad+c_2(w_0x_0^2+w_1x_1^2)+c_3(w_0x_0^3+w_1x_1^3).\tag{**}
     \end{align*}
     }
-\item Next, force $(*)=(**)$
+\item Match coefficients in $(*)$ and $(**)$ for all $c_0,c_1,c_2,c_3$.
 
 
 \end{itemize}
@@ -901,14 +903,14 @@ is exact for any cubic function $f(x) = c_0 + c_1 x + c_2 x^2 + c_3 x^3$.
       w_0x_0^2 + w_1x_1^2  = \frac{2}{3} &\qquad&
       w_0x_0^3 + w_1x_1^3 =  0
     \end{eqnarray*}
-    \item Solving these equations with $x_0<x_1$ gives
+    \item Set $x_0=-s$, $x_1=s$ with equal weights. Both odd moments vanish; the other equations give
 \begin{eqnarray*}
-  w_0 = 1 \quad w_1 = 1 \quad x_0 = -\frac{\sqrt{3}}{3}
-         \quad x_1 = \frac{\sqrt{3}}{3}
+  w_0=w_1=1,\qquad 2s^2=\frac23
+         \quad\Longrightarrow\quad s=\frac1{\sqrt3}.
 \end{eqnarray*}
 \begin{block}{Two-Point Gaussian Quadrature Formula}
 \begin{eqnarray*}
-  \int_{-1}^1 f(x) \; \mathit{dx} \approx f\left(-\frac{\sqrt{3}}{3}
+  \int_{-1}^1 f(x) \,dx \approx f\left(-\frac{\sqrt{3}}{3}
   \right) + f\left(\frac{\sqrt{3}}{3} \right)
 \end{eqnarray*}
 \end{block}
@@ -944,22 +946,22 @@ Thus,
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Change of Variables}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Over general interval?}
+\begin{frame}{What Changes on a Different Interval?}
 \begin{alertblock}{Warning!}
 The quadrature     
 \begin{eqnarray*}
-  \int_{-1}^1 f(x) \; \mathit{dx} \approx f\left(-\frac{\sqrt{3}}{3}\right) + f\left(\frac{\sqrt{3}}{3} \right)
+  \int_{-1}^1 f(x) \,dx \approx f\left(-\frac{\sqrt{3}}{3}\right) + f\left(\frac{\sqrt{3}}{3} \right)
 \end{eqnarray*}
 is only valid when integrating from $-1$ to $1$. 
 \end{alertblock}
 \begin{itemize}
-  \item That means any we cannot use the formula for other interval
+  \item For $f(x)=1$ on $[-3,5]$, the unchanged rule gives the wrong width:
   $$
-    \int_{-3}^5 f(x)\,dx \not\approx  f\left(-\frac{\sqrt{3}}{3}\right) + f\left(\frac{\sqrt{3}}{3} \right)
+    \int_{-3}^5 1\,dx=8\ne 1+1=2.
   $$
-  \question{How can we utilize Gaussian quadrature when $[a,b]\ne[-1,1]$?}
+  \question{How should we transform both the nodes and the weights?}
   %   \begin{eqnarray*}
-  %     \int_{a}^b f(x) \; \mathit{dx} 
+  %     \int_{a}^b f(x) \,dx 
   %   \end{eqnarray*}
 
   % \item We can apply a \textbf{change of variables}. Let $ \displaystyle x  = \frac{b-a}{2}t+\frac{b+a}{2}$
@@ -972,14 +974,14 @@ is only valid when integrating from $-1$ to $1$.
     \item Suppose $X$ represents a number in the range $[0,1]$
 
 \question{
-Then what is the range of $Y$ in each of the following:
+What is the range of $Y$ in each case?
 \begin{itemize}
     \item $Y = 3X$
-    \item $Y = 4Y+1$
-    \item $Y=2Y-1$
+    \item $Y=4X+1$
+    \item $Y=2X-1$
 \end{itemize}
 }
-    \item The scale and shift $Y=\alpha X+\beta$ changes the range to 
+    \item For $\alpha>0$, the map $Y=\alpha X+\beta$ gives the range
     $$
         [\beta,\alpha+\beta]
     $$
@@ -991,7 +993,7 @@ Then what is the range of $Y$ in each of the following:
 \begin{frame}{Remapping the Interval}
 
 {
-\question{What linear change of variables $x(t)$ maps
+\question{What affine map $x(t)$ takes
 $-1 \le t \le 1$ to $1 \le x \le 5$ as shown?}
 }
 
@@ -1111,7 +1113,7 @@ moves two units in $x$. Therefore,
 
 \begin{frame}{Change of Variables in Integration}{General Form}
 \begin{block}{General Change of Variables}
-    Let $x = g(t)$ be an invertible function. Then 
+    For continuous $f$ and a continuously differentiable, strictly increasing change of variable $x=g(t)$ onto $[a,b]$,
         $$\int_a^b f(x)\,dx = \int_{g^{-1}(a)}^{g^{-1}(b)} f(g(t)) g'(t)\, dt$$
 \end{block}
 
@@ -1141,7 +1143,7 @@ Any integral over $[a,b]$ can be changed to an integral over $[-1,1]$
 \end{equation*}
 \end{block}
 
-\keyidea{Any integral can be remapped to $[-1,1]$ so you can always use the Two-point gauss formula}
+\keyidea{Map each node to $[a,b]$ and multiply each weight by the half-width $(b-a)/2$.}
 
 
 \end{frame}
@@ -1155,7 +1157,7 @@ Any integral over $[a,b]$ can be changed to an integral over $[-1,1]$
 
     \item Two-Point Gauss
     $$
-      \int_{-1}^1 f(x) \; \mathit{dx} \approx f\left(-\frac{\sqrt{3}}{3}\right) + f\left(\frac{\sqrt{3}}{3} \right)
+      \int_{-1}^1 f(x) \,dx \approx f\left(-\frac{\sqrt{3}}{3}\right) + f\left(\frac{\sqrt{3}}{3} \right)
     $$
     \item Change of variables
     \begin{equation*}
@@ -1179,28 +1181,28 @@ Any integral over $[a,b]$ can be changed to an integral over $[-1,1]$
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-{ \logo{}
+\begingroup\logo{}
 \begin{frame}{Example with Change of Interval}
 
 \begin{example}
 Approximate $\displaystyle \int_1^{2} (x^3 +1) ~dx$ using
-Gaussian quadrature with $n=1$. \\
+two-point Gaussian quadrature.
 \end{example}
 
    \begin{itemize}
    
       \item Apply the change of variables
         \begin{eqnarray*}
-          \int_1^{2} f(x) \; \mathit{dx} = \int_{-1}^1 f\left(\frac{(2-1)t+(2+1)}{2}\right) \;
-          \frac{2-1}{2} \; \mathit{dt}
+          \int_1^{2} f(x) \,dx = \int_{-1}^1 f\left(\frac{(2-1)t+(2+1)}{2}\right) \;
+          \frac{2-1}{2} \,dt
         \end{eqnarray*}
 
-     \item Therefore, we are looking for the integral of
+     \item Substituting $f(x)=x^3+1$ gives
         $$\frac{1}{2}\int_{-1}^1 f\left(\frac{t+3}{2}\right) dt = 
-        \frac{1}{2}\int_{-1}^1 \left(\frac{t+3}{2}\right)^3 + 1 ~dt
+        \frac12\int_{-1}^1\left[\left(\frac{t+3}{2}\right)^3+1\right]\,dt.
         $$
 
-     \item Using Gaussian quadrature, our numerical integration becomes:
+     \item Apply the two-point rule:
         $$\frac{1}{2}\left[
             \left(\frac{\sqrt{3}/3+3}{2}\right)^3 + 1
             + \left(\frac{-\sqrt{3}/3+3}{2}\right)^3 + 1
@@ -1210,7 +1212,7 @@ Gaussian quadrature with $n=1$. \\
 
    \end{itemize}
 \end{frame}
-}
+\endgroup
 
 \begin{frame}{Summary}
 \begin{itemize}
@@ -1228,10 +1230,10 @@ Gaussian quadrature with $n=1$. \\
 
     \item Two-Point Gaussian Quadrature 
     $$
-          \int_{-1}^1 f(x) \; \mathit{dx} \approx f\left(-\frac{\sqrt{3}}{3}\right) + f\left(\frac{\sqrt{3}}{3} \right)
+          \int_{-1}^1 f(x) \,dx \approx f\left(-\frac{\sqrt{3}}{3}\right) + f\left(\frac{\sqrt{3}}{3} \right)
     $$
 
-    \keyidea{Two-Point Newton-Cotes has degree of precision 1, while Two-Point Gauss has degree of precision 3.}
+    \keyidea{Two-Point Newton--Cotes has degree of precision 1, while Two-Point Gauss has degree of precision 3.}
 
 \end{itemize}
     
@@ -1242,7 +1244,7 @@ Gaussian quadrature with $n=1$. \\
 
 \begin{itemize}
 
-    \item General Gaussian Quadrature for $n+1$ points
+    \item General Gaussian quadrature with $m=n+1$ nodes
     \vfill 
     \item Composite Gaussian Quadrature
     \vfill 
