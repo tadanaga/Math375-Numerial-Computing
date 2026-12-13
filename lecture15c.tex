@@ -24,7 +24,8 @@ We will answer these questions:\\[3mm]
     
     \item How do the RK2 and RK4 methods compare to Euler's method in terms of accuracy? 
     
-    \item How do we choose the step size for Runge-Kutta methods?
+    \item When does a step size cause instability?
+    \item How do we turn a computed solution into an animation?
 \end{itemize}
 \end{frame}
 
@@ -32,188 +33,194 @@ We will answer these questions:\\[3mm]
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Higher Order ODEs}
+% \sectionframe{Higher Order ODEs}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Higher-Order ODEs}
-
-
-\begin{block}{Euler's Method}
-\textbf{Method:}
-$$
-    u_{i+1} = u_i+h\,f(t_i,u_i)
-$$
-\textbf{What it works for:}
-\begin{itemize}
-    \item $u'=f(t,u)$
-    \item $\textbf{u}'=\textbf{F}(t,\textbf{u})$
-\end{itemize}
-\end{block}
-
-\question{How does Euler's method work for a \textbf{second order differential equation}?
-    \begin{align*}    
-    \underbrace{u^{\prime}(t)}_{\text{1st order}} + 2\, u &= 6\\
-    \underbrace{2u^{\prime\prime}(t)}_{\text{2nd order}} - \, u^\prime(t) + 7 \, u(t) &= 0.
-    \end{align*}   
- }
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Higher-Order ODEs}
+% 
+% 
+% \begin{block}{Euler's Method}
+% \textbf{Method:}
+% $$
+%     u_{i+1} = u_i+h\,f(t_i,u_i)
+% $$
+% \textbf{What it works for:}
+% \begin{itemize}
+%     \item $u'=f(t,u)$
+%     \item $\textbf{u}'=\textbf{F}(t,\textbf{u})$
+% \end{itemize}
+% \end{block}
+% 
+% \question{How does Euler's method work for a \textbf{second order differential equation}?
+%     \begin{align*}    
+%     \underbrace{u^{\prime}(t)}_{\text{1st order}} + 2\, u &= 6\\
+%     \underbrace{2u^{\prime\prime}(t)}_{\text{2nd order}} - \, u^\prime(t) + 7 \, u(t) &= 0.
+%     \end{align*}   
+%  }
+% \end{frame}
 
 % -----------------
 
-\begin{frame}{Introducing New Variables}
-\begin{itemize}
-    \item Consider the 2nd-order ODE:
-    \[
-    u^{\prime\prime}(t) + a u^\prime(t) + b t u(t) = c.
-    \]
-
-    \item Introduce \textit{new} variables $y_1$ and $y_2$:
-    \[
-    \begin{cases}
-    y_1 = u(t), & \text{(the original function)}, \\
-    y_2 = u^\prime(t), & \text{(the first derivative of the original)}.
-    \end{cases}
-    \]
-
-    \item We may take the derivative of $y_1(t)$ and $y_2(t)$
-    \[
-    \begin{cases}
-    y'_1 = u'(t) \\
-    y'_2 = u^{''}(t) .
-    \end{cases}
-    \]
-\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Rewriting as a First-Order System}
-\begin{itemize}
-    \item Using the definitions \(y_1 = u\) and \(y_2 = u^\prime\), compute derivatives:
-    \[
-    \begin{cases}
-    y_1^\prime = u^\prime = y_2, \\
-    y_2^\prime = u^{\prime\prime}.
-    \end{cases}
-    \]
-
-    \item Substitute \(u^{\prime\prime}\) from the original ODE:
-    \[
-    u^{\prime\prime} = -a u^\prime - b t u + c \equiv y_2^{\prime}.
-    \]
-
-\onslide<2>{
-\begin{block}{Result}
-    Rewrite in terms of \(y_1\) and \(y_2\):
-    \[
-    \begin{cases}
-    y_1^\prime = y_2, \\
-    y_2^\prime = -a y_2 - b t y_1 + c
-    \end{cases} \;\Leftrightarrow\; 
-    \begin{cases}
-    y_1^\prime = f_1(t,y_1,y_2), \\
-    y_2^\prime = f_2(t,y_1,y_2)
-    \end{cases}
-    \]
-\end{block}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Introducing New Variables}
+% \begin{itemize}
+%     \item Consider the 2nd-order ODE:
+%     \[
+%     u^{\prime\prime}(t) + a u^\prime(t) + b t u(t) = c.
+%     \]
+% 
+%     \item Introduce \textit{new} variables $y_1$ and $y_2$:
+%     \[
+%     \begin{cases}
+%     y_1 = u(t), & \text{(the original function)}, \\
+%     y_2 = u^\prime(t), & \text{(the first derivative of the original)}.
+%     \end{cases}
+%     \]
+% 
+%     \item We may take the derivative of $y_1(t)$ and $y_2(t)$
+%     \[
+%     \begin{cases}
+%     y'_1 = u'(t) \\
+%     y'_2 = u^{''}(t) .
+%     \end{cases}
+%     \]
+% \end{itemize}
+% \end{frame}
 
 
-}
-
-
-
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Rewriting as a First-Order System}
+% \begin{itemize}
+%     \item Using the definitions \(y_1 = u\) and \(y_2 = u^\prime\), compute derivatives:
+%     \[
+%     \begin{cases}
+%     y_1^\prime = u^\prime = y_2, \\
+%     y_2^\prime = u^{\prime\prime}.
+%     \end{cases}
+%     \]
+% 
+%     \item Substitute \(u^{\prime\prime}\) from the original ODE:
+%     \[
+%     u^{\prime\prime} = -a u^\prime - b t u + c \equiv y_2^{\prime}.
+%     \]
+% 
+% \onslide<2>{
+% \begin{block}{Result}
+%     Rewrite in terms of \(y_1\) and \(y_2\):
+%     \[
+%     \begin{cases}
+%     y_1^\prime = y_2, \\
+%     y_2^\prime = -a y_2 - b t y_1 + c
+%     \end{cases} \;\Leftrightarrow\; 
+%     \begin{cases}
+%     y_1^\prime = f_1(t,y_1,y_2), \\
+%     y_2^\prime = f_2(t,y_1,y_2)
+%     \end{cases}
+%     \]
+% \end{block}
+% 
+% 
+% }
+% 
+% 
+% 
+% \end{itemize}
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Euler's Idea}
-
-\begin{block}{Original ODE}
-    $$
-    \begin{cases}
-    u^{''}- 2 u^\prime + 8 u  = 0, \quad t \in (0,T]\\
-    u(0) = A, u^\prime(0) = B
-    \end{cases}
-    $$
-\end{block}
-
-\begin{block}{New Equivalent System}
-    \[
-    \begin{cases}
-    y_1^\prime = y_2, \\
-    y_2^\prime = -8u+2u'=-8y_1+2y_2\\
-    y_1(0)=A,\;\; y_2(0)=B
-    \end{cases}
-    \]
-\end{block}
-
-Euler's Idea:
-\begin{itemize}
-    \item Euler's update does not directly apply to the second-order form
-    \item Rewrite the ODE as a first-order system 
-    \item Now apply Euler to approximate both components 
-    \item The solution to the original problem is $y_1(t) = u(t)$
-\end{itemize}
-    
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{General Theory}
-\begin{itemize}
-    \item Suppose the highest derivative is isolated:
-    \[u^{(n)}=g(t,u,u',\ldots,u^{(n-1)}).\]
-    \item Introduce $y_1=u$, $y_2=u'$, \ldots, $y_n=u^{(n-1)}$:
-    \[
-    \begin{cases}
-    y_1'=y_2,\\
-    y_2'=y_3,\\
-    \quad\vdots\\
-    y_n'=g(t,y_1,\ldots,y_n).
-    \end{cases}
-    \]
-    \item Initial conditions transfer as $y_j(0)=u^{(j-1)}(0)$.
-    \item Solve the system numerically; its first component approximates $u(t)$.
-\end{itemize}
-
-\keyidea{Euler's method can be applied to \textit{any} order ODE.}
-
-\end{frame}
-
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Euler's Idea}
+% 
+% \begin{block}{Original ODE}
+%     $$
+%     \begin{cases}
+%     u^{''}- 2 u^\prime + 8 u  = 0, \quad t \in (0,T]\\
+%     u(0) = A, u^\prime(0) = B
+%     \end{cases}
+%     $$
+% \end{block}
+% 
+% \begin{block}{New Equivalent System}
+%     \[
+%     \begin{cases}
+%     y_1^\prime = y_2, \\
+%     y_2^\prime = -8u+2u'=-8y_1+2y_2\\
+%     y_1(0)=A,\;\; y_2(0)=B
+%     \end{cases}
+%     \]
+% \end{block}
+% 
+% Euler's Idea:
+% \begin{itemize}
+%     \item Euler's update does not directly apply to the second-order form
+%     \item Rewrite the ODE as a first-order system 
+%     \item Now apply Euler to approximate both components 
+%     \item The solution to the original problem is $y_1(t) = u(t)$
+% \end{itemize}
+%     
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Example}
-\begin{example}
-Rewrite the IVP as a system of first order ODEs including the initial conditions
-\[
-\begin{cases}
-u^{'''} = (u^{''})^2 - u u^\prime + \sin t,\\
-u(0) = 1, u^\prime(0) = 0, u^{''}(0) = 2
-\end{cases}
-\]  
-\end{example}
-\begin{itemize}
-    \item Introduce new variables  $y_1 = u, y_2 = u^\prime, y_3 = u^{''}$
-    \item Take derivatives of $y_1$, $y_2$, and $y_3$
-    \item Write out the ODE system only in terms of $y_1$, $y_2$, and $y_3$
-        \[
-        \begin{cases}
-        y_1^\prime = y_2, \qquad y_1(0) = 1\\
-        y_2^\prime = y_3, \qquad y_2(0) = 0\\
-        y_3^\prime = y_3^2 - y_1 y_2 + \sin t, \qquad y_3(0) = 2
-        \end{cases}
-        \]
-\end{itemize}
-% Euler's method:
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{General Theory}
+% \begin{itemize}
+%     \item Suppose the highest derivative is isolated:
+%     \[u^{(n)}=g(t,u,u',\ldots,u^{(n-1)}).\]
+%     \item Introduce $y_1=u$, $y_2=u'$, \ldots, $y_n=u^{(n-1)}$:
+%     \[
+%     \begin{cases}
+%     y_1'=y_2,\\
+%     y_2'=y_3,\\
+%     \quad\vdots\\
+%     y_n'=g(t,y_1,\ldots,y_n).
+%     \end{cases}
+%     \]
+%     \item Initial conditions transfer as $y_j(0)=u^{(j-1)}(0)$.
+%     \item Solve the system numerically; its first component approximates $u(t)$.
+% \end{itemize}
+% 
+% \keyidea{Euler's method can be applied to \textit{any} order ODE.}
+% 
+% \end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Example}
+% \begin{example}
+% Rewrite the IVP as a system of first order ODEs including the initial conditions
 % \[
 % \begin{cases}
-% y_{1,i+1} = y_{1,i} + h y_{2,i}\\
-% y_{2,i+1} = y_{2,i} + h y_{3,i}\\
-% y_{3,i+1} = y_{3,i} + h(y_{3,i}^2 - y_{1,i} y_{2,i} + \sin t_i)
+% u^{'''} = (u^{''})^2 - u u^\prime + \sin t,\\
+% u(0) = 1, u^\prime(0) = 0, u^{''}(0) = 2
 % \end{cases}
-% \]
-\end{frame}
+% \]  
+% \end{example}
+% \begin{itemize}
+%     \item Introduce new variables  $y_1 = u, y_2 = u^\prime, y_3 = u^{''}$
+%     \item Take derivatives of $y_1$, $y_2$, and $y_3$
+%     \item Write out the ODE system only in terms of $y_1$, $y_2$, and $y_3$
+%         \[
+%         \begin{cases}
+%         y_1^\prime = y_2, \qquad y_1(0) = 1\\
+%         y_2^\prime = y_3, \qquad y_2(0) = 0\\
+%         y_3^\prime = y_3^2 - y_1 y_2 + \sin t, \qquad y_3(0) = 2
+%         \end{cases}
+%         \]
+% \end{itemize}
+% % Euler's method:
+% % \[
+% % \begin{cases}
+% % y_{1,i+1} = y_{1,i} + h y_{2,i}\\
+% % y_{2,i+1} = y_{2,i} + h y_{3,i}\\
+% % y_{3,i+1} = y_{3,i} + h(y_{3,i}^2 - y_{1,i} y_{2,i} + \sin t_i)
+% % \end{cases}
+% % \]
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Alternate Derivation to Euler's Method}
+% \sectionframe{Alternate Derivation to Euler's Method}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % \begin{frame}{Generalizing Euler's Method}
@@ -238,163 +245,169 @@ u(0) = 1, u^\prime(0) = 0, u^{''}(0) = 2
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Alternate Derivation of Euler's Method}{Part 1}
-\begin{itemize}
-    \item Consider the ODE:
-    \[
-    \frac{du}{dt} = f(t, u(t)).
-    \]
-    
-    \item Integrating both sides over one step gives:
-    \[
-    \int_{t_i}^{t_{i+1}} \frac{du}{dt} \, dt = \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt.
-    \]
-
-    \item Left side simplifies by the Fundamental Theorem of Calculus:
-    \[
-    u(t_{i+1}) - u(t_i) = \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt.
-    \]
-    \item Or rather
-    \[
-    u(t_{i+1}) = u(t_i) + \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt.
-    \]
-
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Alternate Derivation of Euler's Method}{Part 1}
+% \begin{itemize}
+%     \item Consider the ODE:
+%     \[
+%     \frac{du}{dt} = f(t, u(t)).
+%     \]
+%     
+%     \item Integrating both sides over one step gives:
+%     \[
+%     \int_{t_i}^{t_{i+1}} \frac{du}{dt} \, dt = \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt.
+%     \]
+% 
+%     \item Left side simplifies by the Fundamental Theorem of Calculus:
+%     \[
+%     u(t_{i+1}) - u(t_i) = \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt.
+%     \]
+%     \item Or rather
+%     \[
+%     u(t_{i+1}) = u(t_i) + \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt.
+%     \]
+% 
+% \end{itemize}
+% \end{frame}
 
 % =================
 
-\begin{frame}{Simple Riemann Sum}
-\begin{center}
-    
-  \begin{tikzpicture}[scale=0.5]
-    \begin{axis}[
-        width=10cm, height=6cm,
-        xlabel={$x$}, ylabel={$y$},
-        grid=major, 
-        thick,
-        domain=1:3,
-        samples=50,
-    ]
-    
-        % Define and plot the function f(x) = sin(x)
-        \addplot[name path=func, color=blue, thick, domain=0.25:3.25] {sin(deg(x))};
-        % \addlegendentry{$f(x) = \sin(x)$};
-    
-        % Define the x-axis path from x=0 to x=1.5
-        \addplot[name path=xaxis, draw=none, domain=0:1.5] {0};
-    
-        % Shade the area under the linear interpolant to illustrate the trapezoidal method
-        \addplot [
-            fill=blue!20,       % Fill color
-            fill opacity=0.5,    % Adjust opacity here
-            draw=none
-        ] coordinates {(0.5,0.47942554) (3,0.47942554) (3,0) (0.5,0.0)};
-    
-        % Plot the linear interpolant (straight line between x=0 and x=1.5)
-        \addplot[color=black, dashed, thick] coordinates {(0.5,0.47942554) (3,0.47942554)};
-        % \addlegendentry{$p_1(x)$};
-    
-        % Mark points x=0 and x=1.5 on the curve
-        \addplot[mark=*, only marks, color=red] coordinates {(0.5, 0.47942554)};
-    \end{axis}
-    \end{tikzpicture}
-    \begin{itemize}
-        \item The left-endpoint rule is 
-            \[
-            \int_a^b g(t) \, dt \approx (b-a) g(a).
-            \]
-        \item What if we applied this simple idea to $$u(t_{i+1}) = u(t_i) + \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt?$$
-    \end{itemize}
-\end{center}
-    
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Simple Riemann Sum}
+% \begin{center}
+%     
+%   \begin{tikzpicture}[scale=0.5]
+%     \begin{axis}[
+%         width=10cm, height=6cm,
+%         xlabel={$x$}, ylabel={$y$},
+%         grid=major, 
+%         thick,
+%         domain=1:3,
+%         samples=50,
+%     ]
+%     
+%         % Define and plot the function f(x) = sin(x)
+%         \addplot[name path=func, color=blue, thick, domain=0.25:3.25] {sin(deg(x))};
+%         % \addlegendentry{$f(x) = \sin(x)$};
+%     
+%         % Define the x-axis path from x=0 to x=1.5
+%         \addplot[name path=xaxis, draw=none, domain=0:1.5] {0};
+%     
+%         % Shade the area under the linear interpolant to illustrate the trapezoidal method
+%         \addplot [
+%             fill=blue!20,       % Fill color
+%             fill opacity=0.5,    % Adjust opacity here
+%             draw=none
+%         ] coordinates {(0.5,0.47942554) (3,0.47942554) (3,0) (0.5,0.0)};
+%     
+%         % Plot the linear interpolant (straight line between x=0 and x=1.5)
+%         \addplot[color=black, dashed, thick] coordinates {(0.5,0.47942554) (3,0.47942554)};
+%         % \addlegendentry{$p_1(x)$};
+%     
+%         % Mark points x=0 and x=1.5 on the curve
+%         \addplot[mark=*, only marks, color=red] coordinates {(0.5, 0.47942554)};
+%     \end{axis}
+%     \end{tikzpicture}
+%     \begin{itemize}
+%         \item The left-endpoint rule is 
+%             \[
+%             \int_a^b g(t) \, dt \approx (b-a) g(a).
+%             \]
+%         \item What if we applied this simple idea to $$u(t_{i+1}) = u(t_i) + \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt?$$
+%     \end{itemize}
+% \end{center}
+%     
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Alternate Derivation of Euler's Method}{Part 2}
-\begin{itemize}
-    \item The left-end Riemann sum says
-        \begin{align*}
-            u(t_{i+1}) &= u(t_i)+ \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt\\
-                      &\approx u(t_i) + (t_{i+1}-t_i)\, f(t_i, u(t_i))\\ 
-                      &= u(t_i) + h\,f(t_i, u(t_i)) 
-        \end{align*}
-        where \(h = t_{i+1} - t_i\).
-
-    \item We obtain Euler’s method:
-    \[
-    u_{i+1} = u_i + h f(t_i, u_i).
-    \]
-\end{itemize}
-\keyidea{
-Euler's method was obtained by doing a very simple quadrature. 
-}
-\question{What if we used better quadrature rules?}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Alternate Derivation of Euler's Method}{Part 2}
+% \begin{itemize}
+%     \item The left-end Riemann sum says
+%         \begin{align*}
+%             u(t_{i+1}) &= u(t_i)+ \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt\\
+%                       &\approx u(t_i) + (t_{i+1}-t_i)\, f(t_i, u(t_i))\\ 
+%                       &= u(t_i) + h\,f(t_i, u(t_i)) 
+%         \end{align*}
+%         where \(h = t_{i+1} - t_i\).
+% 
+%     \item We obtain Euler’s method:
+%     \[
+%     u_{i+1} = u_i + h f(t_i, u_i).
+%     \]
+% \end{itemize}
+% \keyidea{
+% Euler's method was obtained by doing a very simple quadrature. 
+% }
+% \question{What if we used better quadrature rules?}
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Runge-Kutta Methods}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Runge-Kutta Time Stepping}
+\begin{frame}{From Euler's Method to Runge--Kutta}
     \begin{itemize}
-        \item \textbf{Runge-Kutta} methods are derived by approximating the integral in 
+        \item Integrating $u'=f(t,u)$ over one step gives the exact relation
             $$
-            u(t_{i+1}) = u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt}_{\text{approximate}}
+            u(t_{i+1})=u(t_i)+\int_{t_i}^{t_{i+1}} f(t,u(t))\,dt.
             $$
-        and developing a time-stepping algorithm\\[3mm]
+        
 
-        \item \underline{Euler's method is a Runge-Kutta method} using the left-endpoint Riemann sum approximation
+        \item Euler uses just the left endpoint: $u_{i+1}=u_i+h f(t_i,u_i)$.
+    \item Runge--Kutta methods combine slopes evaluated at intermediate states.
     \end{itemize}
-    \method{Runge-Kutta}{Initial Value Problem, time discretization $h$}{Discrete solution $\textbf{u}$}{Approximate $\int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt$ with a quadrature}
+    \question{The trapezoidal rule uses both endpoints. How can we evaluate the slope at the end of a step we have yet to take?}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\begin{frame}{Moving Forward}
-
-\begin{itemize}
-    \item Euler's method is a byproduct of a very crude quadrature 
-        \begin{align*}
-        u(t_i+h) &= u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t,u(t))\,dt}_{\text{Riemann approximation}}\\        
-        u(t_i+h) &\approx u(t_i) + h\,f(t_i,u(t_i))\\            
-    \end{align*}
-\end{itemize}
-
-    \question{What happens when we do a more sophisticated quadrature?}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Moving Forward}
+% 
+% \begin{itemize}
+%     \item Euler's method is a byproduct of a very crude quadrature 
+%         \begin{align*}
+%         u(t_i+h) &= u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t,u(t))\,dt}_{\text{Riemann approximation}}\\        
+%         u(t_i+h) &\approx u(t_i) + h\,f(t_i,u(t_i))\\            
+%     \end{align*}
+% \end{itemize}
+% 
+%     \question{What happens when we do a more sophisticated quadrature?}
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Better Runge-Kutta Algorithms}
-
-\begin{block}{Idea}
-            $$
-            u(t_{i+1}) = u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt}_{\text{approximate}}\;
-            $$
-    
-\end{block}
-
-
-\begin{itemize}
-    \item Trapezoid Rule
-    $$
-    \int_a^b f(x) \,dx \approx (b-a) \left(\frac{f(a)+f(b)}{2}\right)
-    $$
-    \item Midpoint Rule
-    $$
-    \int_a^b f(x) \,dx \approx (b-a) f\left(\frac{a+b}{2}\right)
-    $$
-    \item Simpson's Rule
-    $$
-    \int_a^b f(x) \,dx \approx \frac{b-a}{6} \left(f(a)+4f\left(\frac{a+b}{2}\right)+f(b)\right)
-    $$
-\end{itemize}
-    
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Better Runge-Kutta Algorithms}
+% 
+% \begin{block}{Idea}
+%             $$
+%             u(t_{i+1}) = u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt}_{\text{approximate}}\;
+%             $$
+%     
+% \end{block}
+% 
+% 
+% \begin{itemize}
+%     \item Trapezoid Rule
+%     $$
+%     \int_a^b f(x) \,dx \approx (b-a) \left(\frac{f(a)+f(b)}{2}\right)
+%     $$
+%     \item Midpoint Rule
+%     $$
+%     \int_a^b f(x) \,dx \approx (b-a) f\left(\frac{a+b}{2}\right)
+%     $$
+%     \item Simpson's Rule
+%     $$
+%     \int_a^b f(x) \,dx \approx \frac{b-a}{6} \left(f(a)+4f\left(\frac{a+b}{2}\right)+f(b)\right)
+%     $$
+% \end{itemize}
+%     
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Two-Stage Runge-Kutta}
@@ -415,7 +428,7 @@ in the formula
 \begin{itemize}
     \item The approximate integral is 
     $$
-    \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt \approx (t_{i+1}-t_i) \left(\frac{f(t_i,u(t_i))+f(t_{i+1},u(t_{i+1}))}{2}\right)
+    \int_{t_i}^{t_{i+1}} f(t,u(t))\,dt\approx\frac h2\big[f(t_i,u(t_i))+f(t_{i+1},u(t_{i+1}))\big].
     $$
 \end{itemize}
 \end{frame}
@@ -428,11 +441,9 @@ in the formula
     \]
     \item This is an \textbf{implicit trapezoidal method}: the unknown $u_{i+1}$ appears on both sides.
 
-    \item Implicit methods are \textit{stable} but slightly difficult to use
-    \[
-    \underbrace{u_{i+1}}_{\text{future value}}=\underbrace{u_i+\frac{h}{2}(f(t_i,u_i)}_{\text{current value}}+\underbrace{f(t_i+h,u_{i+1})}_{\text{possibly nonlinear}})
-    \]
+    \item We may need to solve a nonlinear equation at every step.
 \end{itemize}
+\question{Could we predict the endpoint with a method we already know?}
 
 \end{frame}
 
@@ -452,67 +463,67 @@ in the formula
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Runge-Kutta with Trapezoid}{RK2 - Version a}
-\begin{itemize}
-   \item This algorithm is often expressed in two "stages"
-   \begin{align*}
-      \textbf{u}_{i+1} &= \textbf{u}_i + \frac{h}{2}(\underbrace{f(t_i, \textbf{u}_i)}_{\text{stage 1}} + \underbrace{f\left(t_{i}+h, \textbf{u}_i +  h f(t_i,\textbf{u}_i) \right)}_{\text{stage 2}} )
-   \end{align*}
-
-    \begin{block}{RK2a (a.k.a. Heun's method)}
-    \vspace{-12pt}
-    \begin{align*}
-    K_1 &= f(t_i,\textbf{u}_i)\\
-    K_2 &= f(t_i + h, \textbf{u}_i + h K_1)\\
-       \textbf{u}_{i+1} &= \textbf{u}_i + \frac{h}{2}(K_1 + K_2)
-    \end{align*}
-    \end{block}
-    \item This is version A because there is another two-stage method.
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Runge-Kutta with Trapezoid}{RK2 - Version a}
+% \begin{itemize}
+%    \item This algorithm is often expressed in two "stages"
+%    \begin{align*}
+%       \textbf{u}_{i+1} &= \textbf{u}_i + \frac{h}{2}(\underbrace{f(t_i, \textbf{u}_i)}_{\text{stage 1}} + \underbrace{f\left(t_{i}+h, \textbf{u}_i +  h f(t_i,\textbf{u}_i) \right)}_{\text{stage 2}} )
+%    \end{align*}
+% 
+%     \begin{block}{RK2a (a.k.a. Heun's method)}
+%     \vspace{-12pt}
+%     \begin{align*}
+%     K_1 &= f(t_i,\textbf{u}_i)\\
+%     K_2 &= f(t_i + h, \textbf{u}_i + h K_1)\\
+%        \textbf{u}_{i+1} &= \textbf{u}_i + \frac{h}{2}(K_1 + K_2)
+%     \end{align*}
+%     \end{block}
+%     \item This is version A because there is another two-stage method.
+% \end{itemize}
+% \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Applying Midpoint Rule}
-
-\begin{block}{Goal}
-Derive a time-stepping method by applying the \textbf{Midpoint Rule}
-    $$
-    \int_a^b f(x) \,dx \approx (b-a) f\left(\frac{a+b}{2}\right)
-    $$
-in the formula 
-                $$
-            u(t_{i+1}) = u(t_i) + \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt\;.
-            $$
-\end{block}
-
-\begin{itemize}
-    \item The approximate integral is 
-    $$
-    \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt \approx (t_{i+1}-t_i) \;f\left(t_{i}+\frac{h}{2},u\left(t_{i}+\frac{h}{2}\right)\right)
-    $$
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Applying Midpoint Rule}
+% 
+% \begin{block}{Goal}
+% Derive a time-stepping method by applying the \textbf{Midpoint Rule}
+%     $$
+%     \int_a^b f(x) \,dx \approx (b-a) f\left(\frac{a+b}{2}\right)
+%     $$
+% in the formula 
+%                 $$
+%             u(t_{i+1}) = u(t_i) + \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt\;.
+%             $$
+% \end{block}
+% 
+% \begin{itemize}
+%     \item The approximate integral is 
+%     $$
+%     \int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt \approx (t_{i+1}-t_i) \;f\left(t_{i}+\frac{h}{2},u\left(t_{i}+\frac{h}{2}\right)\right)
+%     $$
+% \end{itemize}
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Runge-Kutta with Midpoint Rule}{RK2 - Version b}
+\begin{frame}{Predicting the Midpoint}{Explicit Midpoint Method}
 \begin{itemize}
     
-    \item Let's approximate the integral with \textbf{midpoint rule}
-        \begin{align*}
-        u(t_{i+1}) =  u(t_i)+\underbrace{\int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt}_{\text{approximate}} \approx u(t_i)+(t_{i+1}-t_i) \;f\left(t_{i}+\frac{h}{2},u\left(t_{i}+\frac{h}{2}\right)\right)
-        \end{align*}
-    \item Let $\textbf{u}_i \approx u(t_i)$ and $h=t_{i+1}-t_i$
+    \item The midpoint rule uses one slope halfway through the interval:
     \[
-       \textbf{u}_{i+1} - \textbf{u}_i\approx h[\, f(t_i + h/2,\; \color{red} \textbf{u}_{i+1/2}\color{black} )\, ]
+    u(t_i+h)\approx u(t_i)+h f\big(t_i+h/2,u(t_i+h/2)\big).
     \]
-    
-    \item We can approximate $ \color{red}\textbf{u}_{i+1/2}$ with half step of Euler's method
-    \begin{align*}
-    \textcolor{red}{\textbf{u}_{i+1/2}} &= \textcolor{red}{\textbf{u}_i + (h/2)\, f(t_i, \textbf{u}_i) }\\
-    \textbf{u}_{i+1} &= \textbf{u}_i + h[\, f(t_i + h/2,\; \textcolor{red}{\textbf{u}_i + (h/2)\, f(t_i, \textbf{u}_i)})\, ] 
-    \end{align*}
+    \item Predict the missing midpoint value with a half step of Euler:
+    \[
+    \widetilde u_{i+1/2}=u_i+\tfrac h2 f(t_i,u_i).
+    \]
+    \item Use the midpoint slope for the \textbf{full} step from $u_i$:
+    \[
+    u_{i+1}=u_i+h f(t_i+h/2,\widetilde u_{i+1/2}).
+    \]
 
 
 \end{itemize}
@@ -520,43 +531,44 @@ in the formula
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Runge-Kutta with Midpoint Rule}{RK2 - Version b}
-
-\begin{itemize}
-   \item We get a different two-stage method
-   \begin{align*}
-        \textbf{u}_{i+1}  &=  \textbf{u}_i + h[\, \underbrace{f(t_i + h/2,\; \textbf{u}_i + (h/2)\, \underbrace{f(t_i, \textbf{u}_i)}_{\text{stage 1}} )}_{\text{stage 2}}\, ]   
-\end{align*}
-
-    \begin{block}{RK2b (a.k.a. Midpoint Method)}
-    \begin{align*}
-        K_1 &= f(t_i,\textbf{u}_i)\\
-        K_2 &= f(t_i + h/2,\, \textbf{u}_i + (h/2)\, K_1)\\
-        \textbf{u}_{i+1} &= \textbf{u}_i + h K_2
-    \end{align*}
-    \end{block}
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Runge-Kutta with Midpoint Rule}{RK2 - Version b}
+% 
+% \begin{itemize}
+%    \item We get a different two-stage method
+%    \begin{align*}
+%         \textbf{u}_{i+1}  &=  \textbf{u}_i + h[\, \underbrace{f(t_i + h/2,\; \textbf{u}_i + (h/2)\, \underbrace{f(t_i, \textbf{u}_i)}_{\text{stage 1}} )}_{\text{stage 2}}\, ]   
+% \end{align*}
+% 
+%     \begin{block}{RK2b (a.k.a. Midpoint Method)}
+%     \begin{align*}
+%         K_1 &= f(t_i,\textbf{u}_i)\\
+%         K_2 &= f(t_i + h/2,\, \textbf{u}_i + (h/2)\, K_1)\\
+%         \textbf{u}_{i+1} &= \textbf{u}_i + h K_2
+%     \end{align*}
+%     \end{block}
+% \end{itemize}
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Two-Stage Runge-Kutta Methods}
 
-There are two variants of RK2
+Here are two second-order methods. Both use two slope evaluations.
 
     \begin{block}{RK2a (a.k.a. Heun's method)}
     \vspace{-12pt}
     \begin{align*}
-    K_1 &= f(t_i,\textbf{u}_i)\\
-    K_2 &= f(t_i + h, \textbf{u}_i + h K_1)\\
-       \textbf{u}_{i+1} &= \textbf{u}_i + \frac{h}{2}(K_1 + K_2)
+    K_1 &= f(t_i,u_i)\\
+    K_2 &= f(t_i + h, u_i + h K_1)\\
+       u_{i+1} &= u_i + \frac{h}{2}(K_1 + K_2)
     \end{align*}
     \end{block}
 
     \begin{block}{RK2b (a.k.a. midpoint method)}
     \begin{align*}
-        K_1 &= f(t_i,\textbf{u}_i)\\
-        K_2 &= f(t_i + h/2,\, \textbf{u}_i + (h/2)\, K_1)\\
-        \textbf{u}_{i+1} &= \textbf{u}_i + h K_2
+        K_1 &= f(t_i,u_i)\\
+        K_2 &= f(t_i + h/2,\, u_i + (h/2)\, K_1)\\
+        u_{i+1} &= u_i + h K_2
     \end{align*}
     \end{block}
 
@@ -564,27 +576,22 @@ There are two variants of RK2
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{RK2 Methods}
-
-\begin{itemize}
-    \item For smooth problems, both RK2a and RK2b have 
-    \begin{itemize}
-        \item \textit{local one-step error} $\mO(h^3)$
-        \item \textit{global accuracy} $\mO(h^2)$
-    \end{itemize}
-
-    \item They have accuracy that is one order better than Euler's method
-\end{itemize}
-
-\method{RK2}{
-First order system $\textbf{u}'=\textbf{F}(t,\textbf{u)}, \textbf{u}(0)=\textbf{u}_0$, step size $h$
-}{
-Discrete approximation to $\textbf{u}$
-}{
-Their stage values and weights give second-order global accuracy.
-}
-
-\keyidea{Better quadratures are more accurate but require more stages.}
+\begin{frame}{One Step: Same Starting Slope, Different Predictions}
+\begin{example}
+For $u'=u^2$, $u(0)=1$, estimate $u(0.2)$ with $h=0.2$.
+\end{example}
+The starting slope is $K_1=1$. Euler predicts $1+0.2=1.2$.
+\pause
+\begin{block}{Heun: average two slopes}
+The endpoint prediction gives $K_2=1.2^2=1.44$.
+\[u_1=1+0.1(1+1.44)=1.244.\]
+\end{block}
+\pause
+\begin{block}{Explicit midpoint: use the slope halfway through}
+The midpoint prediction gives $K_2=1.1^2=1.21$.
+\[u_1=1+0.2(1.21)=1.242.\]
+\end{block}
+Compare with $u(0.2)=1/(1-0.2)=1.25$.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -599,10 +606,10 @@ Their stage values and weights give second-order global accuracy.
     $$
     \item Applying it to $\int_{t_i}^{t_{i+1}} f(t, u(t))\,dt$ gives the approximation
     \begin{align*}
-    \frac{t_{i+1}-t_i}{6}\left[\;f(t_i,u(t_i))+4f\left(t_{i}+\frac{h}{2},u\left(t_{i}+\frac{h}{2}\right)\right)+f(t_i+h,u(t_i+h))\right]
+    \frac h6\left[f(t_i,u(t_i))+4f(t_i+h/2,u(t_i+h/2))+f(t_{i+1},u(t_{i+1}))\right].
     \end{align*}
 
-    \item Utilize slope of $u(t)$ at three locations
+    \item We need slopes at three times:
     \begin{itemize}
         \item $t_i$
         \item $t_i+h/2$
@@ -613,15 +620,15 @@ Their stage values and weights give second-order global accuracy.
 
 \begin{frame}{Four-Stage Runge-Kutta Method}
 \begin{itemize}
-    \item RK4 uses four carefully chosen slopes; Simpson's rule motivates the weights
+    \item RK4 uses two midpoint estimates. Simpson's rule motivates the weights; it does not determine the intermediate states.
 
     \begin{block}{RK4}
     \begin{align*}
-    K_1 &= f(t_i,\textbf{u}_i)\\
-    K_2 &= f(t_i + h/2,\, \textbf{u}_i + (h/2)\, K_1)\\
-    K_3 &= f(t_i + h/2,\, \textbf{u}_i + (h/2)\, K_2)\\
-    K_4 &= f(t_i + h, \textbf{u}_i + h K_3)\\
-    \textbf{u}_{i+1} &= \textbf{u}_i +\frac{h}{6}(K_1 + 2K_2 + 2 K_3 + K_4)
+    K_1 &= f(t_i,u_i)\\
+    K_2 &= f(t_i + h/2,\, u_i + (h/2)\, K_1)\\
+    K_3 &= f(t_i + h/2,\, u_i + (h/2)\, K_2)\\
+    K_4 &= f(t_i + h, u_i + h K_3)\\
+    u_{i+1} &= u_i +\frac{h}{6}(K_1 + 2K_2 + 2 K_3 + K_4)
     \end{align*}
     \end{block}
 
@@ -631,40 +638,39 @@ Their stage values and weights give second-order global accuracy.
 
 \end{frame}
 
-\begin{frame}{Accuracy}
-
-\begin{itemize}
-\item Euler: $\mathcal{O}(h)$
-\vfill 
-\item RK2: $\mathcal{O}(h^2)$
-\vfill 
-\item RK4: $\mathcal{O}(h^4)$
-
-\end{itemize}
-
-\vspace{3mm}
-
-\keyidea{
-RK4 achieves high order of accuracy with respect to time step $h$.
-}
+\begin{frame}{Accuracy and Work per Step}
+For sufficiently smooth problems on a fixed interval:
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lccc}
+Method & Slopes per step & Local error & Global error\\ \hline
+Euler & 1 & $O(h^2)$ & $O(h)$\\
+Heun or midpoint & 2 & $O(h^3)$ & $O(h^2)$\\
+Classical RK4 & 4 & $O(h^5)$ & $O(h^4)$
+\end{tabular}
+\end{center}
+\question{What happens to the global error when we halve $h$?}
+\pause
+\keyidea{When the leading error term dominates, expect the error to decrease by a factor of about $2$, $4$ or $16$, respectively.}
 
 \end{frame}
 
-\begin{frame}{RK4}
-\method{Runge-Kutta 4}{
-First order system $\textbf{u}'=\textbf{F}(t,\textbf{u)}, \textbf{u}(0)=\textbf{u}_0$, step size $h$
-}{
-Discrete approximation to $\textbf{u}$
-}{
-Four slope evaluations give global error $\mO(h^4)$ for sufficiently smooth problems
-}
-
-\begin{itemize}
-    \item A widely used fixed-step algorithm
-    \item MATLAB's \texttt{ode45} uses an adaptive Dormand--Prince (4,5) pair, not classical RK4
-    \item \textit{Fourth order accurate}!
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{RK4}
+% \method{Runge-Kutta 4}{
+% First order system $\textbf{u}'=\textbf{F}(t,\textbf{u)}, \textbf{u}(0)=\textbf{u}_0$, step size $h$
+% }{
+% Discrete approximation to $\textbf{u}$
+% }{
+% Four slope evaluations give global error $\mO(h^4)$ for sufficiently smooth problems
+% }
+% 
+% \begin{itemize}
+%     \item A widely used fixed-step algorithm
+%     \item MATLAB's \texttt{ode45} uses an adaptive Dormand--Prince (4,5) pair, not classical RK4
+%     \item \textit{Fourth order accurate}!
+% \end{itemize}
+% \end{frame}
 
 
 
@@ -688,12 +694,9 @@ plot(t,u)
 \vspace{3mm}
 
 \begin{itemize}
-\item First, create a function handle \texttt{f=@(t,u)} for the RHS of the ODE
-\item Call \texttt{ode45} with a specified time interval and IC
-\item Don't need to supply $h$
-\begin{itemize}
-    \item step size $h$ chosen dynamically
-\end{itemize}
+\item Supply a function for the derivative, the time interval and the initial value.
+    \item \texttt{ode45} uses an embedded Dormand--Prince pair of orders 4 and 5, distinct from classical RK4.
+    \item It estimates local error and adjusts internal step sizes to meet error tolerances.
 \end{itemize}
 
 \end{frame}
@@ -702,42 +705,43 @@ plot(t,u)
 \sectionframe{Stability}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{How to choose $h$?}
-
-    \begin{itemize}
-        \item Suppose you were tasked with solving an important problem 
-            $$\begin{dcases}
-            F\left(t, u, u', u'', \dots\right) = 0,  & t>0\\
-               u, u', \dots \text{given}, & t=0
-            \end{dcases}$$
-        \item We pick the proper time scale for the problem: 
-        \begin{itemize}
-            \item Weather: days or weeks 
-            \item Aerodynamics: seconds 
-            \item Chemical reactions: microseconds 
-        \end{itemize}\bigskip  
-        \begin{alertblock}{Important Questions}
-        \begin{itemize}
-            \item Can I trust that $\textbf{u}$ is correct for important applications? 
-            \item Will my $\textbf{u}$ retain key dynamics of the differential equation? 
-            \item Does $\textbf{u}$ become less accurate in the long term?
-        \end{itemize}
-        \end{alertblock}
-    \end{itemize}    
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{How to choose $h$?}
+% 
+%     \begin{itemize}
+%         \item Suppose you were tasked with solving an important problem 
+%             $$\begin{dcases}
+%             F\left(t, u, u', u'', \dots\right) = 0,  & t>0\\
+%                u, u', \dots \text{given}, & t=0
+%             \end{dcases}$$
+%         \item We pick the proper time scale for the problem: 
+%         \begin{itemize}
+%             \item Weather: days or weeks 
+%             \item Aerodynamics: seconds 
+%             \item Chemical reactions: microseconds 
+%         \end{itemize}\bigskip  
+%         \begin{alertblock}{Important Questions}
+%         \begin{itemize}
+%             \item Can I trust that $\textbf{u}$ is correct for important applications? 
+%             \item Will my $\textbf{u}$ retain key dynamics of the differential equation? 
+%             \item Does $\textbf{u}$ become less accurate in the long term?
+%         \end{itemize}
+%         \end{alertblock}
+%     \end{itemize}    
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{What is Stability?}
 
     \define{Stability}{
-    A numerical method is \textbf{stable} if small errors introduced at any step do not grow uncontrollably as computations proceed.
+    For the test problem $u'=\lambda u$ with $\operatorname{Re}\lambda<0$, a step size is \textbf{absolutely stable} if the computed solution stays bounded as the number of steps increases.
     } 
     \vspace{5mm}
-    Key Features of Stable time-stepping methods:
+    What should we check?
     \begin{itemize}
-        \item Controls amplification of perturbations 
-        \item Depends on the method, step size, and differential equation
+        \item Does the numerical solution decay like the exact solution?
+        \item How do the method, step size and $\lambda$ affect decay?
         \item Stability alone does not guarantee accuracy
     \end{itemize}
 \end{frame}
@@ -784,7 +788,7 @@ u(0) &= u_0
     \end{center}
     }
 
-    \item This is \textbf{numerical instability}
+    \item Each step multiplies the value by $-2$: $1,-2,4,-8,\ldots$
 
 \end{itemize}
 \end{frame}
@@ -798,7 +802,7 @@ u(0) &= u_0
 }
 
 \begin{itemize}
-    \item Euler's method is $u_{i+1} = u_i + h f(u_i)$ for $u' = \lambda u$ yields
+    \item Applying Euler's method to $u'=\lambda u$ gives
     \begin{align*}
         u_{i+1} &= u_i + h \lambda u_i \\
                 &= u_i( 1 + h\lambda) \\ 
@@ -809,7 +813,7 @@ u(0) &= u_0
 
    \item Or more intuitively, 
    $$
-        \underbrace{|u_{i+1}|}_{\text{new}} = \underbrace{|1+h\lambda|}_{\text{amplification factor}} \underbrace{|u_i|}_{\text{old}} 
+        \underbrace{|u_{i+1}|}_{\text{new magnitude}} = \underbrace{|1+h\lambda|}_{\text{growth in magnitude}} \underbrace{|u_i|}_{\text{old magnitude}}.
    $$
    \item For decay we need  
         $$ |1+h\lambda| < 1$$
@@ -839,7 +843,7 @@ Inside the region where $|R(z)|<1$, the numerical solution decays.}
     \end{center}
     \begin{itemize}
         \item Stability regions are visualized in the complex plane
-        \item Larger area $\implies$ better algorithm
+        \item Look along the direction of $\lambda$: how far can $h\lambda$ move from zero before leaving the region?
     \end{itemize}
     
 \end{frame}
@@ -849,7 +853,7 @@ Inside the region where $|R(z)|<1$, the numerical solution decays.}
 \begin{frame}{Choosing a stable $h$}
 
 \begin{example}
-What value of $h$ would give a stable solution for Euler's method for the IVP
+Which positive step sizes give decay with Euler's method for this IVP?
     \begin{align*}
     u^{'}(t) &= -30 u(t), \qquad  t \in [0,0.5]\\
     u(0) &= 1
@@ -867,7 +871,7 @@ What value of $h$ would give a stable solution for Euler's method for the IVP
         \begin{align*}
             -1 &< 1-30h < 1\\
             -2 &< -30h < 0\\ 
-             1/15 > h > 0
+             0 &< h < 1/15.
         \end{align*}
     \item Choose $0<h<1/15$. At $h=1/15$, the solution oscillates without decay.
 
@@ -898,12 +902,12 @@ What value of $h$ would give a stable solution for Euler's method for the IVP
 \begin{frame}{What Is the State?}
 
 \begin{itemize}
-    \item  For an ODE system $\mathbf{u}'=\mathbf{F}(t,\mathbf{u})$, the state usually depends on the solution $\mathbf{u}(t)$. 
+    \item The state $\mathbf u(t)$ contains the variables we advance in time. To draw a frame, convert those variables into visible positions or sizes.
 
 \item Some examples
 \begin{center}
 \begin{tabular}{l|l|l}
-Model & Solution & State we draw\\ \hline
+Model & State & What we draw\\ \hline
 Projectile & Position and velocity & A moving ball\\
 Spring--mass & Displacement and velocity & A moving mass\\
 Pendulum & Angle and angular velocity & A rod and bob\\
@@ -942,44 +946,37 @@ x(t)=50-\frac{1}{2}gt^2.
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile]{Matlab Animation}
+\begin{frame}[fragile]{MATLAB: Recording the Falling Rock}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+g = 9.81; fps = 30; T = sqrt(100/g);
+t = linspace(0,T,round(T*fps)+1);
+x = 50 - 0.5*g*t.^2;
 
-\begin{itemize}
-    \item Initialize a video file
-\begin{lstlisting}[basicstyle=\ttfamily\small]
+fig = figure('Position',[100 100 480 640]);
+ax = axes('Parent',fig);
+rock = plot(ax,0,x(1),'ko','MarkerFaceColor','k');
+axis(ax,[-5 5 -2 52]); ylabel(ax,'Height (m)');
+
 video = VideoWriter('falling_rock.mp4','MPEG-4');
 video.FrameRate = fps;
 open(video)
-\end{lstlisting}
-
-\item Create time-dependent objects 
-\begin{lstlisting}[basicstyle=\ttfamily\small]
-rock = plot(ax,0,x(1),'o', 'MarkerSize',18, ...
-    'MarkerFaceColor',[0.4 0.4 0.4], ...
-    'MarkerEdgeColor','k');
-label = title(ax,'Released from rest');
-\end{lstlisting}
-
-\item Update the objects in a loop 
-\begin{lstlisting}[basicstyle=\ttfamily\small]
-for i = 1:length(t)
+for i = 1:numel(t)
     set(rock,'YData',x(i));
-    set(label,'String',sprintf( ...
-        'Time: %.2f s     Height: %.1f m',t(i),x(i)));
+    title(ax,sprintf('Time: %.2f s',t(i)));
     drawnow
     writeVideo(video,getframe(fig));
 end
+close(video)
 \end{lstlisting}
-\end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Result}
 \cols{
 Example \texttt{falling\_rock.mlx}
 \begin{itemize}
-    \item In LiveScript, you get a player
-    \item Can change playback speed
-    \item Can export video
+    \item Play the saved MP4 to check the motion.
+    \item The frame rate controls playback.
+    \item The time grid controls which states we draw.
 \end{itemize}
 
 \vspace{1cm}
@@ -1001,64 +998,67 @@ Example \texttt{falling\_rock.mlx}
 \begin{frame}{More Advanced Simulations}
 
 {
-\question{How do you simulated something like a bouncing ball?}
+\question{How do we simulate a ball that bounces on impact?}
 }
 
 \begin{block}{Model for Bouncing Ball}
 \begin{align*}
 &x''=-g, & x>0\\
-&x'(t^+)=-0.8 x(t^-) & x=0
+&x'(t^+)=-0.8\,x'(t^-) & x=0,\quad x'(t^-)<0
 \end{align*}
 \end{block}
 
 \begin{enumerate}
-    \item First, change to first order system
+    \item Set $y_1=x$ and $y_2=x'$ between impacts:
         $$
         \begin{dcases}
             y_1' = y_2\\
             y_2' = -g
         \end{dcases}
         $$
-    \item Then apply \texttt{ode45} to solve the system
+    \item Use an \texttt{ode45} event to stop at a downward crossing of $y_1=0$.
+    \item Restart at the impact time with state $(0,-0.8\,y_2^-)$ until the rebound speed falls below a chosen tolerance.
 \end{enumerate}
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Other Simulations}
-
-\begin{block}{Model for a Pendulum}
-\begin{align*}
-\theta''+\gamma \theta' +\frac{g}{L}\sin \theta=0, &\\
-\end{align*}
-\end{block}
-
-\begin{block}{Model for Double Pendulum}
-\[
-\begin{cases}
-(m_1+m_2)L_1\theta_1''
-+m_2L_2\cos(\theta_1-\theta_2)\theta_2''\\
-=m_2L_2\sin(\theta_1-\theta_2)(\theta_2')^2
--(m_1+m_2)g\sin\theta_1,\\[3mm]
-L_2\theta_2''
-+L_1\cos(\theta_1-\theta_2)\theta_1''
--L_1\sin(\theta_1-\theta_2)(\theta_1')^2
-+g\sin\theta_2=0.
-\end{cases}
-\]
-\end{block}
-
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Other Simulations}
+% 
+% \begin{block}{Model for a Pendulum}
+% \begin{align*}
+% \theta''+\gamma \theta' +\frac{g}{L}\sin \theta=0, &\\
+% \end{align*}
+% \end{block}
+% 
+% \begin{block}{Model for Double Pendulum}
+% \[
+% \begin{cases}
+% (m_1+m_2)L_1\theta_1''
+% +m_2L_2\cos(\theta_1-\theta_2)\theta_2''\\
+% =m_2L_2\sin(\theta_1-\theta_2)(\theta_2')^2
+% -(m_1+m_2)g\sin\theta_1,\\[3mm]
+% L_2\theta_2''
+% +L_1\cos(\theta_1-\theta_2)\theta_1''
+% -L_1\sin(\theta_1-\theta_2)(\theta_1')^2
+% +g\sin\theta_2=0.
+% \end{cases}
+% \]
+% \end{block}
+% 
+% \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Animating the Double Pendulum}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{The Double Pendulum}
+\begin{frame}{From One Pendulum to Two}
 
 \begin{itemize}
-    \item Two point masses $m_1,m_2$ connected by massless,
+    \item A single undamped pendulum satisfies $\theta''=-(g/L)\sin\theta$.
+    \item Now consider two point masses $m_1,m_2$ connected by massless,
     rigid rods of lengths $L_1,L_2$.
     \item Both angles $\theta_1,\theta_2$ are measured from the
     \textbf{downward vertical}, in radians.
@@ -1252,7 +1252,7 @@ options = odeset('RelTol',1e-9,'AbsTol',1e-11);
 \end{lstlisting}
 
 \begin{itemize}
-    \item Each row of \texttt{U} is one state.
+    \item Each row of \texttt{U} is a state at a requested frame time. The solver chooses its own internal steps.
     \item Columns 1 and 2 contain the angles.
     \item Columns 3 and 4 contain the angular velocities.
 \end{itemize}
@@ -1309,6 +1309,7 @@ Use these positions in the animation loop:
 \begin{lstlisting}[basicstyle=\ttfamily\small]
 fig = figure;
 R = 1.1*(L1 + L2);
+clockStart = tic;
 
 for i = 1:length(t)
     plot([0 x1(i) x2(i)],[0 y1(i) y2(i)], ...
@@ -1316,6 +1317,7 @@ for i = 1:length(t)
     axis equal
     axis([-R R -R R])
     title(sprintf('Time: %.2f s',t(i)))
+        pause(max(0,t(i)-toc(clockStart)))
     drawnow
 end
 \end{lstlisting}
