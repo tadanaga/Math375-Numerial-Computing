@@ -2,8 +2,8 @@
 \usepackage{unm-beamer}
 \author[Takahashi]{T. Takahashi}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\title[CS 357]{Lecture 16}
-\subtitle{Monte Carlo}
+\title[Math/CS 375]{Lecture 16}
+\subtitle{Monte Carlo Simulation and Integration}
 
 \begin{document}
 % -------------------------------------------------
@@ -15,10 +15,10 @@
 
 We will answer these questions:
 \begin{itemize}
-    \item What are Monte Carlo simulations?
-    \item How does Monte Carlo integration work?
-    \item What are its advantages?
-    \item What are its disadvantages?
+    \item How can we estimate an expected value by simulation?
+    \item How does a sample average give us an integral?
+    \item How many more samples do we need to halve the typical error?
+    \item Why use Monte Carlo in high dimensions?
 \end{itemize}
     
 \end{frame}
@@ -26,17 +26,17 @@ We will answer these questions:
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Average Values}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Continuous Function $y=f(x)$}
+\begin{frame}{The Average Height of a Function}
 \begin{itemize}
         \define{Average Value}{
-            The \textbf{average value} of a function $f:[a,b]\rightarrow \mathbb{R}$ is defined to be 
-            $$av(f(x)) = f_{avg} = \frac{\int_a^b f(x)\,dx }{b-a}$$
+            For a continuous function $f$ on $[a,b]$ with $a<b$, the average value is
+            \[f_{\mathrm{avg}}=\frac{1}{b-a}\int_a^b f(x)\,dx.\]
         }
         \vspace{3mm}
 
-    \item \textbf{Conceptually}, $f_{avg}$ it is the value you get \textit{on average} when you plug in a random number from $a$ to $b$ into $f(x)$\\[3mm]
+    \item Choose $x$ uniformly from $[a,b]$. What value of $f(x)$ should we expect on average?\\[3mm]
 
-    \item \textbf{Geometrically}, $y=f_{avg}$ is a line that marks the average height of $y=f(x)$ over $[a,b]$
+    \item The constant function $y=f_{\mathrm{avg}}$ has the same signed integral over $[a,b]$ as $f$.
 
 \end{itemize}
 \end{frame}
@@ -48,51 +48,37 @@ Find the average value of $f(x) = 3x^2 + 1$ on $[0,2]$.
 \begin{itemize}
     \item By definition
     \begin{align*}
-        f_{avg} &= \frac{\int_0^2 f(x) d x}{b-a} = \frac{(x^3 + x)|_0^2}{2-0} = \frac{10}{2} = 5\\ 
+        f_{\mathrm{avg}} &= \frac12\int_0^2 (3x^2+1)\,dx=\frac12[x^3+x]_0^2=5.
     \end{align*}
-    \item Visual\\
-        \begin{center}
-        \begin{tikzpicture}[scale=0.7]
-            % Define the function
-            \def\func{(3*(\x)^2 + 1)/4}
-        
-            % Draw axes
-            \draw[->] (-0.5, 0) -- (2.5, 0) node[right] {$x$};
-            \draw[->] (0, -0.5) -- (0, 3.5) node[right] {$y$};
-        
-            % Plot the function
-            \draw[domain=0:2, samples=100, smooth, thick, blue] plot ({\x}, {\func}) node[right] {$f(x) = 3x^2 + 1$};
-        
-            % Shade the area under the curve
-            \fill[blue!20, domain=0:2, variable=\x]
-                (0,0)
-                -- plot ({\x}, {\func})
-                -- (2, 0)
-                -- cycle;
-        
-            % Draw the average value line
-            \draw[dashed, red, thick] (-0.5,1.25) -- (2.5,1.25) node[above right] {$y = f_{\text{avg}} = 5$};
-        \end{tikzpicture}
+    \item The rectangle and the shaded region both have area $10$.
+\begin{center}
+\begin{tikzpicture}[x=2cm,y=0.22cm]
+\fill[blue!15] (0,0) -- plot[domain=0:2,samples=80] (\x,{3*\x^2+1}) -- (2,0) -- cycle;
+\draw[->] (0,0) -- (2.5,0) node[right] {$x$};
+\draw[->] (0,0) -- (0,14) node[above] {$y$};
+\draw[blue,thick,domain=0:2,samples=80] plot (\x,{3*\x^2+1}) node[right] {$3x^2+1$};
+\draw[red,dashed,thick] (0,0) rectangle (2,5);
+\node[right,red] at (2,5) {$f_{\mathrm{avg}}=5$};
+\node[below] at (0,0) {$0$};
+\node[below] at (2,0) {$2$};
+\end{tikzpicture}
         \end{center}
 
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Multivariable Functions}
-    \begin{itemize}
-        \define{Average Value for Scalar functions}{
-            Let $f(X)$ be a function $f:\mathbb{R}^n\rightarrow \mathbb{R}$ defined on $D\in\mathbb{R}^n$. Then the \textbf{average value} of $f$ is
-                $$av(f(X)) := f_{avg} := \frac{\int_D f(X)\,dX}{\mu(D)},$$
-            where $\mu(D)$ is the \textbf{measure} of $D$.
-        }
-        \vspace{3mm}
-        \item Conceptually, $f_{avg}$ is the average value obtained when plugging in a random point on $D$
-        \item The average value can be defined for \textit{any} scalar-valued function
-        \item The measure of a set is the length, area, or volume of the set
+    \define{Average Value Over a Region}{
+Let $D\subseteq\mathbb R^d$ have finite, positive volume $\mu(D)$. For an integrable function $f:D\to\mathbb R$,
+\[f_{\mathrm{avg}}=\frac{1}{\mu(D)}\int_D f(x)\,dx.\]
+}
+\begin{itemize}
+    \item We give equal weight to equal volumes of $D$.
+    \item Depending on the dimension, $\mu(D)$ is length, area or volume:
         \begin{itemize}
             \item $\mu( [3,7])= 7-3=4$
             \item $\mu( [a,b]\times[c,d] ) = (b-a)(d-c)$
-            \item $\mu( \{x^2 + y^2 +z^2 < 1\} ) = 4/3 \pi r^3$
+            \item $\mu(\{(x,y,z):x^2+y^2+z^2<1\})=4\pi/3$
         \end{itemize}
     \end{itemize}
 \end{frame}
@@ -137,52 +123,33 @@ Find the average value of $f(x) = 3x^2 + 1$ on $[0,2]$.
 % \end{equation*}
 % \end{frame}
 
-\begin{frame}{Practical Applications of Average Values}
-    \begin{enumerate}
-        \item \textbf{Snowfall:} $s(location, day)$.
-        \begin{itemize}
-            \item $location$ = $(x, y)$ coordinates over NM.
-            \item $day$ = day in a year.
-            \item $av(s) = $ average snowfall over all of NM on any day of the year.
-        \end{itemize}
-
-        \item \textbf{Option Pricing:} $f(S_1, S_2, \ldots, S_n)$.
-        \begin{itemize}
-            \item $S_i$ = price of asset $i$ at maturity.
-            \item $n$ = number of underlying assets.
-            \item $av(f) = $ expected payoff of the option, integrated over all asset price combinations.
-        \end{itemize}
-
-        \item \textbf{Risk Assessment:} $f(X_1, X_2, \ldots, X_n)$.
-        \begin{itemize}
-            \item $X_i$ = uncertain parameter (e.g., material property, load condition).
-            \item $n$ = number of parameters.
-            \item $av(f) = $ probability of system failure, integrated over all uncertain parameters.
-        \end{itemize}
-
-        \item \textbf{Portfolio Optimization:} $f(w_1, w_2, \ldots, w_n)$.
-        \begin{itemize}
-            \item $w_i$ = weight of asset $i$ in the portfolio.
-            \item $n$ = number of assets.
-            \item $av(f) = $ expected portfolio return or risk, averaged over all possible allocations.
-        \end{itemize}
-    \end{enumerate}
+\begin{frame}{What Are We Averaging Over?}
+\begin{block}{Snowfall in New Mexico}
+To estimate the average snowfall depth across the state on one day, sample locations uniformly by area.
+\end{block}
+\question{Would sampling one location per town give the same average?}
+\pause
+\begin{block}{Other choices of sampling distribution}
+\begin{itemize}
+    \item \textbf{Risk:} sample loads and material strengths. The fraction of failures estimates the probability of failure.
+    \item \textbf{Finance:} for a fixed portfolio, sample market scenarios and average the resulting returns. For an option, average its payoff under the chosen pricing model.
+\end{itemize}
+\end{block}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{High-dimensional Integration}
 
-\begin{itemize}
-    \item For many practical applications we must approximate 
-        $$\int_D  f(X)\,dX $$
-        where $X$ is a \textbf{high-dimensional variable}\\[5mm]
-
-    \item We have only discussed quadratures for when $X$ is \textbf{one-dimensional }
-        $$ \int_D f(X)\,dx = \int_a^b f(x)\,dx \approx \sum_i \alpha_i f(x_i)$$
-
-    \begin{block}{Goal}
-        We will learn a new easy way to integrate which works for \textit{any} dimensions.
-    \end{block}
-\end{itemize}
+In one dimension, a quadrature rule uses selected points and weights:
+\[\int_a^b f(x)\,dx\approx\sum_{i=1}^m w_i f(x_i).\]
+\question{What happens if we use ten points per coordinate on a grid in $d$ dimensions?}
+\pause
+\begin{center}
+\begin{tabular}{c|rrrr}
+Dimensions $d$ & 1 & 2 & 5 & 10\\ \hline
+Grid points $10^d$ & 10 & 100 & 100,000 & $10^{10}$
+\end{tabular}
+\end{center}
+\keyidea{Instead of evaluating every grid point, can we estimate the average from a random sample?}
     
 \end{frame}
 
@@ -193,19 +160,17 @@ Find the average value of $f(x) = 3x^2 + 1$ on $[0,2]$.
 \begin{frame}{Discrete Random Variables}
 
 {\define{Discrete Random Variable}{
-    A \textbf{discrete random variable} \(X\) takes values in a \textit{finite} set \(\{ x_0, x_1, \ldots, x_n \}\) with probabilities \(p_0, p_1, \ldots, p_n\), such that \(\sum_{i=0}^{n} p_i = 1\).
+    A discrete random variable $X$ takes values in a finite or countably infinite set. Write $p_j=P(X=x_j)$ for the probability of value $x_j$.
 }}
 
 \begin{itemize}
-  \item $X$ is the \textbf{random variable}
-  \item Outcomes: $X_0, X_1, \dots, X_n$
-  \item Probabilities $p_0, p_1,\dots,p_n$ with $\sum_{i=0}^{n}p_i = 1$
-  \item We write $P(X=X_0) = p_0$
+  \item Each $p_j\ge 0$, and $\sum_j p_j=1$.
+    \item We use $X$ for the random variable and $x$ for an observed value.
 \end{itemize}
 
 \begin{block}{Example: Six-sided die}
 \begin{itemize}
-    \item $X =$ a roll of a die
+    \item $X$ is the number showing on a fair six-sided die.
     \item Outcomes: $x_1=1, x_2=2, \dots, x_6=6$
     \item Probability $P(X=4) = 1/6$
 \end{itemize}
@@ -216,20 +181,20 @@ Find the average value of $f(x) = 3x^2 + 1$ on $[0,2]$.
 \begin{frame}{Expected Value and Variance}{The Discrete Case}
 
 {\define{Discrete Statistics}{
-  The \textbf{expected value} of a discrete random variable $x$ is
+  For a discrete random variable $X$ with finite second moment, its mean is
 \begin{equation*}
-  E[x] := \sum_{j=1}^{n}x_j p_j. 
+  \mu=E[X]=\sum_j x_j p_j.
 \end{equation*}
-The \textbf{variance} of $x$ is defined to be
+The \textbf{variance} measures spread around the mean:
 \begin{equation*}
-  \sigma^2[x] := E[(x-E[x])^2] % = E[x^2] - E[x]^2
+  \operatorname{Var}(X)=E[(X-\mu)^2]=\sum_j(x_j-\mu)^2p_j.
 \end{equation*}
 }}
 
 \begin{block}{Example: Six-sided die}
 \begin{itemize}
-  \item $E[x] = (1+2+\dots+6)/6 = 3.5$
-  \item $\sigma^2[x] = (1/6)(1 - 3.5)^2 + (1/6)(2-3.5)^2 + ... + (1/6)(6 - 3.5)^2 = 2.916$
+  \item $E[X]=(1+2+\cdots+6)/6=3.5$
+  \item $\operatorname{Var}(X)=\frac16\sum_{j=1}^6(j-3.5)^2=\frac{35}{12}\approx2.917$
 \end{itemize}
 \end{block}  
 \end{frame}
@@ -238,13 +203,12 @@ The \textbf{variance} of $x$ is defined to be
 \begin{frame}{Continuous Random Variable}
 
 {\define{Continuous Random Variable}{
-    A \textbf{continuous random variable} $X$ is a random quantity that can be an \textit{infinite} number of values and the probability of taking on a value is represented by a distribution $\rho(x)$.  
+    For a random variable $X$ with density $\rho$ on $[a,b]$, probabilities are areas under the density curve.
 }}
 \begin{itemize}
-  \item Random variable range $X\in [a,b]$
-  \item Probability: density function $\rho(x)$ with $\int_a^b
-\rho(x)\,dx = 1$
-  \item Probability is expressed with inequalities e.g. $P( X_1 > X)$
+  \item $\rho(x)\ge0$ and $\int_a^b\rho(x)\,dx=1$.
+    \item For $a\le c\le d\le b$, $P(c\le X\le d)=\int_c^d\rho(x)\,dx$.
+    \item A single point has probability zero: $P(X=c)=0$.
 \begin{block}{Examples}
 \begin{itemize}
     \item $X$ = Height of a person 
@@ -272,7 +236,7 @@ The \textbf{variance} of $x$ is defined to be
     $$
     \item The \textbf{variance} of $X$ is defined to be
     \begin{equation*}
-      \sigma^2[X] := E[(x-E[x])^2]  = \int_a^b (x-E[x])^2\rho(x)\,dx
+      \operatorname{Var}(X)=E[(X-E[X])^2]=\int_a^b(x-E[X])^2\rho(x)\,dx.
     \end{equation*}
 \end{itemize}
 }}
@@ -283,19 +247,19 @@ The \textbf{variance} of $x$ is defined to be
 \begin{frame}{Uniform Random Variable}
 
     {\define{Uniform Random Variable}{
-    A \textbf{uniform random variable} is a continuous variable that takes on a random number between $a$ and $b$ with equal probability. 
+    If $X$ is uniform on $[a,b]$, subintervals of equal length have equal probability.
     }}
     \begin{itemize}
-        \item By definition, if $X$ is uniform then the density function must be 
-            $$\rho(x) = \frac{1}{b-a}$$
+        \item The density is constant on the interval:
+            \[\rho(x)=\begin{cases}1/(b-a)&a\le x\le b,\\0&\text{otherwise}.\end{cases}\]
     \end{itemize}
 
     \begin{example}        
     
-        Let \(a = 1\), \(b = 3\) (standard uniform distribution). Compute \(P(1.2 \leq X \leq 1.5)\):
+        Let $X$ be uniform on $[1,3]$. Find $P(1.2\le X\le1.5)$.
     \end{example}
         \[
-        P(0.2 \leq X \leq 0.5) = \int_{1.2}^{1.5} \frac{1}{3-1} \, dx = 0.15 = 15\% 
+        P(1.2\le X\le 1.5)=\int_{1.2}^{1.5}\frac{1}{3-1}\,dx=\frac{0.3}{2}=0.15.
         \]
 
 
@@ -310,20 +274,20 @@ The \textbf{variance} of $x$ is defined to be
 \begin{frame}{Rolling a Die}
 
 \begin{itemize}
-    \item We may estimate the expected value of $X$, by drawing samples and taking the average
+    \item Estimate $E[X]$ by averaging $N$ independent rolls of a fair die:
         \begin{equation*}
-          E[x] =  \frac{1}{N} \sum_{j=1}^{N} x_i
+          \bar X_N=\frac1N\sum_{i=1}^N X_i\approx E[X].
         \end{equation*}
-    \item Example - let $X$ be the outcome of a six-sided die
+    
     
     \begin{block}{Estimated Average}
     \begin{itemize}
-        \item 3 rolls: $3,1,6 \rightarrow E[x] \approx (3+1+6)/3 = 3.33$
-        \item 9 rolls: $3,1,6,2,5,3,4,6,2 \rightarrow E[x] \approx (3+1+6+2+5+3+4+6+2)/9 = 3.51$
+        \item Three rolls: $3,1,6$ give $\bar x_3=10/3\approx3.33$.
+        \item Nine rolls: $3,1,6,2,5,3,4,6,2$ give $\bar x_9=32/9\approx3.56$.
     \end{itemize}
     \end{block}
     
-    \item As the number of rolls $N$ increases, we approach the true value $E[X]=3.5$
+    \item If the next roll is a six, the average becomes $3.8$. Did adding a sample improve our estimate of $3.5$?
 \end{itemize}
 \end{frame}
 
@@ -334,37 +298,25 @@ The \textbf{variance} of $x$ is defined to be
 \textbf{Monte Carlo simulation} is a mathematical technique that uses repeated random sampling to estimate an outcome of a system with uncertain variables.
 }}
 
-\begin{itemize}
-    \item Key Components
-        \begin{itemize}
-            \item Use knowledge of distribution of random variables in the sampling
-            \item Increase repetition to reduce error and improve accuracy.
-        \end{itemize}
-    \item Applications:
-        \begin{itemize}
-            \item Estimating integrals (e.g., high-dimensional).
-            \item Risk analysis and financial modeling.
-            \item Simulating physical systems (e.g., particle dynamics, climate models).
-        \end{itemize}
-    \item Examples:
-        \begin{itemize}
-            \item Dice rolls 
-            \item Coin flipping
-        \end{itemize}
-\end{itemize}
+\begin{enumerate}
+    \item Draw inputs from the distribution in the model.
+    \item Run the experiment and record the quantity of interest.
+    \item Repeat independently and average the results.
+\end{enumerate}
+\question{For a fair coin, how many flips should we expect to wait for three heads in a row?}
 
     
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Running a Simulation in Matlab}
+\begin{frame}{Random Sampling in MATLAB}
     \begin{itemize}
-        \item To simulate a dice roll, do 
+        \item Roll a fair six-sided die:
             $$\texttt{X = randi(6)}$$
         \item To simulate a uniform random variable from 0 to 1, do 
             $$\texttt{X = rand}$$
-        \item To simulate a coin toss (heads=1, tails=0) do 
-            $$\texttt{X = (rand > 0.5)}$$
+        \item Flip a fair coin (heads = 1, tails = 0):
+            $$\texttt{X = (rand < 0.5)}$$
         \item To simulate a uniform random variable from $a$ to $b$, do 
             $$\texttt{X = (b-a)*rand + a}$$
     \end{itemize}
@@ -372,10 +324,10 @@ The \textbf{variance} of $x$ is defined to be
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Simple Monte Carlo Example}
     \begin{example}
-        On average, how many coin flips would it take to land 3 heads in a row?
+        How many fair coin flips do we expect to need for three consecutive heads?
     \end{example}
 
-\begin{lstlisting}[mathescape]
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 flips_needed = zeros(1,100000);
 for trial = 1:100000
     consecutive_heads = 0;
@@ -392,10 +344,10 @@ for trial = 1:100000
 end
 average_flips = mean(flips_needed)
 \end{lstlisting}
-Output: \texttt{average\_flips = 14.0289} 
+One possible run: \texttt{average\_flips = 14.0289}.
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{The Real Answer?}
+\begin{frame}{Checking the Simulation with a Markov Chain}
     \begin{example}
         On average, how many coin flips would it take to land 3 heads in a row?
     \end{example}
@@ -423,7 +375,7 @@ Let $E_0,E_1,E_2$ be the expected additional flips to reach 3 heads in a row.
       E_2=1+\tfrac12E_0.
     \]
 \end{itemize}
-Solving the system gives:$E_0=14$. Monte Carlo would eventually give the same answer.
+Solving gives $E_0=14$ flips. This is the exact mean, not a prediction for a single trial.
 
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -434,18 +386,16 @@ Solving the system gives:$E_0=14$. Monte Carlo would eventually give the same an
     On average, what is the value of $f(x)=3x^2+1$ for a uniform random number  $x\in[0,2]$?
 \end{example}
 
-\begin{lstlisting}[mathescape]
-fvals = zeros(1,100000);
-f=@(x) 3*x^2 + 1;
-for trial = 1:100000
-    X = 2*rand; % random number on [0,2]
-    fvals(trial) = f(X);
-end
+\begin{lstlisting}
+N = 100000;
+x = 2*rand(N,1);
+fvals = 3*x.^2 + 1;
 average_f = mean(fvals)
 \end{lstlisting}
-Output: \texttt{average\_f = 5.0005}\\
-\vspace{3mm}
-Notice how the output is close to $av(f) = 5$
+\begin{itemize}
+    \item Compare your estimate with the exact average, $5$.
+    \item Run it again. Why do the last few digits change?
+\end{itemize}
 \end{frame}
 
 
@@ -457,15 +407,14 @@ Notice how the output is close to $av(f) = 5$
 }
 
 
+Let $X_1,X_2,\ldots$ be independent samples from the same distribution with $E[|X_1|]<\infty$.
+\begin{block}{Strong Law of Large Numbers}
+With probability one,
+\[\bar X_N=\frac1N\sum_{i=1}^N X_i\longrightarrow E[X_1]\quad\text{as }N\to\infty.\]
+\end{block}
 \begin{itemize}
-    \item As $N \rightarrow \infty$, the error between the estimate and the true value is statistically zero.  
-    \item That is, the estimate will converge to the correct value.  
-    \item The probability $P(\cdot)$ is
-        \begin{equation*} 
-          P\left(E[x] = lim_{N\rightarrow\infty} \frac{1}{N} \sum_{i=1}^{N} x_i\right) = 1
-        \end{equation*}
-    \item This theoretical concept is called the \textbf{Law of Large Numbers}
-    \item Increasing the number of trials eventually makes the error go to zero
+    \item A particular new observation can move the average farther from the mean, as in the die example.
+    \item The law tells us the limit. How large should $N$ be in practice?
 \end{itemize}
 \end{frame}
 
@@ -484,162 +433,155 @@ Notice how the output is close to $av(f) = 5$
 % \end{center}
 % \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Estimating $E[g(X)]$}
-
-\begin{itemize}
-    \item Suppose $X$ is a uniform random variable from $a$ to $b$
-
-    \item Let $g(x)$ be some continuous real-value function $g:\mathbb{R}\rightarrow \mathbb{R}$
-
-    \item By definition, the average value of $g(X)$ is exactly
-    \begin{align*}
-        E[g(X)] & = \int_a^b g(x)\rho(x)\,dx \\  
-                & = \int_a^b g(x)  \left(\frac{1}{b-a}\right) \,dx \\  
-                & = \frac{\int_a^b g(x)\,dx}{b-a}
-    \end{align*}
-
-    \item We can approximate $E[g(X)]$ with a Monte Carlo simulation
-    \begin{align*}
-        E[g(X)] & \approx \frac{1}{N} \sum_{i=1}^N g(x_i)
-    \end{align*}
-\end{itemize}
+\begin{frame}{From Average Height to an Integral}
+If $X$ is uniform on $[a,b]$, then
+\[
+E[f(X)]=\int_a^b f(x)\rho(x)\,dx=\frac1{b-a}\int_a^b f(x)\,dx.
+\]
+\question{We estimated an average height of $5$ on $[0,2]$. What is the area?}
+\pause
+\begin{block}{Width times average height}
+Multiply by $b-a$ and estimate the expectation with independent uniform samples:
+\[
+\int_a^b f(x)\,dx=(b-a)E[f(X)]
+\approx \underbrace{\frac{b-a}{N}\sum_{i=1}^N f(X_i)}_{\widehat I_N}.
+\]
+For $f(x)=3x^2+1$ on $[0,2]$, the exact integral is $2\cdot5=10$.
+\end{block}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Connection Between Average Value and Integrals}
-
-\begin{itemize}
-    \item The average value of a function $E[f(X)]$ where $X$ is uniform on $[a,b]$ is 
-        $$ E[f(X)]= \frac{1}{b-a}\int_a^b f(x)\,dx$$
-    \item This is exactly equal to the average value of $f(x)$ for $a \le x \le b$ 
-    \item Therefore, we have 
-        $$ \int_a^b f(x)\,dx = (b-a)E[f(X)] = (b-a) f_{avg}$$
-    \item Using Monte Carlo simulation we have 
-        $$\int_a^b f(x)\,dx \approx (b-a) \frac{1}{N} \sum_{i=1}^N f(x_i) $$
-\end{itemize}
-
-
-    
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Monte Carlo Integration}
-
-    \begin{itemize}
-        \item Using the Monte Carlo simulation we have the approximation 
-            $$ \frac{\int_a^b g(x)\,dx}{b-a} \approx \frac{1}{N} \sum_{i=1}^N g(x_i)$$
-
-        \item That means we have the following formula for the integral of $g(x)$:
-
-            \begin{block}{Monte Carlo Integral Approximation}
-                $$\int_a^b g(x)\,dx \approx \frac{b-a}{N} \sum_{i=1}^N g(x_i),$$
-                where $x_i$ are random uniform variables on $[a,b]$.
-            \end{block}
-    \end{itemize}
-    
-\end{frame}
-
+% Archived: derivation consolidated with the adjacent example.
+% \begin{frame}{Connection Between Average Value and Integrals}
+% 
+% \begin{itemize}
+%     \item The average value of a function $E[f(X)]$ where $X$ is uniform on $[a,b]$ is 
+%         $$ E[f(X)]= \frac{1}{b-a}\int_a^b f(x)\,dx$$
+%     \item This is exactly equal to the average value of $f(x)$ for $a \le x \le b$ 
+%     \item Therefore, we have 
+%         $$ \int_a^b f(x)\,dx = (b-a)E[f(X)] = (b-a) f_{avg}$$
+%     \item Using Monte Carlo simulation we have 
+%         $$\int_a^b f(x)\,dx \approx (b-a) \frac{1}{N} \sum_{i=1}^N f(x_i) $$
+% \end{itemize}
+% 
+% 
+%     
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile]{Monte Carlo Integration: Algorithm}
-\begin{itemize}
-    \item For uniform random numbers $x_1,\dots,x_n$, we have the numerical integration algorithm
-\begin{equation*}
-  \int_0^1 f(x)\,dx \approx \frac{1}{N} \sum_{i=1}^{N} f(x_i)  
-\end{equation*}
+% Archived: derivation consolidated with the adjacent example.
+% \begin{frame}{Monte Carlo Integration}
+% 
+%     \begin{itemize}
+%         \item Using the Monte Carlo simulation we have the approximation 
+%             $$ \frac{\int_a^b g(x)\,dx}{b-a} \approx \frac{1}{N} \sum_{i=1}^N g(x_i)$$
+% 
+%         \item That means we have the following formula for the integral of $g(x)$:
+% 
+%             \begin{block}{Monte Carlo Integral Approximation}
+%                 $$\int_a^b g(x)\,dx \approx \frac{b-a}{N} \sum_{i=1}^N g(x_i),$$
+%                 where $x_i$ are random uniform variables on $[a,b]$.
+%             \end{block}
+%     \end{itemize}
+%     
+% \end{frame}
 
-\item The implementation in Matlab is very simple:
-\begin{lstlisting}[mathescape]
-n=100;
-x=rand(n,1); % generate a vector of random numbers at once
-a=f(x);
-s=sum(a)/n;
-\end{lstlisting}
-\bigskip
 
-\method{Monte-Carlo Integration}{Function $f(x)$, interval $[0,1]$, $N$ random points on $[0,1]$}{Approximation to $\int_0^1 f(x)\,dx$}{We can keep taking samples. The law of large numbers tells us this method converges. } 
-
-\end{itemize}
-\end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Example for 1D}
+\begin{frame}{By Hand: Four Samples}
 \begin{example}
-    Use Monte Carlo integration to approximate $f(x)=3x^2+1$ for $x\in[0,2]$. For the random variables $X$, use the values 
-    $$ 0.1, 0.2, 1.2, 1.5.$$
+    Estimate $\int_0^2 (3x^2+1)\,dx$ using these four uniform sample values:
+    $ 0.1, 0.2, 1.2, 1.5.$
 \end{example}
 \begin{itemize}
     \item  The approximation is 
-        $$\int_0^2 f(x)\,dx \approx \frac{2-0}{4} \sum_{i=1}^4 f(x_i)$$
+        $\int_0^2 f(x)\,dx \approx \frac{2-0}{4} \sum_{i=1}^4 f(x_i)$
     \item Using the random numbers given, we have 
         \begin{align*}
             \int_0^2 f(x)\,dx &\approx \frac{1}{2} \sum_{i=1}^4 (3(x_i)^2 + 1)\\
-                &=\frac{1}{2} \left[ 3(0.1)^2 + 3(0.2)^2 + 3(1.2)^2 + 3(1.5)^2 + 4  \right] = 7.61
+                &=\tfrac12(1.03+1.12+5.32+7.75)=7.61.
         \end{align*}
+\item The exact integral is $10$. The absolute error is $2.39$.
 \end{itemize}
 
 
 \end{frame}
 
+\begin{frame}[fragile]{Monte Carlo Integration: Algorithm}
+\method{Monte Carlo Integration}{A vectorized function $f$, bounds $a<b$, and $N$ samples}{An estimate of $\int_a^b f(x)\,dx$}{Sample uniformly, average the heights, then multiply by the width.}
+\begin{lstlisting}
+a = 0; b = 2; N = 100000;
+f = @(x) 3*x.^2 + 1;
+x = a + (b-a)*rand(N,1);
+values = f(x);
+Ihat = (b-a)*mean(values)
+\end{lstlisting}
+\question{What would this code estimate if we omitted the factor \texttt{(b-a)} on the last line?}
+\end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Two Dimensions}
+\sectionframe{Estimating $\pi$ and Measuring Error}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Two Dimensional Problem}
+\begin{frame}{A Quarter Disk in the Unit Square}
 
 \begin{itemize}
-\item Consider integrating the function of two variables
+\item For $(x,y)\in[0,1]^2$, define the indicator
 $$
   f(x,y) = 
 \begin{cases}
-1 & \quad (x,y)\in \, circle\\
-0 & else
+1 & x^2+y^2\le1,\\
+0 & \text{otherwise}.
 \end{cases}
 $$
-\item Let the domain of integration be the unit square $[0,1]^2$ 
 
-\item Then the exact integral is just the area of the quarter circle
+
+\item Its integral equals the area of the quarter disk:
 $$
-  \int_0^1\int_0^1 f(x,y)\,dxdy = A =  \frac{\pi}{4}
+  \int_0^1\int_0^1 f(x,y)\,dx\,dy=\frac{\pi}{4}.
 $$
 \end{itemize}
 \begin{center}
-  \pgfimage[height=4cm,width=4cm]{./figs/map4}
+  \pgfimage[height=3.4cm]{./figs/map4}
 \end{center}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Approximate $\pi$}
-
-\begin{block}{Goal}
-Knowing that 
-$$
-  \int_0^1\int_0^1 f(x,y)\,dxdy =   \frac{\pi}{4}
-$$
-use Monte Carlo integration to approximate the value of $\pi$.    
-\end{block}
-\vspace{5mm}
-How?\\ 
-\vspace{3mm}
-\begin{itemize}
-    \item Generate multiple random variables $X$ that are uniform in $[0,1]^2$
-    \item Plug values of $X$ into $f$ and sum them 
-    \item Divide sum by total number of points
-    \item Multiply by 4 to get approximation of $\pi$
-\end{itemize}
-\begin{equation*}
-  \pi \approx \frac{4}{N} \sum_{i=1}^{N}f(x_i,y_i)
-\end{equation*}
-\end{frame}
+% Archived: derivation consolidated with the adjacent example.
+% \begin{frame}{Approximate $\pi$}
+% 
+% \begin{block}{Goal}
+% Knowing that 
+% $$
+%   \int_0^1\int_0^1 f(x,y)\,dxdy =   \frac{\pi}{4}
+% $$
+% use Monte Carlo integration to approximate the value of $\pi$.    
+% \end{block}
+% \vspace{5mm}
+% How?\\ 
+% \vspace{3mm}
+% \begin{itemize}
+%     \item Generate multiple random variables $X$ that are uniform in $[0,1]^2$
+%     \item Plug values of $X$ into $f$ and sum them 
+%     \item Divide sum by total number of points
+%     \item Multiply by 4 to get approximation of $\pi$
+% \end{itemize}
+% \begin{equation*}
+%   \pi \approx \frac{4}{N} \sum_{i=1}^{N}f(x_i,y_i)
+% \end{equation*}
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{The Dartboard Analogy}
 
 \begin{enumerate}
-    \item Throw $N$ darts randomly in $[0,1]^2$
-    \item Count the number of darts that land inside $x^2+y^2 < 1$
-    \item Divide total by $N$, then multiply by 4
+    \item Sample $N$ independent points uniformly in $[0,1]^2$.
+    \item Count the hits: $H=\sum_{i=1}^N f(X_i,Y_i)$, where a hit means $X_i^2+Y_i^2\le1$.
+    \item The hit fraction estimates $\pi/4$, so
 \end{enumerate}
 \begin{align*}
-    \pi &\approx 4 \frac{\text{number of darts landed inside}}{\text{total darts thrown}}
+    \widehat\pi_N &=4\,\frac{H}{N}.
 \end{align*}
 \begin{center}
   \pgfimage[height=4cm,width=4cm]{./figs/map3}
@@ -647,127 +589,107 @@ How?\\
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile]{Numerical Result}
-\begin{lstlisting}[mathescape]
-Input: $N$, seed
-rng(seed) % set the seed
-call rand in $2D$ to generate $(x_i, y_i)$
-for $i$=1:$N$
-    $sum = sum + f(x_i,y_i)$
-end
-$sum = 4*sum/N$
+\begin{frame}[fragile]{Estimating $\pi$ in MATLAB}
+\begin{lstlisting}
+rng(0)                     % Reproduce the experiment
+N = 100000;
+x = rand(N,1);
+y = rand(N,1);
+hit = (x.^2 + y.^2 <= 1);
+piHat = 4*mean(hit)
+absError = abs(piHat - pi)
+SE = 4*std(double(hit))/sqrt(N)
 \end{lstlisting}
-
-\begin{lstlisting}[mathescape]
-Usage: monte_carlo_pi( niter, seed );
-
->>> monte_carlo_pi( 1000, 0 )
-... estimate of pi is 3.132000000000000
-
->>> monte_carlo_pi( 10000000, 0 );
-... estimate of pi is 3.14243...
-\end{lstlisting}
-
 \begin{itemize}
-   \item $N=1000$ gives us 2 digits 
-   \item $N=10,000,000$ gives us 4 digits
+    \item Each entry of \texttt{hit} is a zero or a one. Its mean is the fraction of hits.
+    \item Change the seed and repeat. How much does the estimate vary?
 \end{itemize}
+\question{Can we predict the scale of the error without knowing the answer?}
 
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Monte Carlo Convergence Rate}
-The expected value of the \emph{error} is $\mO\left(\frac{1}{\sqrt{N}}\right)$
-\begin{itemize}
-  \item We are guaranteed this error by the law of large numbers
-  \item Convergence does not depend on dimension
-\end{itemize}
-\bigskip 
-
-\begin{block}{General Convergence}
-The expected value of the \emph{error} in general for Monte Carlo integration is
-   $$\mO\left(\frac{\sigma}{\sqrt{N}}\right)$$ where $\sigma$ is the standard
-   deviation (square-root of the variance).
+Let $Y_i$ be independent, identically distributed contributions with mean $I$ and finite variance $\sigma^2$. For integration, $Y_i=(b-a)f(X_i)$.
+\[
+\widehat I_N=\frac1N\sum_{i=1}^N Y_i,\qquad E[\widehat I_N]=I.
+\]
+Independence makes the variances add:
+\[
+\operatorname{Var}(\widehat I_N)=\frac{N\sigma^2}{N^2}=\frac{\sigma^2}{N}.
+\]
+\begin{block}{Standard error}
+The signed error has mean zero. Its root mean square is
+\[
+\sqrt{E[(\widehat I_N-I)^2]}=\frac{\sigma}{\sqrt N}.
+\]
+For the dartboard, each contribution is $4$ for a hit and $0$ for a miss. The MATLAB variable \texttt{SE} estimates this standard error.
 \end{block}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Disadvantage of Monte Carlo}
+\begin{frame}{How Much Does Accuracy Cost?}
 \begin{center}
 \begin{tikzpicture}[scale=0.9]
 \begin{axis}[
     xlabel={$N$},
-    ylabel={Error},
-    xmin=0, xmax=10,
+    ylabel={Illustrative error curves},
+    xmin=1, xmax=10,
     ymin=0, ymax=1,
     legend pos=north east,
     grid=both,
     major grid style={line width=.2pt,draw=gray!50},
     width=10cm,
-    height=7cm,
-    xtick=\empty,
-    ytick=\empty
+    height=5.5cm,
+    xtick={1,2,4,6,8,10},
+    ytick={0,0.5,1}
 ]
-\addplot[green,domain=0:10,samples=100] {1/sqrt(x)};
+\addplot[teal,thick,domain=1:10,samples=100] {1/sqrt(x)};
 \addlegendentry{$\mathcal{O}(1/\sqrt{N})$}
-\addplot[blue,domain=0:10,samples=200] {1/x};
+\addplot[blue,domain=1:10,samples=100] {1/x};
 \addlegendentry{$\mathcal{O}(1/N)$}
-\addplot[red,domain=0:10,samples=100] {1/x^2};
+\addplot[red,domain=1:10,samples=100] {1/x^2};
 \addlegendentry{$\mathcal{O}(1/N^2)$}
-\addplot[orange,domain=0.01:10,samples=100] {exp(-x)};
+\addplot[orange,domain=1:10,samples=100] {exp(-x)};
 \addlegendentry{$\mathcal{O}(e^{-N})$}
 \end{axis}
 \end{tikzpicture}
 \end{center}
 
 \begin{itemize}
-    \item The main disadvantage of Monte Carlo is its \underline{slow} convergence rate
+    \item Halving the standard error requires $4$ times as many samples. Reducing it by a factor of $10$ requires $100$ times as many.
 \end{itemize}
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Multidimensional extensions}
-Why do care about a method that converges as slowly as $\mathcal{O}(\frac{1}{\sqrt{N}})$? \bigskip 
+\begin{frame}{Why Use Monte Carlo in High Dimensions?}
+A grid with ten points per coordinate needs $10^{10}$ evaluations in ten dimensions.
+\begin{block}{Sampling a region $D$}
+If we can sample $X_i$ independently and uniformly from $D$ and know its volume, then
+\[
+\int_D f(x)\,dx\approx\frac{\mu(D)}{N}\sum_{i=1}^N f(X_i).
+\]
+\end{block}
 \begin{itemize}
-  \item High-dimensional quadratures are difficult to derive 
-  \item Many of the more sophisticated integration methods scale poorly with dimension
-  \item Let $D$ be a difficult domain to integrate, e.g., complex geometry or high dimensionality
-  \item Expected value
-  \begin{align*}
-  E[g(x)] & = \int_{x\in D} g(x)\rho(x)\,d x \approx \frac{1}{N} \sum g(x_i)
-  \end{align*}
-
-  
-  \keyidea{
-  \begin{itemize}
-      \item Monte-Carlo is \textbf{robust} and\textbf{ easy to implement}
-      \item Then convergence is \textbf{unaffected by the dimensionality} of the problem 
-  \end{itemize}
-  }
-  
+    \item With $N$ sampled points we evaluate $f$ exactly $N$ times.
+    \item The standard error is $\mu(D)\sqrt{\operatorname{Var}(f(X_1))}/\sqrt N$ when the variance is finite.
 \end{itemize}
+\keyidea{The exponent $-1/2$ stays the same. The variance and the cost of each sample can grow with dimension.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Monte Carlo Summary}
 
-        {\method{Monte Carlo Integration}{ $f:\mathbb{R}^n\rightarrow \mathbb{R}$}{Approximation to  $\int_D f(X)\,dX$}
-        {Use random sampling to find the average value of $f$}
-        }
-        
-        \begin{block}{Disadvantages}
-        \begin{itemize}
-            \item Slow convergence rate $\mO(N^{-1/2})$
-        \end{itemize}
-        \end{block}
-        \begin{block}{Advantages}
-        \begin{itemize}
-            \item No increase in implementation difficulty w.r.t. dimension of $X$
-            \item No slow down in convergence rate w.r.t. dimension of $X$
-        \end{itemize}
-        \end{block}
+        \method{Monte Carlo Integration}{A function $f$, a region $D$ of known volume and independent uniform samples from $D$}{An estimate of $\int_D f(x)\,dx$}{Multiply the sample average by the volume of $D$.}
+\begin{block}{When would you use it?}
+\begin{itemize}
+    \item For a smooth function on an interval, a standard quadrature rule will often reach high accuracy with fewer evaluations.
+    \item For many uncertain inputs, sampling can avoid an enormous grid.
+\end{itemize}
+\end{block}
+\keyidea{Report the estimate with its standard error. With finite variance, quadrupling the sample count halves the standard error.}
 
 \end{frame}
 
