@@ -15,347 +15,331 @@
 We will answer these questions:\\[3mm]
 \begin{itemize}
 
-    \item How can you use Euler's method to solve a higher order IVP?
-    
-    \item What is the main idea behind the Runge-Kutta methods?
-    
     \item How do we update all components of a coupled system?
-\end{itemize}
-\end{frame}
-
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Error Analysis}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{frame}{Continuous vs. Discrete}
-    \begin{figure}
-        \centering
-        \includegraphics[scale=0.3]{figs/discrete_ODE.png}\\
-    \end{figure}
     
-    \begin{itemize}
-        \item Solution $u(t)$ is continuous
-        \item But Euler's method gives a discrete vector $\textbf{u}$
-    \end{itemize}    
-    \question{What is the error?}
-\end{frame}
-
-
-\begin{frame}{Euler Euler}
-    \begin{equation*}
-      \includegraphics[height=5cm]{./figs/for_euler_solns}
-    \end{equation*}
-\begin{itemize}
-    \item Error is the largest difference between $u(t)$ and $\textbf{u}$ at discrete times
-    \item Notice where the largest error occurs
-    \item This is \textit{worst case scenario}: error keeps amplifying
+    \item How do we turn a higher-order IVP into a first-order system?
+    
+    \item How does numerical integration lead to Euler's method?
 \end{itemize}
 \end{frame}
 
 
 
 
-\begin{frame}{Review: Truncation Error}
-\begin{block}{Recall the Forward Difference Scheme}
-    $$u'(t) \approx \frac{u(t+h) - u(t)}{h}$$
-\end{block}
-\begin{itemize}
-    \item Recall how \textbf{forward difference scheme} was derived 
-    \begin{align*}
-         u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u^{''}(c) \\
-         u(t+h) - u(t)&=  hu^\prime(t) + (h^2/2) u^{''}(c) \\
-         \underbrace{\frac{u(t+h) - u(t)}{h}}_{\text{approximate}}&=  \underbrace{u^\prime(t)}_{\text{true}} + \underbrace{(h/2) u^{''}(c)}_{\text{truncation term}} 
-    \end{align*}
-    \item Truncation Error for Forward Difference: 
-        $$ E(h) = -\frac{h}{2} u''(c)$$
-    \item Conclusion: the truncation error is $\mO(h)$ so the accuracy is $\mO(h)$
-
-\end{itemize}
-\end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Truncation Error for Euler's Method}
-\begin{itemize}
-    \item Approximation of $u(t+h)$
-    \begin{align*}
-         \widehat{u}(t+h) &= u(t) + h f(t,u(t)) \\
-    \end{align*}
-    \item True value 
-    \begin{align*}
-         u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u^{''}(c) \\
-    \end{align*}
-    \item Truncation = True - Approx. 
-    \begin{align*}
-        E_T(h) &=  \left(u(t) + h u^\prime(t) + (h^2/2) u^{''}(c)\right) -  \left(u(t) + h f(t,u(t))\right)\\
-               &= h u'(t) - h f(t,u(t)) + (h^2/2) u^{''}(c)\\
-               &= \frac{h^2}{2} u^{''}(c)
-    \end{align*}
-\end{itemize}
-\end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Truncation Error for Euler's Method}
-% Convention: local error is the one-step defect, without dividing by h.
-\begin{block}{Local Truncation Error}
-    Starting from the exact value $u(t)$, one Euler step has local error 
-        $$E (h) = \frac{h^2}{2} u^{''}(c) = \mO(h^2)$$
-\end{block}
-
-\vspace{5mm}
-
-\question{
-    Does this mean Euler's method for IVPs converges quadratically?    
-}
-\vspace{3mm}
-
-\end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Numerical Experiment}
-\begin{itemize}
-    \item Let's solve 
-        \[
-        \begin{cases}
-        u^\prime = tu + t^3, \qquad t \in [0,1]\\
-        u(0) = 1
-        \end{cases}
-        \]
-        for $h$ = 1/10, 1/20, 1/40, 1/80, 1/160, 1/320, 1/ 640, 1/1280.\\[4mm]
-
-    \item Let error be $E = \left|u(1) - \textbf{u}_n\right|$ (error at final time $t=1$)\\[4mm]
-        
-    \item Hypothesis: Error $E = \mathcal{O}(h^p)$\\[4mm]
-
-    \item We can find $p$ two ways 
-        \begin{itemize}
-            \item Do a log-log plot of error vs. $h$
-            \item Calculate 
-                \[
-                p \approx \frac{\log(e_{k}/e_{k-1})}{\log(h_k/h_{k-1})}
-                \]
-        \end{itemize}
-
-    \item Run \texttt{forward\_euler\_script.m}
-
-\end{itemize}
-\end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Numerical Experiment}{Results}
-\begin{itemize}
-    \item Result:
-    \begin{equation*}
-    \includegraphics[height=6cm]{./figs/for_euler_conv}
-    \end{equation*}
-\begin{center}
-$\Rightarrow \quad p$ appears to be $1$?
-\end{center}
-\end{itemize}
-\end{frame}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Numerical Experiment}{Results}
-\begin{itemize}
-    \item Calculate $p$ for successive values of $h$
-        \[
-        p \approx \frac{\log(e_{k}/e_{k-1})}{\log(h_k/h_{k-1})}
-        \]
-
-\begin{center}
-\begin{tabular}{c|c|c|c|c|c}
-Experiment $k$ & $e_k$ & $e_{k-1}$ & $h_{k}$ & $h_{k-1}$ &$p$\\ \hline 
- 0& 0.1718& -& 1/10& - & -\\
- 1& 0.08992& 0.1718& 1/20&  1/10&0.93 \\
- 2&  0.04604& 0.08992& 1/40& 1/20&0.96\\
- 3& 0.02330&  0.04604& 1/80& 1/40&0.98\\
- 4& .01172& 0.02330& 1/160& 1/80&0.99 
-\end{tabular}
-\end{center}
-\item $p \approx 1$
-\question{
-If the truncation error is $\mathcal{O}(h^2)$, then why is the numerical accuracy $\mathcal{O}(h)$?
-}
-\end{itemize}
-
-\end{frame}
+% \sectionframe{Error Analysis}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Local and Global Error}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Continuous vs. Discrete}
+%     \begin{figure}
+%         \centering
+%         \includegraphics[scale=0.3]{figs/discrete_ODE.png}\\
+%     \end{figure}
+%     
+%     \begin{itemize}
+%         \item Solution $u(t)$ is continuous
+%         \item But Euler's method gives a discrete vector $\textbf{u}$
+%     \end{itemize}    
+%     \question{What is the error?}
+% \end{frame}
+
+
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Euler Euler}
+%     \begin{equation*}
+%       \includegraphics[height=5cm]{./figs/for_euler_solns}
+%     \end{equation*}
+% \begin{itemize}
+%     \item Error is the largest difference between $u(t)$ and $\textbf{u}$ at discrete times
+%     \item Notice where the largest error occurs
+%     \item This is \textit{worst case scenario}: error keeps amplifying
+% \end{itemize}
+% \end{frame}
+
+
+
+
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Review: Truncation Error}
+% \begin{block}{Recall the Forward Difference Scheme}
+%     $$u'(t) \approx \frac{u(t+h) - u(t)}{h}$$
+% \end{block}
+% \begin{itemize}
+%     \item Recall how \textbf{forward difference scheme} was derived 
+%     \begin{align*}
+%          u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u^{''}(c) \\
+%          u(t+h) - u(t)&=  hu^\prime(t) + (h^2/2) u^{''}(c) \\
+%          \underbrace{\frac{u(t+h) - u(t)}{h}}_{\text{approximate}}&=  \underbrace{u^\prime(t)}_{\text{true}} + \underbrace{(h/2) u^{''}(c)}_{\text{truncation term}} 
+%     \end{align*}
+%     \item Truncation Error for Forward Difference: 
+%         $$ E(h) = -\frac{h}{2} u''(c)$$
+%     \item Conclusion: the truncation error is $\mO(h)$ so the accuracy is $\mO(h)$
+% 
+% \end{itemize}
+% \end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Truncation Error for Euler's Method}
+% \begin{itemize}
+%     \item Approximation of $u(t+h)$
+%     \begin{align*}
+%          \widehat{u}(t+h) &= u(t) + h f(t,u(t)) \\
+%     \end{align*}
+%     \item True value 
+%     \begin{align*}
+%          u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u^{''}(c) \\
+%     \end{align*}
+%     \item Truncation = True - Approx. 
+%     \begin{align*}
+%         E_T(h) &=  \left(u(t) + h u^\prime(t) + (h^2/2) u^{''}(c)\right) -  \left(u(t) + h f(t,u(t))\right)\\
+%                &= h u'(t) - h f(t,u(t)) + (h^2/2) u^{''}(c)\\
+%                &= \frac{h^2}{2} u^{''}(c)
+%     \end{align*}
+% \end{itemize}
+% \end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Truncation Error for Euler's Method}
+% % Convention: local error is the one-step defect, without dividing by h.
+% \begin{block}{Local Truncation Error}
+%     Starting from the exact value $u(t)$, one Euler step has local error 
+%         $$E (h) = \frac{h^2}{2} u^{''}(c) = \mO(h^2)$$
+% \end{block}
+% 
+% \vspace{5mm}
+% 
+% \question{
+%     Does this mean Euler's method for IVPs converges quadratically?    
+% }
+% \vspace{3mm}
+% 
+% \end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Numerical Experiment}
+% \begin{itemize}
+%     \item Let's solve 
+%         \[
+%         \begin{cases}
+%         u^\prime = tu + t^3, \qquad t \in [0,1]\\
+%         u(0) = 1
+%         \end{cases}
+%         \]
+%         for $h$ = 1/10, 1/20, 1/40, 1/80, 1/160, 1/320, 1/ 640, 1/1280.\\[4mm]
+% 
+%     \item Let error be $E = \left|u(1) - \textbf{u}_n\right|$ (error at final time $t=1$)\\[4mm]
+%         
+%     \item Hypothesis: Error $E = \mathcal{O}(h^p)$\\[4mm]
+% 
+%     \item We can find $p$ two ways 
+%         \begin{itemize}
+%             \item Do a log-log plot of error vs. $h$
+%             \item Calculate 
+%                 \[
+%                 p \approx \frac{\log(e_{k}/e_{k-1})}{\log(h_k/h_{k-1})}
+%                 \]
+%         \end{itemize}
+% 
+%     \item Run \texttt{forward\_euler\_script.m}
+% 
+% \end{itemize}
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Numerical Experiment}{Results}
+% \begin{itemize}
+%     \item Result:
+%     \begin{equation*}
+%     \includegraphics[height=6cm]{./figs/for_euler_conv}
+%     \end{equation*}
+% \begin{center}
+% $\Rightarrow \quad p$ appears to be $1$?
+% \end{center}
+% \end{itemize}
+% \end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Numerical Experiment}{Results}
+% \begin{itemize}
+%     \item Calculate $p$ for successive values of $h$
+%         \[
+%         p \approx \frac{\log(e_{k}/e_{k-1})}{\log(h_k/h_{k-1})}
+%         \]
+% 
+% \begin{center}
+% \begin{tabular}{c|c|c|c|c|c}
+% Experiment $k$ & $e_k$ & $e_{k-1}$ & $h_{k}$ & $h_{k-1}$ &$p$\\ \hline 
+%  0& 0.1718& -& 1/10& - & -\\
+%  1& 0.08992& 0.1718& 1/20&  1/10&0.93 \\
+%  2&  0.04604& 0.08992& 1/40& 1/20&0.96\\
+%  3& 0.02330&  0.04604& 1/80& 1/40&0.98\\
+%  4& .01172& 0.02330& 1/160& 1/80&0.99 
+% \end{tabular}
+% \end{center}
+% \item $p \approx 1$
+% \question{
+% If the truncation error is $\mathcal{O}(h^2)$, then why is the numerical accuracy $\mathcal{O}(h)$?
+% }
+% \end{itemize}
+% 
+% \end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Review: One Euler Step}
 \begin{itemize}
-    \item A local error starts from the \textbf{exact} value at $t_i$:
-    \[
-    \widehat{u}_{i+1}=u(t_i)+h f(t_i,u(t_i)).\]
-    \[
-    E_L=|u(t_{i+1})-\widehat{u}_{i+1}|=O(h^2).
-    \]
-    \item Global error compares the computed solution with the exact solution:
-    \[E_G=|u(t_n)-\textbf{u}_n|.\]
-    \item Intuition: $n=(b-a)/h$ steps each introduce an $O(h^2)$ error:
-    \[ n\,O(h^2)=O(h). \]
+    \item For $u'=f(t,u)$, use the current slope to predict the next value:
+    \[u_{i+1}=u_i+h f(t_i,u_i).\]
+    \item For a smooth problem, one step from the exact value has error $O(h^2)$.
+    \item On a fixed interval, the global error is $O(h)$ under the usual smoothness and Lipschitz assumptions.
 \end{itemize}
-\begin{block}{Euler's Global Error}
-For a smooth solution and Lipschitz continuous $f$ in $u$, Euler's global error on a fixed interval is $O(h)$ as $h\to0$.
-\end{block}
+\question{What if the slope depends on a second quantity that is also changing?}
 % Talking point: local error assumes an exact starting value. Global error
 % also includes propagation of errors from previous steps; the sum is intuition.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Visualizing Local vs Global Error}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Visualizing Local vs Global Error}
+% \begin{center}
+% \begin{tikzpicture}
+% \begin{axis}[
+%     width=11cm,
+%     height=6cm,
+%     axis lines=left,
+%     xlabel={$t$},
+%     ylabel={$u(t)$},
+%     xmin=0, xmax=1.05,
+%     ymin=0.8, ymax=2.0,
+%     xtick={0,0.2,0.4,0.6,0.8,1.0},
+%     ytick={1,1.25,1.5,1.75,2.0},
+%     grid=both,
+%     legend style={at={(0.02,0.98)}, anchor=north west, font=\small},
+%     clip=false
+% ]
+% 
+% % Exact solution
+% \addplot[
+%     domain=0:1,
+%     samples=200,
+%     thick,
+%     blue
+% ] {3*exp(x^2/2) - x^2 - 2};
+% \addlegendentry{Exact solution}
+% 
+% % Euler approx points
+% \addplot[
+%     only marks,
+%     mark=*,
+%     mark size=1.5pt,
+%     red
+% ] table[row sep=\\] {
+% x       y \\
+% 0.0     1.0 \\
+% 0.2     1.0 \\
+% 0.4     1.0416 \\
+% 0.6     1.1377 \\
+% 0.8     1.3175 \\
+% 1.0     1.6306 \\
+% };
+% \addlegendentry{Euler approx.}
+% 
+% % Euler line
+% \addplot[
+%     thick,
+%     red
+% ] table[row sep=\\] {
+% x       y \\
+% 0.0     1.0 \\
+% 0.2     1.0 \\
+% 0.4     1.0416 \\
+% 0.6     1.1377 \\
+% 0.8     1.3175 \\
+% 1.0     1.6306 \\
+% };
+% 
+% % Local error: one Euler step from the EXACT value at t = 0.4
+% \addplot[dashed, thick, teal] coordinates {(0.4,{3*exp(0.4^2/2)-0.4^2-2}) (0.6,{(3*exp(0.4^2/2)-0.4^2-2)*1.08+0.0128})};
+% \addplot[|-|, ultra thick, purple] coordinates {(0.6, {(3*exp(0.4^2/2)-0.4^2-2)*1.08+0.0128}) (0.6, {3*exp(0.6^2/2) - 0.6^2 - 2})};
+% \node[align=left, font=\scriptsize, purple] at (axis cs:0.6,1.32) {local error};
+% 
+% % Local step indication brace
+% \draw [decorate,decoration={brace,mirror,amplitude=5pt}, thick]
+%   (axis cs:0.4,1) -- (axis cs:0.6,1) node[midway, below=5pt, font=\scriptsize] {one time step};
+% 
+% % Global error arrow at t = 1.0
+% \addplot[|-|, ultra thick, purple] coordinates {(1.0, 1.6306) (1.0, {3*exp(1^2/2) - 1^2 - 2})};
+% \node[align=left, font=\scriptsize, purple] at (axis cs:0.95,1.85) {global error};
+% \end{axis}
+% \end{tikzpicture}
+% \end{center}
+% 
+% \keyidea{
+% 
+%     \begin{itemize}
+%         \item The \textbf{local error} starts from the exact value for one step
+%         \item The \textbf{global error} accounts for all accumulated error
+%     \end{itemize}
+% }
+% 
+% \end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\sectionframe{Systems of ODEs}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Rabbits and Foxes in Separate Habitats}
 \begin{center}
-\begin{tikzpicture}
-\begin{axis}[
-    width=11cm,
-    height=6cm,
-    axis lines=left,
-    xlabel={$t$},
-    ylabel={$u(t)$},
-    xmin=0, xmax=1.05,
-    ymin=0.8, ymax=2.0,
-    xtick={0,0.2,0.4,0.6,0.8,1.0},
-    ytick={1,1.25,1.5,1.75,2.0},
-    grid=both,
-    legend style={at={(0.02,0.98)}, anchor=north west, font=\small},
-    clip=false
-]
-
-% Exact solution
-\addplot[
-    domain=0:1,
-    samples=200,
-    thick,
-    blue
-] {3*exp(x^2/2) - x^2 - 2};
-\addlegendentry{Exact solution}
-
-% Euler approx points
-\addplot[
-    only marks,
-    mark=*,
-    mark size=1.5pt,
-    red
-] table[row sep=\\] {
-x       y \\
-0.0     1.0 \\
-0.2     1.0 \\
-0.4     1.0416 \\
-0.6     1.1377 \\
-0.8     1.3175 \\
-1.0     1.6306 \\
-};
-\addlegendentry{Euler approx.}
-
-% Euler line
-\addplot[
-    thick,
-    red
-] table[row sep=\\] {
-x       y \\
-0.0     1.0 \\
-0.2     1.0 \\
-0.4     1.0416 \\
-0.6     1.1377 \\
-0.8     1.3175 \\
-1.0     1.6306 \\
-};
-
-% Local error: one Euler step from the EXACT value at t = 0.4
-\addplot[dashed, thick, teal] coordinates {(0.4,{3*exp(0.4^2/2)-0.4^2-2}) (0.6,{(3*exp(0.4^2/2)-0.4^2-2)*1.08+0.0128})};
-\addplot[|-|, ultra thick, purple] coordinates {(0.6, {(3*exp(0.4^2/2)-0.4^2-2)*1.08+0.0128}) (0.6, {3*exp(0.6^2/2) - 0.6^2 - 2})};
-\node[align=left, font=\scriptsize, purple] at (axis cs:0.6,1.32) {local error};
-
-% Local step indication brace
-\draw [decorate,decoration={brace,mirror,amplitude=5pt}, thick]
-  (axis cs:0.4,1) -- (axis cs:0.6,1) node[midway, below=5pt, font=\scriptsize] {one time step};
-
-% Global error arrow at t = 1.0
-\addplot[|-|, ultra thick, purple] coordinates {(1.0, 1.6306) (1.0, {3*exp(1^2/2) - 1^2 - 2})};
-\node[align=left, font=\scriptsize, purple] at (axis cs:0.95,1.85) {global error};
-\end{axis}
-\end{tikzpicture}
+\includegraphics[width=0.65\linewidth,height=0.33\textheight,keepaspectratio]{figs/rabbits_foxes.png}
 \end{center}
-
-\keyidea{
-
-    \begin{itemize}
-        \item The \textbf{local error} starts from the exact value for one step
-        \item The \textbf{global error} accounts for all accumulated error
-    \end{itemize}
-}
-
-\end{frame}
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{System of ODEs}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{frame}[shrink]{Population Model}
-
 \begin{block}{Rabbits}
-Let $R(t)$ = population of rabbits at time $t$. Then we can model their population as
-$$
-    R' = cR 
-$$
-where $c>0$ is some growth rate constant. 
-\begin{itemize}
-    \item If $R$ is small, then population increase rate $R'$ is small.
-    \item If $R$ is big, then population increase rate $R'$ is big.
-    \item Idea: more rabbits $\implies$ more breeding
-\end{itemize}    
+With abundant grass and no predators, the rabbit population grows at a constant per-capita rate: $R'=cR$, where $c>0$.
 \end{block}
-
-\onslide<2->{
 \begin{block}{Foxes}
-Let $F(t)$ = population of foxes at time $t$ and model it as 
-$$
-    F' = -k F
-$$
-where $k>0$.
-\begin{itemize}
-    \item Food is very scarce and they are dying out
-    \item Assume a constant per-capita death rate $k$ in the absence of prey
-\end{itemize}
+Without prey, the fox population declines at a constant per-capita rate: $F'=-kF$, where $k>0$.
 \end{block}
-}
 \end{frame}
 
 
-\begin{frame}{Rabbits and Foxes}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.8\linewidth]{figs/rabbits_foxes.png}
-\end{figure}
-\begin{itemize}
-    \item Rabbits have infinite amount of grass to graze on 
-    \item Foxes have little/no food available
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Rabbits and Foxes}
+% 
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{figs/rabbits_foxes.png}
+% \end{figure}
+% \begin{itemize}
+%     \item Rabbits have infinite amount of grass to graze on 
+%     \item Foxes have little/no food available
+% \end{itemize}
+% \end{frame}
 
 % ------------------
 \begin{frame}{Predator-Prey Model}
 
 {
-\question{What if both Foxes and Rabbits lived in the same niche?}
+\question{What changes when foxes and rabbits share a habitat?}
 }
 
 \begin{itemize}
 
-    \item Then Rabbits = Food for Foxes
+    \item Suppose encounters occur at a rate proportional to $RF$.
 
     \begin{block}{Predator-Prey Model}
     \[
     \begin{cases}
-    R^\prime = cR - RF, & \quad \text{Prey growth rate}\\
-    F^\prime = RF - kF, & \quad\text{Predator growth rate}
+    R'=cR-aRF, & \quad \text{prey growth rate}\\
+    F'=bRF-kF, & \quad \text{predator growth rate}
     \end{cases}
     \]
     \begin{itemize}
-        \item Population of rabbits and foxes influence each other
-        \item The term $RF$ represents how often they encounter each other
-        \item Idea: Foxes prey on Rabbits 
+        \item Encounters reduce the rabbit population and help the fox population grow.
+        \item The positive constants $a,b$ allow these effects to differ.
+        
         \item This is a \textbf{system of ODEs}
     \end{itemize}
     \end{block}
@@ -394,10 +378,10 @@ u_2^\prime(t) = f_2(t,u_1,u_2), \quad \quad \, u_2(0) = b
 \[
 \mathbf{u_1} = 
 \begin{bmatrix} 
-\textbf{u}_{1,0} \\ 
-\textbf{u}_{1,1} \\ 
+u_{1,0} \\ 
+u_{1,1} \\ 
 \vdots \\  
-\textbf{u}_{1,n} 
+u_{1,n} 
 \end{bmatrix}
 \approx  
 \begin{bmatrix} 
@@ -409,10 +393,10 @@ u_1(t_0 + nh)
 \quad
 \mathbf{u_2} = 
 \begin{bmatrix} 
-\textbf{u}_{2,0} \\ 
-\textbf{u}_{2,1} \\ 
+u_{2,0} \\ 
+u_{2,1} \\ 
 \vdots \\  
-\textbf{u}_{2,n} 
+u_{2,n} 
 \end{bmatrix}
 \approx  
 \begin{bmatrix} 
@@ -440,9 +424,9 @@ u_2(t_0 + nh)
 
     \item For the first component, the time-stepping rule is
         $$
-        \textbf{u}_{1,i+1} = \textbf{u}_{1,i} + h\,f_1(t_i, \textbf{u}_{1,i},\textbf{u}_{2,i} )
+        u_{1,i+1} = u_{1,i} + h\,f_1(t_i, u_{1,i},u_{2,i} )
         $$
-    \item This is \textbf{Euler's Method for a coupled system}
+    \item Repeat the same argument for $u_2$.
 \end{itemize}
 
 \end{frame}
@@ -460,8 +444,8 @@ u_2(t_0 + nh)
     \item Euler's method for systems
     \[
     \begin{cases}
-    \textbf{u}_{1,i+1} = \textbf{u}_{1,i} + h \cdot f_1(t_i, \textbf{u}_{1,i}, \textbf{u}_{2,i}), \\
-    \textbf{u}_{2,i+1} = \textbf{u}_{2,i} + h \cdot f_2(t_i, \textbf{u}_{1,i}, \textbf{u}_{2,i}).
+    u_{1,i+1} = u_{1,i} + h \cdot f_1(t_i, u_{1,i}, u_{2,i}), \\
+    u_{2,i+1} = u_{2,i} + h \cdot f_2(t_i, u_{1,i}, u_{2,i}).
     \end{cases}
     \]
 
@@ -491,8 +475,8 @@ over the time interval $t \in [0, 1]$.
 \begin{itemize}
     \item Step 1: step from $t=0$ to $t=0.5$
     \begin{align*}
-    u_1(0.5) &\approx u_1(0.0) + h \cdot f_1( u_1(0.0), u_2(0.0)) = 1 + 0.5*(0) = 1,\\
-    u_2(0.5) &\approx u_2(0.0) + h \cdot f_2(u_1(0.0),u_2(0.0)) = 0 + 0.5*(-1) = -0.5
+    u_{1,1}&=1+0.5(0)=1,\\
+    u_{2,1}&=0+0.5(-1)=-0.5.
     \end{align*}
 
 \end{itemize}
@@ -511,10 +495,10 @@ over the time interval $t \in [0, 1]$.
     u_2(0.5) &\approx  -0.5
     \end{align*}
     
-    \item Step 2: formula step from $t=0.5$ to $t=1.0$
+    \item Step 2: advance from $t=0.5$ to $t=1$.
     \begin{align*}
-    u_1(1.0) &\approx u_1(0.5) + h \cdot f_1( u_1(0.5), u_2(0.5))\\
-    u_2(1.0) &\approx u_2(0.5) + h \cdot f_2(u_1(0.5),u_2(0.5)) 
+    u_{1,2}&=u_{1,1}+h u_{2,1},\\
+    u_{2,2}&=u_{2,1}-h u_{1,1}.
     \end{align*}
     \item Substitute and evaluate
     \begin{align*}
@@ -528,7 +512,7 @@ over the time interval $t \in [0, 1]$.
 %-------------------------------------------
 \begin{frame}{Rabbits and Foxes}
     \begin{block}{Model}
-        Let $x(t)=$ population of rabbits and $y(t)=$population of foxes (in hundreds at $t$ months).
+        Write $x=R$ and $y=F$ in hundreds of animals, with time in months. Take $c=4$, $a=2$, $b=1$ and $k=3$:
         $$
         \begin{dcases}
             x' = 4x -2xy\\
@@ -545,7 +529,7 @@ over the time interval $t \in [0, 1]$.
             y' = f_2(x,y)
         \end{dcases}
         $$
-        so we can use \textit{Euler's method} to solve this equation
+        so Euler's method applies to both populations together.
     \end{itemize}
     
 \end{frame}
@@ -568,7 +552,7 @@ over the time interval $t \in [0, 1]$.
     y_{i+1} =y_i+h(-3y_i+x_iy_i)
     \end{align*}
 
-    \item There are two Ways to visualize the solution
+    \item At $(3,4)$ the slopes are $(-12,0)$. With $h=0.05$, the next state is $(2.4,4)$.
 \end{itemize}
 \end{frame}
 
@@ -594,28 +578,29 @@ over the time interval $t \in [0, 1]$.
 %-------------------------------------------
 %-------------------------------------------
 \sectionframe{General Euler's Method}
-\begin{frame}{General System}
-\begin{itemize}
-    \item In general, a first-order system of $m$ ODEs has the form
-\[
-\begin{cases}
-u_1^\prime = f_1(t,u_1, u_2, \ldots, u_m)\\
-u_2^\prime = f_2(t,u_1, u_2, \ldots, u_m) \qquad t \in (a,b]\\
-\quad \vdots \\
-u_m^\prime = f_m(t,u_1, u_2, \ldots, u_m)\\
-\end{cases}
-\]
-\item Each variable has its own initial condition:
-\[
-\begin{cases}
-u_1(a) = u_{1a}\\
-u_2(a) = u_{2a}\\
-\quad \vdots\\
-u_m(a) = u_{ma}\\
-\end{cases}
-\]
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{General System}
+% \begin{itemize}
+%     \item In general, a first-order system of $m$ ODEs has the form
+% \[
+% \begin{cases}
+% u_1^\prime = f_1(t,u_1, u_2, \ldots, u_m)\\
+% u_2^\prime = f_2(t,u_1, u_2, \ldots, u_m) \qquad t \in (a,b]\\
+% \quad \vdots \\
+% u_m^\prime = f_m(t,u_1, u_2, \ldots, u_m)\\
+% \end{cases}
+% \]
+% \item Each variable has its own initial condition:
+% \[
+% \begin{cases}
+% u_1(a) = u_{1a}\\
+% u_2(a) = u_{2a}\\
+% \quad \vdots\\
+% u_m(a) = u_{ma}\\
+% \end{cases}
+% \]
+% \end{itemize}
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Compact Notation}
 \begin{itemize}
@@ -627,7 +612,7 @@ u_m(a) = u_{ma}\\
     u_m^\prime = f_m(t,u_1, u_2, \ldots, u_m)\\
     \end{cases}\qquad t \in (a,b]
     $$
-    \item So we introduce a vector function $\mathbf{u}(t)$ to be the mapping $\mathbf{u}:\mathbb{R}\rightarrow \mathbb{R}^{m}$
+    \item Stack the $m$ unknown functions into one state vector:
     $$
         \mathbf{u}(t) = 
         \begin{bmatrix} 
@@ -636,24 +621,24 @@ u_m(a) = u_{ma}\\
     $$
     \item Let 
     $$
-        \mathbf{F}(t,\textbf{u}) = 
+        \mathbf{F}(t,\mathbf{u}) = 
         \begin{bmatrix} 
-        f_1(t,\textbf{u}) & \cdots &  f_{m}(t,\textbf{u}) 
+        f_1(t,\mathbf{u}) & \cdots &  f_{m}(t,\mathbf{u}) 
         \end{bmatrix}^T
     $$
 \end{itemize}
     
     \begin{block}{Compact Notation for a System}
-    We may define $\mathbf{F}(t,\textbf{u})$ to be the compact form for $f_i$ for $i = 1$ to $m$ so that we may write the ODE as
-        $$\underbrace{\mathbf{u}'(t)}_{\text{vector of derivatives}} =\;\; \underbrace{\mathbf{F}(t,\mathbf{u})}_{\text{vector of f's}}$$
+    Given the initial state $\mathbf u(a)=\mathbf u_a$, solve
+        $$\mathbf u'(t)=\mathbf F(t,\mathbf u(t)).$$
     \end{block}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Euler's Method for Systems}
-\begin{itemize}
+
     \begin{block}{Euler's Method}
         
-    To solve the $m$ dimensional first-order IVP
+    To solve the $m$-dimensional first-order IVP
     \[
     \mathbf{u}^\prime(t) = \mathbf{F}(t, \mathbf{u}), \quad \mathbf{u}(t_0) = \mathbf{u}_0,
     \]
@@ -664,7 +649,8 @@ u_m(a) = u_{ma}\\
     where \(t_i = t_0 + i h\) and \(h\) is the step size.
     \end{block}
 
-    \item The compact Euler's method is shorthand for
+    \begin{itemize}
+    \item In components, this becomes
     \[
     \begin{cases}
     u_{1,i+1} = u_{1,i} + h \cdot f_1(t_i, u_{1,i}, \ldots, u_{m,i}), \\
@@ -678,67 +664,69 @@ u_m(a) = u_{ma}\\
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Time-Stepping for Any Number of Variables}
-For autonomous systems (no explicit dependence on time):
-
-\begin{block}{Euler with One Unknown}
-    $$ \texttt{new} = \texttt{old} + h*f(\texttt{old})$$
-\end{block}
-
-\begin{block}{Euler with Two Unknowns}
-    \begin{align*}
-        \texttt{new1} &= \texttt{old1} + h*f_1(\texttt{old1},\texttt{old2})\\
-        \texttt{new2} &= \texttt{old2} + h*f_2(\texttt{old1},\texttt{old2})
-    \end{align*}
-\end{block}
-
-\begin{block}{
-    Euler with $m$ Unknowns
-}
-    \begin{align*}
-        \textbf{\texttt{new}} &= \textbf{\texttt{old} }+ h*\textbf{F}(\textbf{\texttt{old}})
-    \end{align*}
-    \textbf{\texttt{new}} and \textbf{\texttt{old}} are vectors of length $m$
-\end{block}
-
-\end{frame}
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Higher Order ODEs}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{frame}{Why This Simple Method Is Useful}
-
-% \begin{block}{First Order Problem}
-%     We know Euler's method can handle any IVP of the form
-%     $$
-%     \begin{dcases}
-%         u' = f(t,u),\quad t\in(0,T]\\
-%         u(0)=u_0
-%     \end{dcases}
-%     $$
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Time-Stepping for Any Number of Variables}
+% For autonomous systems (no explicit dependence on time):
+% 
+% \begin{block}{Euler with One Unknown}
+%     $$ \texttt{new} = \texttt{old} + h*f(\texttt{old})$$
 % \end{block}
+% 
+% \begin{block}{Euler with Two Unknowns}
+%     \begin{align*}
+%         \texttt{new1} &= \texttt{old1} + h*f_1(\texttt{old1},\texttt{old2})\\
+%         \texttt{new2} &= \texttt{old2} + h*f_2(\texttt{old1},\texttt{old2})
+%     \end{align*}
+% \end{block}
+% 
+% \begin{block}{
+%     Euler with $m$ Unknowns
+% }
+%     \begin{align*}
+%         \textbf{\texttt{new}} &= \textbf{\texttt{old} }+ h*\textbf{F}(\textbf{\texttt{old}})
+%     \end{align*}
+%     \textbf{\texttt{new}} and \textbf{\texttt{old}} are vectors of length $m$
+% \end{block}
+% 
+% \end{frame}
 
-\question{
-    How far can this simple update take us?
-    $$
-    u_{i+1} = u_i +hf(u_i)
-    $$
-}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\sectionframe{Higher-Order ODEs}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
-    \begin{figure}
-        \includegraphics[scale=0.1]{figs/euler.jpg}
-    \end{figure}
-\onslide<2>{
-\begin{center}
-It also handles higher-order ODEs after rewriting them as systems.
-\end{center}
-}
-
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Why This Simple Method Is Useful}
+% 
+% % \begin{block}{First Order Problem}
+% %     We know Euler's method can handle any IVP of the form
+% %     $$
+% %     \begin{dcases}
+% %         u' = f(t,u),\quad t\in(0,T]\\
+% %         u(0)=u_0
+% %     \end{dcases}
+% %     $$
+% % \end{block}
+% 
+% \question{
+%     How far can this simple update take us?
+%     $$
+%     u_{i+1} = u_i +hf(u_i)
+%     $$
+% }
+% 
+% 
+% 
+%     \begin{figure}
+%         \includegraphics[scale=0.1]{figs/euler.jpg}
+%     \end{figure}
+% \onslide<2>{
+% \begin{center}
+% It also handles higher-order ODEs after rewriting them as systems.
+% \end{center}
+% }
+% 
+% \end{frame}
 
 \begin{frame}{Higher-Order ODEs}
 \begin{itemize}
@@ -749,9 +737,9 @@ It also handles higher-order ODEs after rewriting them as systems.
     \end{align*}
     
 
-    \item Euler’s method requires a first-order equation or system.\\[3mm]
+    \item Euler's method requires a first-order equation or system.\\[3mm]
 
-    \item We may introduce new variables to change the ODE\\[3mm]
+    \item Which two quantities would you track for a falling rock?
 
     \begin{block}{Goal}
         Rewrite the second-order ODE as a first-order system.
@@ -776,11 +764,11 @@ It also handles higher-order ODEs after rewriting them as systems.
     \end{cases}
     \]
 
-    \item We may take the derivative of $y_1(t)$ and $y_2(t)$
+    \item Differentiate $y_1(t)$ and $y_2(t)$
     \[
     \begin{cases}
     y'_1 = u'(t) \\
-    y'_2 = u^{''}(t) .
+    y'_2 = u''(t) .
     \end{cases}
     \]
 \end{itemize}
@@ -818,7 +806,7 @@ It also handles higher-order ODEs after rewriting them as systems.
 \end{block}
 
 {
-\keyidea{2nd Order DEs are the same as a 1st order system.}
+\keyidea{For $u''=g(t,u,u')$, track both $u$ and $u'$ and supply both initial values.}
 }
 }
 
@@ -828,12 +816,12 @@ It also handles higher-order ODEs after rewriting them as systems.
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Euler's Idea}
+\begin{frame}{Transferring the Initial Conditions}
 
 \begin{block}{Original ODE}
     $$
     \begin{cases}
-    u^{''}- 2 u^\prime + 8 u  = 0, \quad t \in (0,T]\\
+    u''- 2 u^\prime + 8 u  = 0, \quad t \in (0,T]\\
     u(0) = A, u^\prime(0) = B
     \end{cases}
     $$
@@ -849,11 +837,11 @@ It also handles higher-order ODEs after rewriting them as systems.
     \]
 \end{block}
 
-Euler's Idea:
+To advance one step:
 \begin{itemize}
-    \item Euler's update does not directly apply to the second-order form
-    \item Rewrite the ODE as a first-order system 
-    \item Now apply Euler to approximate both components 
+    \item Start from $(y_1,y_2)=(A,B)$.
+    \item The initial slope vector is $(B,-8A+2B)$.
+    \item Euler predicts $(A+hB,B+h(-8A+2B))$ at $t=h$.
     \item The solution to the original problem is $y_1(t) = u(t)$
 \end{itemize}
     
@@ -887,13 +875,13 @@ Euler's Idea:
 Rewrite the IVP as a system of first order ODEs including the initial conditions
 \[
 \begin{cases}
-u^{'''} = (u^{''})^2 - u u^\prime + \sin t,\\
-u(0) = 1, u^\prime(0) = 0, u^{''}(0) = 2
+u^{'''} = (u'')^2 - u u^\prime + \sin t,\\
+u(0) = 1, u^\prime(0) = 0, u''(0) = 2
 \end{cases}
 \]  
 \end{example}
 \begin{itemize}
-    \item Introduce new variables  $y_1 = u, y_2 = u^\prime, y_3 = u^{''}$
+    \item Introduce new variables  $y_1 = u, y_2 = u^\prime, y_3 = u''$
     \item Take derivatives of $y_1$, $y_2$, and $y_3$
     \item Write out the ODE system only in terms of $y_1$, $y_2$, and $y_3$
         \[
@@ -915,28 +903,50 @@ u(0) = 1, u^\prime(0) = 0, u^{''}(0) = 2
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Alternate Derivation to Euler's Method}
+\begin{frame}{Practice: From a Second-Order ODE to an Euler Step}
+    \begin{itemize}
+        \item Consider the equation
+        $
+        x''+ 4x'+2x=1 
+        $
+        \item Set $u_1=x$ and $u_2=x'$ to obtain
+        \begin{align*}
+            u_1' &= u_2\\
+            u_2' &= -2u_1  -4u_2 +1
+        \end{align*}
+
+        \item Apply Euler's method to both equations:
+        \begin{align*}
+            u_{1,i+1} &= u_{1,i} + h\,u_{2,i}\\
+            u_{2,i+1} &= u_{2,i}+h( -2u_{1,i}  -4u_{2,i} +1)
+        \end{align*}
+        
+    \end{itemize}
+\end{frame}
+
+\sectionframe{Euler's Method as Quadrature}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Generalizing Euler's Method}
-
-\begin{block}{Goal}
-  Generalize Euler's Method as a part of a larger class of algorithms
-\end{block}
-
-\begin{block}{Why?}
-     Convergence rate for Euler's method is only $O(h)$ which is quite slow
-\end{block}
-
-\begin{block}{How?}
-\begin{itemize}
-    \item We will reframe Euler's method as doing a crude quadrature 
-    \item We will replace the crude quadrature with more advanced approximations
-    \item Runge--Kutta methods combine quadrature with approximations to intermediate solution values
-\end{itemize}
-\end{block}
-
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Generalizing Euler's Method}
+% 
+% \begin{block}{Goal}
+%   Generalize Euler's Method as a part of a larger class of algorithms
+% \end{block}
+% 
+% \begin{block}{Why?}
+%      Convergence rate for Euler's method is only $O(h)$ which is quite slow
+% \end{block}
+% 
+% \begin{block}{How?}
+% \begin{itemize}
+%     \item We will reframe Euler's method as doing a crude quadrature 
+%     \item We will replace the crude quadrature with more advanced approximations
+%     \item Runge--Kutta methods combine quadrature with approximations to intermediate solution values
+% \end{itemize}
+% \end{block}
+% 
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -966,7 +976,7 @@ u(0) = 1, u^\prime(0) = 0, u^{''}(0) = 2
 
 % =================
 
-\begin{frame}{What if we did something very simple?}
+\begin{frame}{Using the Left Endpoint}
 \begin{center}
     
   \begin{tikzpicture}[scale=0.5]
@@ -1024,13 +1034,13 @@ u(0) = 1, u^\prime(0) = 0, u^{''}(0) = 2
         \end{align*}
         where \(h = t_{i+1} - t_i\).
 
-    \item We obtain Euler’s method:
+    \item We obtain Euler's method:
     \[
     u_{i+1} = u_i + h f(t_i, u_i).
     \]
 \end{itemize}
 \keyidea{
-Euler's method was obtained by doing a very simple quadrature. 
+Euler's method approximates the integral with one left-endpoint rectangle.
 }
 \question{What if we used better quadrature rules?}
 \end{frame}
@@ -1039,96 +1049,80 @@ Euler's method was obtained by doing a very simple quadrature.
 
 \begin{frame}{Runge-Kutta Time Stepping}
     \begin{itemize}
-        \item \textbf{Runge-Kutta} methods are derived by approximating the integral in 
+        \item Runge--Kutta methods combine slope evaluations to approximate the integral in
             $$
             u(t_{i+1}) = u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt}_{\text{approximate}}
             $$
-        and developing a time-stepping algorithm\\[3mm]
+        
 
         \item \underline{Euler's method is a Runge-Kutta method} using the left-endpoint Riemann sum approximation
     \end{itemize}
-    \method{Runge-Kutta}{Initial Value Problem, time discretization $h$}{Discrete solution $\textbf{u}$}{Approximate $\int_{t_i}^{t_{i+1}} f(t, u(t)) \, dt$ with a quadrature}
+    \keyidea{For a midpoint rule we need the slope halfway through the step. How can we estimate it before we know the solution there?}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\sectionframe{Summary}
+% \sectionframe{Summary}
 
-\begin{frame}{Euler for Systems}
-
-\begin{itemize}
-    \item Euler can be applied to solve a simple first order ODE
-    $$u_{i+1} = u_i + h \,f(u_i)$$
-        \vfill 
-    \item Euler can also be applied to a coupled ODE
-    \begin{align*}
-        x_{i+1} = x_i + hf_1(t_i,x_i,y_i)\\
-        y_{i+1} = y_i + h f_2(t_i,x_i,y_i)
-    \end{align*}
-        \vfill 
-    \item It can generally be applied to an entire system of ODEs 
-    $$
-    \textbf{u}_{i+1} = \textbf{u}_i + h \textbf{f}(\textbf{u}_i)
-    $$
-    
-\end{itemize}
-    
-\end{frame}
-
-
-\begin{frame}{Reduction of Order}
-    \begin{itemize}
-        \item The true power of Euler's method is that you can reduce a 2nd order equation 
-        $$
-        x''+ 4x'+2x=1 
-        $$
-        \item Into a system of first order ODEs 
-        \begin{align*}
-            u_1' &= u_2\\
-            u_2' &= -2u_1  -4u_2 +1
-        \end{align*}
-
-        \item Then you can solve it using Euler's 
-        \begin{align*}
-            u_{1,i+1} &= u_{1,i} + h\,u_{2,i}\\
-            u_{2,i+1} &= u_{2,i}+h( -2u_{1,i}  -4u_{2,i} +1)
-        \end{align*}
-        
-    \end{itemize}
-\end{frame}
-
-\begin{frame}{Euler's Method Derivation}
-
-\begin{itemize}
-    \item One way to derive Euler's method is with a Taylor expansion 
-    \begin{align*}
-        u(t_i+h) &\approx u(t_i) + h u'(t_i)\\        
-        u(t_i+h) &\approx u(t_i) + h f(t_i, u(t_i))       
-    \end{align*}
-        \vfill 
-    \item Another way is to use a very simple quadrature 
-    \begin{align*}
-        u(t_i+h) &= u(t_i) + \int_{t_i}^{t_{i+1}} f(t,u(t))\,dt\\        
-        u(t_i+h) &\approx u(t_i) + h\,f(t_i,u(t_i))\\            
-    \end{align*}
-\end{itemize}
-    
-\end{frame}
-
-\begin{frame}{Moving Forward}
-
-\begin{itemize}
-    \item Euler's method is a byproduct of a very crude quadrature 
-        \begin{align*}
-        u(t_i+h) &= u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t,u(t))\,dt}_{\text{Riemann approximation}}\\        
-        u(t_i+h) &\approx u(t_i) + h\,f(t_i,u(t_i))\\            
-    \end{align*}
-\end{itemize}
-
-    \question{What happens when we do a more sophisticated quadrature?}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Euler for Systems}
+% 
+% \begin{itemize}
+%     \item Euler can be applied to solve a simple first order ODE
+%     $$u_{i+1} = u_i + h \,f(u_i)$$
+%         \vfill 
+%     \item Euler can also be applied to a coupled ODE
+%     \begin{align*}
+%         x_{i+1} = x_i + hf_1(t_i,x_i,y_i)\\
+%         y_{i+1} = y_i + h f_2(t_i,x_i,y_i)
+%     \end{align*}
+%         \vfill 
+%     \item It can generally be applied to an entire system of ODEs 
+%     $$
+%     \textbf{u}_{i+1} = \textbf{u}_i + h \textbf{f}(\textbf{u}_i)
+%     $$
+%     
+% \end{itemize}
+%     
+% \end{frame}
 
 
-\begin{frame}{Moving Forward}
+
+
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Euler's Method Derivation}
+% 
+% \begin{itemize}
+%     \item One way to derive Euler's method is with a Taylor expansion 
+%     \begin{align*}
+%         u(t_i+h) &\approx u(t_i) + h u'(t_i)\\        
+%         u(t_i+h) &\approx u(t_i) + h f(t_i, u(t_i))       
+%     \end{align*}
+%         \vfill 
+%     \item Another way is to use a very simple quadrature 
+%     \begin{align*}
+%         u(t_i+h) &= u(t_i) + \int_{t_i}^{t_{i+1}} f(t,u(t))\,dt\\        
+%         u(t_i+h) &\approx u(t_i) + h\,f(t_i,u(t_i))\\            
+%     \end{align*}
+% \end{itemize}
+%     
+% \end{frame}
+
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Moving Forward}
+% 
+% \begin{itemize}
+%     \item Euler's method is a byproduct of a very crude quadrature 
+%         \begin{align*}
+%         u(t_i+h) &= u(t_i) + \underbrace{\int_{t_i}^{t_{i+1}} f(t,u(t))\,dt}_{\text{Riemann approximation}}\\        
+%         u(t_i+h) &\approx u(t_i) + h\,f(t_i,u(t_i))\\            
+%     \end{align*}
+% \end{itemize}
+% 
+%     \question{What happens when we do a more sophisticated quadrature?}
+% \end{frame}
+
+
+\begin{frame}{Next: Runge--Kutta Methods and Simulations}
 
 \begin{itemize}
     \item What time stepping methods are better than Euler's method?
