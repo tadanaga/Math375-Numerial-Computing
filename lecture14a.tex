@@ -25,16 +25,16 @@ We will answer these questions:\\[3mm]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Eigenfacess}
+\begin{frame}{Eigenfaces}
 \begin{itemize}
 
-    \item Image files are actually matrices 
+    \item A grayscale image is a matrix of pixel intensities.
     
     \includegraphics[scale=0.25]{figs/eigenfaces.png}
 
-    \item Eigenfaces use principal components of a collection of centered face images\\[3mm]
+    \item How can we recognize the same person in a different pose?\\[2mm]
 
-    \item Faces can be compared using their coordinates in this shared basis
+    \item We need a common set of features for comparing faces.
 
 \end{itemize}
 \end{frame}
@@ -43,7 +43,7 @@ We will answer these questions:\\[3mm]
 \begin{frame}{Diagonalization and Dominant Eigenvectors}
 
 If $A\in\mathbb{R}^{n\times n}$ has $n$ linearly independent
-eigenvectors, then
+eigenvectors (possibly complex), then
 \[
     A=VDV^{-1},
     \qquad
@@ -68,12 +68,12 @@ Let $w_i^T$ be row $i$ of $V^{-1}$. Then
     \quad\longrightarrow\quad
     A_k=\sum_{i=1}^{k}\lambda_i v_iw_i^T.
 \]
-Each term is a rank-one matrix.
+Each nonzero term has rank one.
 \end{block}
 
 \small
 Ranking by $|\lambda_i|$ identifies dominant eigenvectors,
-but does not generally give the best rank-$k$ approximation.
+but need not give the best rank-$k$ approximation in Frobenius norm.
 
 % Talking point:
 % "Dominant" describes scaling under A. For a general matrix,
@@ -87,34 +87,25 @@ but does not generally give the best rank-$k$ approximation.
 \begin{frame}{From Dominant Eigenvectors to Facial Recognition}
 
 \begin{itemize}
-    \item Collect face images and represent each as a vector
-    of pixel values.
+    \item Align $N$ faces of the same size. Stack each image's pixels into a vector $f_j$.
+    \item Subtract the mean face $\bar f$ and form the data matrix
+    $X=[\,f_1-\bar f\ \cdots\ f_N-\bar f\,]$.
+    \item The sample covariance matrix is $C=XX^T/(N-1)$.
 
-    \item After subtracting the mean face, form a
-    \textbf{covariance matrix} describing how the pixels vary
-    across the collection.
-
-    \item Its dominant eigenvectors capture the main patterns
+    \item The leading eigenvectors $u_i$ of $C$ capture the main patterns
     of variation. Reshaped as images, these are called
     \textbf{eigenfaces}.
 \end{itemize}
 
 \begin{block}{Describe Each Face with a Few Numbers}
 \[
-    \text{Face}
-    \approx
-    \text{Mean face}
-    + c_1\,\text{Eigenface}_1
-    + \cdots
-    + c_k\,\text{Eigenface}_k.
+    f\approx\bar f+c_1u_1+\cdots+c_ku_k.
 \]
-The coefficients $c_1,\ldots,c_k$ describe how much of each
-shared pattern appears in that face.
+For a face $f$, each coefficient is a projection: $c_i=u_i^T(f-\bar f)$.
 \end{block}
 
 \keyidea{
-To recognize a new face, compare its coefficients with those
-of known faces. The closest match gives our prediction.
+Predict the identity by finding the nearest known face in coefficient space.
 }
 
 % Talking point:
@@ -127,20 +118,20 @@ of known faces. The closest match gives our prediction.
 \begin{frame}{Limitations of Eigenvalues}
 \begin{itemize}
    {\question{
-       What if the image was not $n\times n$? Does that mean facial recognition is impossible?
+       Can we find the eigenfaces directly from the rectangular matrix $X$?
    }}
    \vspace{3mm}
 
-    \item Finding eigenvalues is only possible for $n\times n$ matrices\\[3mm] 
+    \item Eigenvalues are defined only for square matrices.\\[3mm]
 
-    \item Rectangular image data does not prevent facial recognition\\[3mm]
+    \item If each face has $m$ pixels, then $X$ has size $m\times N$.\\[3mm]
 
     \onslide<2>{
     
-    \item However...  $AA^T$ and $A^TA$ are both always square matrices.\\[3mm]
+    \item Both $XX^T$ and $X^TX$ are square. But $XX^T$ has $m^2$ entries!\\[3mm]
     
     \keyidea{
-        Even if an image is rectangular, we can still find the eigenvalues of $AA^T$ which is always a square.
+        The SVD gives us the eigenvectors of $XX^T$ without explicitly forming this large matrix.
     }
     }
 \end{itemize}
@@ -183,7 +174,7 @@ c_j &= A b_j
 \begin{frame}{Multiply by $e_i$}
 
 \begin{itemize}
-    \item Let $I$ be an $n\times n$ identity matrix 
+    \item Consider the $3\times 3$ identity matrix
         $$
         I = \begin{bmatrix}
             1 & 0 & 0\\
@@ -192,7 +183,7 @@ c_j &= A b_j
         \end{bmatrix}
         $$
 
-    \item We define $e_i$ to the $i^{th}$ column of $I$
+    \item Let $e_i$ denote column $i$ of the identity matrix.
 
     \item Consider the multiplication $Ae_1$
     \begin{align*}
@@ -223,8 +214,8 @@ c_j &= A b_j
 \begin{frame}{Eigenvalues, Eigenvectors}
 
     \define{Eigenvalues and Eigenvectors}{
-    For a matrix $A$, the scalar-vector pairs ($\lambda$, $v$) such that
-    \[Av=\lambda v, \qquad v \neq 0\] are \textbf{eigenvalue-eigenvectors}.     
+    For a square matrix $A$, a scalar $\lambda$ and a vector $v$ form an \textbf{eigenpair} if
+    \[Av=\lambda v,\qquad v\ne 0.\]
     }
 
 \begin{itemize}
@@ -306,7 +297,7 @@ $$p(\lambda) := \det(\lambda I - A)$$
 
 \begin{block}{Some Properties}
 \begin{itemize}
-    \item Each row and column of $U$ has norm 1
+    \item Every row and column has Euclidean norm $1$.
     \item The columns of $U$ are an orthonormal set of vectors 
     \item The rows of $U$ are an orthonormal set of vectors 
     \item $U^{-1}= U^T$
@@ -342,16 +333,16 @@ $$p(\lambda) := \det(\lambda I - A)$$
         3&4
     \end{bmatrix}^T$, then
     $$
-        \| Ax\| = \left\| \begin{bmatrix}
+        \| Ax\|_2 = \left\| \begin{bmatrix}
             0 &  -1\\
             1 & 0
         \end{bmatrix} \begin{bmatrix}
             3\\4
-        \end{bmatrix}\right\|= \left\| \begin{bmatrix}
+        \end{bmatrix}\right\|_2= \left\| \begin{bmatrix}
             -4\\3
-        \end{bmatrix}\right\| = \|x\|_2  
+        \end{bmatrix}\right\|_2 = \|x\|_2  
     $$
-    \item The matrix $A$ is orthogonal
+    \item Since $A^TA=I$, this rotation preserves the length of every vector.
     
 \end{itemize}
     
@@ -413,7 +404,8 @@ They are the square roots of the eigenvalues of the smaller of
 $A^TA$ and $AA^T$. The larger matrix has additional zero eigenvalues.
 }
 \begin{itemize}
-\item Both matrices are symmetric positive semidefinite.
+\item Both matrices are symmetric positive semidefinite. For example,
+    \[v^TA^TAv=\|Av\|_2^2\ge0.\]
 \item Exactly $r=\operatorname{rank}(A)$ singular values are positive.
 \item For hand calculations, form the smaller matrix, find its eigenvalues, and take their square roots.
 \end{itemize}
@@ -453,7 +445,7 @@ where $U$ ($m \times m$) and $V$ ($n \times n$) are orthogonal and $S$ ($m
     \sigma_1\ge\sigma_2\ge\cdots\ge\sigma_p\ge0,
     \qquad \#\{i:\sigma_i>0\}=r
 \]
-where $r=rank(A)$ and $p=min(m,n)$.
+where $r=\rank{A}$ and $p=\min(m,n)$.
 }}
 
 \[
@@ -463,13 +455,7 @@ A =
     u_1    & \dots  & u_m \\
     | &   & |
 \end{bmatrix}
-\begin{bmatrix}
-    \sigma_1 &        &          &        &\\
-             & \ddots &          &        & \\
-             &        & \sigma_r &        & \\
-             &        &          & \ddots & \\
-             &        &          &        & 0 
-\end{bmatrix}
+\underbrace{S}_{m\times n}
 \begin{bmatrix}
     - & v_1^T & -\\
      & \vdots & \\
@@ -573,18 +559,15 @@ where
         \item Calculate $B = A^T A$ or $B = AA^T$ (choose the smaller one)
         \item Find all eigenvalues of $B$ by solving  
             $$ \det (\lambda I - B) = 0$$
-        \item Calculate the square root of the eigenvalues 
-            $$ \sigma = \sqrt{\lambda}$$
+        \item Sort $\lambda_1\ge\cdots\ge\lambda_p$ and take square roots:
+            $$\sigma_i=\sqrt{\lambda_i},\qquad i=1,\ldots,p.$$
     \end{enumerate}
 \end{block}
 $$
-S = \begin{bmatrix}
-    \sigma_1 &        &          &        &\\
-             & \ddots &          &        & \\
-             &        & \sigma_r &        & \\
-             &        &          & \ddots & \\
-             &        &          &        & 0 
-\end{bmatrix}
+S\in\mathbb R^{m\times n},\qquad S_{ij}=\begin{cases}
+\sigma_i & i=j,\\
+0 & i\ne j.
+\end{cases}
 $$
 \end{frame}
 
@@ -599,7 +582,7 @@ Taking column $i$ gives
 AA^Tu_i=d_i u_i.
 \]
 For $i\le p$, $d_i=\sigma_i^2$; any remaining $d_i$ are zero.
-\keyidea{The columns of $U$ form an orthonormal eigenbasis of $AA^T$.}
+\keyidea{The columns of $U$ form an orthonormal eigenbasis of $AA^T$. For the centered face matrix $X$, its leading left singular vectors are the eigenfaces.}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -654,14 +637,7 @@ A =
     u_1    & \dots  & u_m \\
     | &   & |
 \end{bmatrix}}_{\textrm{eigenvectors of}\; AA^T}
-\underbrace{
-\begin{bmatrix}
-    \sigma_1 &        &          &        &\\
-             & \ddots &          &        & \\
-             &        & \sigma_r &        & \\
-             &        &          & \ddots & \\
-             &        &          &        & 0 
-\end{bmatrix}}_{\textrm{singular values of }A}
+\underbrace{S}_{m\times n}
 \underbrace{
 \begin{bmatrix}
     - & v_1^T & -\\
@@ -671,8 +647,8 @@ A =
 \]
 \begin{enumerate}
 \item Compute $A^TA$ 
-\item Find the eigenvalues of $A^TA$ (these are $\sigma_i^2$) 
-\item Find the orthonormal eigenvectors of $A^TA$ (these are the rows of $V^T$) 
+\item The first $p$ eigenvalues in descending order are $\sigma_i^2$; any others are zero.
+\item Use the corresponding orthonormal eigenvectors as columns of $V$ in that order.
 \item For $\sigma_i>0$, compute $u_i=Av_i/\sigma_i$.
 \item Complete $U$ with an orthonormal basis of $\ker(A^T)$.
 \end{enumerate}
@@ -717,7 +693,7 @@ S=
 \end{frame}
 
 \begin{frame}{Example}
-Now find $V^T$ and $U$.  The columns of $V$ are the eigenvectors of $A^T A$.
+Find the columns of $V$ using the eigenvectors of $A^TA$.
 \begin{itemize}
     \item $\lambda_1=8$:  $(A^T A - \lambda_1 I) v_1 = 0$
 \[
@@ -847,7 +823,7 @@ u_2 =
 1
 \end{bmatrix}
 \]
-    \item Finally:
+    \item Check the signs: $Av_1=2\sqrt{2}\,e_1$ and $Av_2=\sqrt{2}\,e_2$. Thus
 \[
 U=
 \begin{bmatrix}
@@ -903,13 +879,7 @@ A =
     u_1    & \dots  & u_m \\
     | &   & |
 \end{bmatrix}
-\begin{bmatrix}
-    \sigma_1 &        &          &        &\\
-             & \ddots &          &        & \\
-             &        & \sigma_r &        & \\
-             &        &          & \ddots & \\
-             &        &          &        & 0 
-\end{bmatrix}
+\underbrace{S}_{m\times n}
 \begin{bmatrix}
     - & v_1^T & -\\
      & \vdots & \\
@@ -917,7 +887,7 @@ A =
 \end{bmatrix}
 \]
 
-\item Since $\sigma_1 \ge \sigma_2\ge\cdots \ge \sigma_r>0$, the leading singular-vector pairs are $(u_1,v_1), (u_2,v_2), \dots$
+\item Each term $\sigma_i u_i v_i^T$ has Frobenius norm $\sigma_i$. The first term therefore contributes the most (possibly tied).
 
 \end{itemize}
 }    
@@ -935,7 +905,7 @@ A =
         \]
         \item The matrix contains $mn$ numbers; bytes depend on the data type
 
-        \item If we decompose it as $A = USV^T$, the full factors require $m^2+n^2+r$ stored numbers
+        \item Storing full $U$ and $V$ and just the $r$ positive singular values takes $m^2+n^2+r$ numbers.
 
     \end{itemize}
 
@@ -952,36 +922,19 @@ How can we use SVD to save on memory cost?
 \begin{itemize}
     \item Notice what $A=USV^T$ looks like:
 \[
-    A = \sigma_1 u_1 v_1^T + \sigma_2 u_2 v_2^T + \dots + \sigma_r u_r v_r^T +
-0u_{r+1}v_{r+1}^T + \dots + 0u_{p} v_{p}^T
+    A=\sum_{i=1}^{p}\sigma_i u_i v_i^T,\qquad p=\min(m,n).
 \]
 
-\item This is easily truncated to
+\item Since $\sigma_i=0$ for $i>r$, we can write the same matrix exactly as
 \[
     A = \sigma_1 u_1 v_1^T + \sigma_2 u_2 v_2^T + \dots + \sigma_r u_r v_r^T
 \]
 \item We can discard singular vectors associated with zero singular values: 
 \[
 A =
-\underbrace{
-\begin{bmatrix}
-    | &  & | \\
-    u_1    & \dots  & u_m \\
-    | &   & |
-\end{bmatrix}}_{\textrm{keep $r$ columns}}
-\begin{bmatrix}
-    \sigma_1 &        &          &        &\\
-             & \ddots &          &        & \\
-             &        & \sigma_r &        & \\
-             &        &          & \ddots & \\
-             &        &          &        & 0 
-\end{bmatrix}
-\underbrace{
-\begin{bmatrix}
-    - & v_1^T & -\\
-     & \vdots & \\
-    - & v_n^T & -
-\end{bmatrix}}_{\textrm{keep $r$ rows}}
+\underbrace{[\,u_1\ \cdots\ u_r\,]}_{m\times r}
+\underbrace{\operatorname{diag}(\sigma_1,\ldots,\sigma_r)}_{r\times r}
+\underbrace{\begin{bmatrix}v_1^T\\ \vdots\\ v_r^T\end{bmatrix}}_{r\times n}.
 \]
 
 \end{itemize}
@@ -1002,7 +955,7 @@ A =
     \[
     \text{Cost: } mn \text{ stored numbers}
     \]
-    \item If $r=\rank A$ then   
+    \item Compact SVD with $r=\rank{A}$ and only the diagonal of $S_r$ stored:
 
     \[
     \text{Cost: } r(m + n + 1) \text{ stored numbers}
@@ -1012,8 +965,8 @@ A =
 
 \vspace{3mm}
 \begin{itemize}
-    \item We can compress \emph{more aggressively} 
-    \item Keep only the top $k$ singular values $\sigma_1, \ldots, \sigma_k$
+    \item Exact storage saves space only if $r(m+n+1)<mn$ at equal precision.
+    \item For greater savings, keep $k<r$ terms and accept some error.
 \end{itemize}
 \end{frame}
 
@@ -1021,36 +974,19 @@ A =
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\begin{frame}{Deleting Singular Values}
+\begin{frame}{Truncated SVD}
 \begin{itemize}
-    \item Choose some integer $k < \rank A$
-    \item We can discard least important singular values 
+    \item Choose $1\le k<r$ and keep the first $k$ singular-vector pairs.
+    \item Store $k$ columns of each of $U$ and $V$, and $k$ singular values:
 \[
-A_k =
-\underbrace{
-\begin{bmatrix}
-    | &        & |  &    &         \\
-    u_1 & \cdots & u_k & 0 & \cdots \\
-    | &        & |  &    &         
-\end{bmatrix}}_{\text{keep $k$ columns}}
-\begin{bmatrix}
-    \sigma_1 &          &          &        &         \\
-             & \ddots   &          &        &         \\
-             &          & \sigma_k &        &         \\
-             &          &          & 0      &         \\
-             &          &          &        & \ddots
-\end{bmatrix}
-\underbrace{
-\begin{bmatrix}
-    - & v_1^T & - \\
-      & \vdots &   \\
-    - & v_k^T & - \\
-    - & 0     & - \\
-      & \vdots &  
-\end{bmatrix}}_{\text{keep $k$ rows}}
+A_k=\underbrace{U_k}_{m\times k}
+\underbrace{S_k}_{k\times k}
+\underbrace{V_k^T}_{k\times n}
+=\sum_{i=1}^k \sigma_i u_i v_i^T.
 \]
 
-\item $A_k\approx A$ is a rank-$k$ approximation.
+\item $A_k$ minimizes the Frobenius error among matrices of rank at most $k$:
+    \[\|A-A_k\|_F^2=\sum_{i=k+1}^r\sigma_i^2.\]
 \item Cost is   $k(m+n+1)$ stored numbers
 \end{itemize}
 \end{frame}
@@ -1058,24 +994,26 @@ A_k =
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Compression Example}
 \begin{lstlisting}
-A = double(imread('figs/lena.png'));
+A = double(im2gray(imread('figs/lena.png')));
 % For an RGB image, convert to grayscale first.
 [U,S,V] = svd(A,'econ');
 k = 50;
-Ak = U(:,1:k)*S(1:k,1:k)*V(:,1:k)';
+Uk = U(:,1:k); Vk = V(:,1:k);
+s = diag(S(1:k,1:k));
+Ak = Uk*diag(s)*Vk';  % Reconstruct for display
 \end{lstlisting}
 \begin{itemize}
-\item A $512\times512$ grayscale matrix contains $262144$ numbers.
-\item Rank-50 factors require $50(512+512+1)=51250$ numbers.
-\item This is about $20\%$ as many numbers at equal precision.
-\item Double-precision factors use 8 bytes per number, so this is not a $20\%$ file-size claim relative to an 8-bit image.
+\item The grayscale matrix has $605\times686=415030$ entries.
+\item The factors require $50(605+686+1)=64600$ numbers.
+\item At equal precision, that is about $15.6\%$ of the original storage.
+\item This compares entry counts. A double takes eight bytes; a \texttt{uint8} pixel takes one.
 \end{itemize}
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Also Works for Colored Images}
+\begin{frame}{Color Images: Compress Each RGB Channel Separately}
 \begin{center}
     \includegraphics[scale=0.5]{figs/gus_compressed.png}
 \end{center}
