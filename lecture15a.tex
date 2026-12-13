@@ -1,5 +1,6 @@
 \documentclass[10pt]{beamer}
 \usepackage{unm-beamer}
+\usetikzlibrary{decorations.pathreplacing}
 \author[Takahashi]{T. Takahashi}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -18,7 +19,7 @@ We will answer these questions:\\[3mm]
 
     \item What are differential equations?
     
-    \item In what way does a computer "solve" a differential equation?
+    \item How does Euler's method turn a slope into a prediction?
 
     \item What is the difference between local and global error for ODE solvers?
     
@@ -95,36 +96,18 @@ Solve for \( u(x, t) \in C^2(\mathbb{R} \times \mathbb{R})  \) in:
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[shrink]{Why study them?}
+\begin{frame}{Why Study Differential Equations?}
 
-\question{Why do we care about differential equations? \onslide<2>{- \textbf{many reasons}}}
+\question{What can we predict if we know how fast something changes?}
 
 \onslide<2>{
 \begin{itemize}
-    \item \textbf{Mechanics:} motion of objects under applied forces
-    \item \textbf{Astronomy:} orbits of planets, moons, and satellites
-    \item \textbf{Fluid dynamics:} airflow, ocean currents, and blood flow
-    \item \textbf{Weather:} changes in temperature, wind, and precipitation
-    \item \textbf{Heat transfer:} heating and cooling of materials
-    \item \textbf{Waves:} sound, vibrations, and water waves
-    \item \textbf{Electromagnetism:} electric fields, magnetic fields, and light
-    \item \textbf{Circuits:} changing currents and voltages
-    \item \textbf{Quantum mechanics:} behavior of particles at atomic scales
-    \item \textbf{Structural engineering:} vibrations of buildings and bridges
-    \item \textbf{Control systems:} cruise control, autopilot, and thermostats
-    \item \textbf{Robotics:} motion and balance of robotic systems
-    \item \textbf{Population dynamics:} growth and interactions of species
-    \item \textbf{Epidemiology:} spread of infectious diseases
-    \item \textbf{Medicine:} absorption and elimination of drugs
-    \item \textbf{Neuroscience:} electrical activity in neurons
-    \item \textbf{Chemistry:} rates of chemical reactions
-    \item \textbf{Environmental science:} transport of pollutants
-    \item \textbf{Economics:} growth of capital and changing markets
-    \item \textbf{Finance:} pricing financial derivatives
-    \item \textbf{Traffic:} movement of vehicles and formation of congestion
-    \item \textbf{Computer graphics:} simulation of cloth, smoke, and fluids
-    \item \textbf{Video games:} motion, collisions, and physical effects
-    \item \textbf{Machine learning:} continuous-time models and diffusion-based generation
+    \item \textbf{Mechanics:} When will a falling rock hit the ground?
+    \item \textbf{Population dynamics:} What happens when predators and prey share a habitat?
+    \item \textbf{Circuits:} How does a capacitor discharge?
+    \item \textbf{Heat transfer:} How quickly will a hot object cool?
+    \item \textbf{Fluid dynamics:} How does air flow around a wing?
+    \item \textbf{Computer graphics:} Where should we draw each object in the next frame?
 \end{itemize}
 }
 
@@ -170,13 +153,13 @@ Suppose a snowball with an initial radius $r=1$ is rolled down from the top of a
 \end{block}
 
 \begin{itemize}
-    \item This is a difficult problem
-    \item The goal is to derive $r(t) = $ the radius of the snowball at time $t$
+    \item Let $r(t)$ denote the radius at time $t$.
+    \item The terrain and the amount of snow available can change along the slope.
     \item We need to make simplifying assumptions
 \end{itemize}
 
 {
-\question{How should the radius change over time? What influences the growth rate? How do differential equations come into play?}
+\question{How might the current radius affect the rate of growth?}
 }
 % \begin{figure}
 %     \centering
@@ -202,17 +185,15 @@ Suppose a snowball with an initial radius $r=1$ is rolled down from the top of a
 
 \begin{frame}{Example: Snowball Effect}{Model}
 
-\begin{itemize}
+
     \begin{block}{Model for the Snowball}       
     Let $r(t)$ be the radius at time $t$  
         \begin{equation*}
             \underbrace{\frac{dr}{dt}}_{\textrm{growth speed}} = k\underbrace{r}_{\textrm{current size}} 
         \end{equation*}
-    Constant $k>0$ is a proportionality constant.
+    Here $k>0$ is a constant with units of inverse time.
     \end{block}
-    \item If $r$ is small, $r'$ is small
-    \item If $r$ is large, $r'$ is large
-\end{itemize}
+    \question{If we double the radius, what happens to the growth rate?}
 
 {
 \define{Model}{ A \textbf{mathematical model} uses mathematical relationships to describe a system; here we use a differential equation. }
@@ -237,32 +218,33 @@ Suppose a snowball with an initial radius $r=1$ is rolled down from the top of a
     The size of the snowball grows exponentially with rate $k$.
     \end{block}
         \vspace{3mm}
-    \item \textit{The focus of this class is to not solve DEs by hand, but numerically.}
+    \item We can use this exact solution to test a numerical method.
 \end{itemize}
 \end{frame}
 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Main Idea}
-
-\begin{block}{1. Difficult Problem}
-    Find the equation for the size of the snowball.
-\end{block}
-
-\begin{block}{2. Simplifying Assumption}
-    Snowball's size increases proportional to its current size.
-\end{block}
-
-\begin{block}{3. Differential Equation}
-    $$r' = kr$$
-\end{block}
-
-\begin{block}{4. Solution}
-Radius of the snowball as a function of time
-    $$r(t) = e^{kt}$$
-\end{block}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Main Idea}
+% 
+% \begin{block}{1. Difficult Problem}
+%     Find the equation for the size of the snowball.
+% \end{block}
+% 
+% \begin{block}{2. Simplifying Assumption}
+%     Snowball's size increases proportional to its current size.
+% \end{block}
+% 
+% \begin{block}{3. Differential Equation}
+%     $$r' = kr$$
+% \end{block}
+% 
+% \begin{block}{4. Solution}
+% Radius of the snowball as a function of time
+%     $$r(t) = e^{kt}$$
+% \end{block}
+% \end{frame}
 
 
 
@@ -273,7 +255,7 @@ Radius of the snowball as a function of time
 \begin{frame}{Initial Value Problems (IVPs)}
    
 \define{IVP}{
-    An \textbf{initial value problem} is the task to solve the time-dependent function $u(t)$ given a differential equation and an initial condition. 
+    An \textbf{initial value problem} asks for a function satisfying a differential equation and specified conditions at one initial time.
     $$\begin{dcases}
     F\left(t, u, u', \dots\right) = 0,  & t>0\\
        u(0), u'(0), \dots \text{given}, & t=0
@@ -282,7 +264,7 @@ Radius of the snowball as a function of time
 
 Examples:
 \begin{enumerate}
-\item First order IVP
+\item First-order IVP
 
 \begin{align*}
 \begin{cases}
@@ -291,10 +273,10 @@ u(0) = u_0
 \end{cases}
 \end{align*}
 
-\item Second order IVP
+\item Second-order IVP
 \begin{align*}
 \begin{cases}
-m u^{''}(t) + c u^\prime (t) + k u (t) = f(t), \quad t \in (0,T]\\
+m u''(t) + c u^\prime (t) + k u (t) = f(t), \quad t \in (0,T]\\
 u(0) = A, u^\prime(0) = B
 \end{cases}
 \end{align*}
@@ -303,24 +285,25 @@ u(0) = A, u^\prime(0) = B
 
 \end{frame}
 
-\begin{frame}{First-Order Example}
-    \begin{itemize}
-        \item The model for the size of the snowball is
-            $$\begin{dcases}
-                r' = kr,  & t>0\\
-           r(0) = 1 &
-        \end{dcases}$$
-        \item The equation $r'=kr$ is the \textbf{differential equation}
-            \vfill 
-        \item The equation $r(0)=1$ is called the \textbf{initial condition}
-            \vfill  
-
-        \item A differential equation together with an initial condition is called an \textit{initial value problem}
-            \vfill  
-    \end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{First-Order Example}
+%     \begin{itemize}
+%         \item The model for the size of the snowball is
+%             $$\begin{dcases}
+%                 r' = kr,  & t>0\\
+%            r(0) = 1 &
+%         \end{dcases}$$
+%         \item The equation $r'=kr$ is the \textbf{differential equation}
+%             \vfill 
+%         \item The equation $r(0)=1$ is called the \textbf{initial condition}
+%             \vfill  
+% 
+%         \item A differential equation together with an initial condition is called an \textit{initial value problem}
+%             \vfill  
+%     \end{itemize}
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Second Order Example}
+\begin{frame}{A Falling Rock: Assumptions}
 
 
 \cols{
@@ -358,7 +341,7 @@ u(0) = A, u^\prime(0) = B
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Second Order Example}
+\begin{frame}{A Falling Rock: Model and Solution}
 
 
 \cols{
@@ -369,7 +352,7 @@ u(0) = A, u^\prime(0) = B
 \begin{block}{Model}
 \begin{align*}
 \begin{cases}
-x^{''} = -g, \quad t \in (0,T]\\
+x'' = -g, \quad t \in (0,T]\\
 x(0) = 50,\; x^\prime(0) = 0
 \end{cases}
 \end{align*}
@@ -401,7 +384,7 @@ If you were given the solution $u(t)$ to an IVP, how do you mathematically verif
     \item First, substitute $u(t)$ into the left-hand side (LHS) of the DE
     \item Next, substitute $u(t)$ into the right-hand side (RHS) of the DE
     \item Show that LHS = RHS 
-    \item Verify that the initial condition holds
+    \item Check every initial condition.
 \end{itemize}
 
     
@@ -435,7 +418,7 @@ If you were given the solution $u(t)$ to an IVP, how do you mathematically verif
 \begin{example}
     Show that $x(t) = 50 - \frac{1}{2}gt^2$ solves the IVP
     $$\begin{cases}
-x^{''} = -g, \quad t \in (0,T]\\
+x'' = -g, \quad t \in (0,T]\\
 x(0) = 50,\; x^\prime(0) = 0
 \end{cases}$$
 \end{example}
@@ -493,26 +476,27 @@ x(0) = 50,\; x^\prime(0) = 0
 \end{itemize}
 \end{block}
 \begin{center}
-    Only a small class of DEs can be solved by hand.
+    \question{What can we compute when we have no formula for $u(t)$?}
 \end{center}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Numerical Solution of IVPs}
-
-\begin{block}{The need for approximations}
-\begin{itemize}
-    \item Many important ODEs have \underline{no closed-form solution}
-    \item We can only solve a few types of ODEs by hand
-\end{itemize}    
-\end{block}
-    \vspace{5mm}
-
-    \question{
-        What does it mean to solve for the solution $u(t)$ on the computer?
-    }
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Numerical Solution of IVPs}
+% 
+% \begin{block}{The need for approximations}
+% \begin{itemize}
+%     \item Many important ODEs have \underline{no closed-form solution}
+%     \item We can only solve a few types of ODEs by hand
+% \end{itemize}    
+% \end{block}
+%     \vspace{5mm}
+% 
+%     \question{
+%         What does it mean to solve for the solution $u(t)$ on the computer?
+%     }
+% \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -526,52 +510,53 @@ x(0) = 50,\; x^\prime(0) = 0
 
     \begin{itemize}
         \item Numerical ODE solvers approximate values at selected times
-        \item They find a discrete approximation $\textbf{u}$ of the continuous $u(t)$ 
+        \item They find a discrete approximation $\mathbf{u}$ of the continuous $u(t)$ 
     \end{itemize}    
 
 \keyidea{
-We replace a continuous function with values at discrete time steps.
+For $u'=f(t,u)$, assume the solution exists throughout $[a,b]$. We want its values at selected times.
 }
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{The Problem}
-
-    \begin{block}{First-Order Initial Value Problem}
-        
-    Consider the task of solving for the unknown function $u(t)$ in:
-        $$
-        \begin{cases}
-		u^\prime = f(t,u(t)), \quad t \in (a,b]\\
-		u(a) = u_a
-	\end{cases}
-        $$
-    \end{block}
-
-    \begin{block}{Solution}
-    Assume the solution $u(t)$ exists throughout $[a,b]$.
-    \end{block}
-
-    \begin{block}{Objective}
-    Since we cannot find $u(t)$ in general, our goal is to find a \textit{discrete approximation} to $u$.
-    \end{block}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{The Problem}
+% 
+%     \begin{block}{First-Order Initial Value Problem}
+%         
+%     Consider the task of solving for the unknown function $u(t)$ in:
+%         $$
+%         \begin{cases}
+% 		u^\prime = f(t,u(t)), \quad t \in (a,b]\\
+% 		u(a) = u_a
+% 	\end{cases}
+%         $$
+%     \end{block}
+% 
+%     \begin{block}{Solution}
+%     Assume the solution $u(t)$ exists throughout $[a,b]$.
+%     \end{block}
+% 
+%     \begin{block}{Objective}
+%     Since we cannot find $u(t)$ in general, our goal is to find a \textit{discrete approximation} to $u$.
+%     \end{block}
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{The Discrete Solution}
 \begin{itemize}
-    \item Discretize $[a,b]$ into equi-spaced points:
+    \item Divide $[a,b]$ into $n$ equal steps:
 	\[a = t_0 < t_1 < t_2 < \cdots < t_{n-1} < t_n = b\]
 	with $h = t_{i} - t_{i-1} = (b-a)/n$
     \item Our discrete numerical solution is 
     \begin{equation*}
-        \textbf{u} = \begin{bmatrix} \textbf{u}_0 \\ \textbf{u}_1 \\ \vdots \\  \textbf{u}_n \end{bmatrix} \approx  \begin{bmatrix} u(t_0) \\ u(t_0 + h) \\ \vdots \\  u(t_0 + nh) \end{bmatrix}
+        \mathbf{u} = \begin{bmatrix} u_0 \\ u_1 \\ \vdots \\  u_n \end{bmatrix} \approx  \begin{bmatrix} u(t_0) \\ u(t_0 + h) \\ \vdots \\  u(t_0 + nh) \end{bmatrix}
     \end{equation*}
-    \item Initial condition is given: $\textbf{u}_0 = u(t_0)$ 
+    \item Initial condition is given: $u_0 = u(t_0)$ 
     \item We want an algorithm to produce 
     $$
-    \textbf{u}_i \approx u(t_0 + ih)
+    u_i \approx u(t_0 + ih)
     $$
     for $i=1,\ldots, n$
 \end{itemize}
@@ -579,49 +564,50 @@ We replace a continuous function with values at discrete time steps.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Time-Stepping Algorithms}
     \begin{block}{Goal}
-        Construct the vector $\textbf{u}$ whose elements are $\textbf{u}_i \approx u(t_0 + ih)$. 
+        Construct the vector $\mathbf{u}$ whose elements are $u_i \approx u(t_0 + ih)$. 
     \end{block}
 
     \vspace{3mm}
 
     {\question{
-        If you know $\textbf{u}_0$, how would you approximate the solution at the next time step $\textbf{u}_1$?
+        If you know $u_0$, how would you approximate the solution at the next time step $u_1$?
     }}
     
 
     \begin{block}{Main Idea: Use recursion}
     
     \begin{itemize}
-        \item Suppose you have an update formula $$\textbf{u}_{i+1} = T(t_{i},\textbf{u}_{i};h)$$ where $T()$ is the update function\\[3mm]
-        \item We can recursively find all values of $\textbf{u}_i$
+        \item Suppose you have an update formula $$u_{i+1} = T(t_{i},u_{i};h)$$ where $T()$ is the update function\\[3mm]
+        \item We can recursively find all values of $u_i$
         \item This is the main idea of \textbf{Time-Stepping algorithms}
     \end{itemize}
     \end{block}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Time-Stepping Algorithms}
-    \begin{block}{Goal}
-        Construct the vector $\textbf{u}$ whose elements are $\textbf{u}_i \approx u(t_0 + ih)$. 
-    \end{block}
-
-    \vspace{2mm}
-    \textbf{Assume you know}:
-    \begin{itemize}
-        \item Initial condition $\textbf{u}_0$
-        \item Update function $T$ satisfying
-        $$\textbf{u}_{i+1}  =   T(t_{i},\textbf{u}_{i};h)$$
-    \end{itemize}
-    
-    \textbf{Do a time-stepping loop}:
-        \begin{align*}
-            \textbf{u}_1 &=  T(t_{0},\textbf{u}_{0};h) \\ 
-            \textbf{u}_2 &= T(t_{1},\textbf{u}_{1};h) \\
-                        &\vdots \\
-            \textbf{u}_n &= T(t_{n-1},\textbf{u}_{n-1};h) 
-        \end{align*}
-
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Time-Stepping Algorithms}
+%     \begin{block}{Goal}
+%         Construct the vector $\textbf{u}$ whose elements are $\textbf{u}_i \approx u(t_0 + ih)$. 
+%     \end{block}
+% 
+%     \vspace{2mm}
+%     \textbf{Assume you know}:
+%     \begin{itemize}
+%         \item Initial condition $\textbf{u}_0$
+%         \item Update function $T$ satisfying
+%         $$\textbf{u}_{i+1}  =   T(t_{i},\textbf{u}_{i};h)$$
+%     \end{itemize}
+%     
+%     \textbf{Do a time-stepping loop}:
+%         \begin{align*}
+%             \textbf{u}_1 &=  T(t_{0},\textbf{u}_{0};h) \\ 
+%             \textbf{u}_2 &= T(t_{1},\textbf{u}_{1};h) \\
+%                         &\vdots \\
+%             \textbf{u}_n &= T(t_{n-1},\textbf{u}_{n-1};h) 
+%         \end{align*}
+% 
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Time Stepping Pseudocode}
@@ -630,11 +616,11 @@ We replace a continuous function with values at discrete time steps.
     \item In general the update function $T$ may depend on $u$ and $t$, 
         $$T = T(t,u;h)$$
 
-    \item Start by initializing an empty vector for the solution 
+    \item Allocate space for $n+1$ solution values.
     \item Create a discretization of time 
     \item View time-stepping as an iterative method
 \end{itemize}
-\begin{lstlisting}[mathescape,label=algo,caption=Simple Time-stepping]
+\begin{lstlisting}[mathescape]
 u = zeros(n+1,1)
 t = linspace(a,b,n+1)
 h = (b-a)/n
@@ -649,48 +635,49 @@ end
 \sectionframe{Euler's Method}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Use Taylor Expansion}{Part 1}
-
-\begin{block}{Goal}
-    Come up with formula for $\textbf{u}_{i+1}$ which depends on $\textbf{u}_i$. 
-\end{block}
-
-\begin{itemize}
-    \item Taylor's Expansion of $u(t_i+h)$
-    \begin{align*}        
-    u(t_i+h) &= u(t_i) + h u^\prime(t_i) + (h^2/2) u^{''}(c), \quad t_i < c < t_i+h\\
-           &\approx u(t_i) + h u'(t_i) 
-    \end{align*}
-
-    \item Recall that we are trying to solve the first order IVP 
-        $$
-        \begin{cases}
-		u^\prime = f(t,u(t)), \quad t \in (a,b]\\
-		u(a) = u_a
-	\end{cases}
-        $$
-    \item We can substitute $u'(t_i) = f(t_i, u(t_i))$
-\end{itemize}
-
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Use Taylor Expansion}{Part 1}
+% 
+% \begin{block}{Goal}
+%     Come up with formula for $\textbf{u}_{i+1}$ which depends on $\textbf{u}_i$. 
+% \end{block}
+% 
+% \begin{itemize}
+%     \item Taylor's Expansion of $u(t_i+h)$
+%     \begin{align*}        
+%     u(t_i+h) &= u(t_i) + h u^\prime(t_i) + (h^2/2) u^{''}(c), \quad t_i < c < t_i+h\\
+%            &\approx u(t_i) + h u'(t_i) 
+%     \end{align*}
+% 
+%     \item Recall that we are trying to solve the first order IVP 
+%         $$
+%         \begin{cases}
+% 		u^\prime = f(t,u(t)), \quad t \in (a,b]\\
+% 		u(a) = u_a
+% 	\end{cases}
+%         $$
+%     \item We can substitute $u'(t_i) = f(t_i, u(t_i))$
+% \end{itemize}
+% 
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Use Taylor Expansion}{Part 2}
+\begin{frame}{Deriving Euler's Method}
 
 \begin{block}{Goal}
-    Come up with formula for $\textbf{u}_{i+1}$ which depends on $\textbf{u}_i$. 
+    Predict $u_{i+1}$ using the value and slope at $t_i$.
 \end{block}
 
 \begin{itemize}
-    \item Taylor's Expansion of $u(t_i+h)$ with $f$
+    \item For a twice continuously differentiable solution of $u'=f(t,u)$,
     \begin{align*}        
-    u(t_i+h) &= u(t_i) + h u^\prime(t_i) + (h^2/2) u^{''}(c), \quad t_i < c < t_i+h\\
+    u(t_i+h) &= u(t_i) + h u^\prime(t_i) + (h^2/2) u''(c), \quad t_i < c < t_i+h\\
            &\approx u(t_i) + h u'(t_i) \\
            &= u(t_i) + h f(t_i, u(t_i))
     \end{align*}
 
-    \item Now use the discrete approximation $\textbf{u}_i \approx u(t_i)$
+    \item Now use the discrete approximation $u_i \approx u(t_i)$
         $$
-        \textbf{u}_{i+1} = \textbf{u}_i + h\,f(t_i, \textbf{u}_i )
+        u_{i+1} = u_i + h\,f(t_i, u_i )
         $$
     \item This is called \textbf{Euler's Method}.
 \end{itemize}
@@ -707,11 +694,11 @@ end
 \begin{itemize}
     \item Euler's method is given by the recurrence equation 
         $$
-        \textbf{u}_{i+1} = \textbf{u}_i + h\,f(t_i, \textbf{u}_i )
+        u_{i+1} = u_i + h\,f(t_i, u_i )
         $$
     \item Very simple code
 \end{itemize}
-\begin{lstlisting}[mathescape,label=algo]
+\begin{lstlisting}[mathescape]
 u(1) = $u_a$
 for i = 1 : n
     u(i+1) = u(i) + h * f(t(i),u(i))
@@ -720,7 +707,7 @@ end
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Euler Example}{(Not to be done by hand)}
+\begin{frame}{Euler Example: Five Steps}
 \begin{example}
 Apply Euler's method with $h = 0.2$ to the IVP
 \[
@@ -734,7 +721,7 @@ u(0) = 1
     \item $h = (b-a)/n \, \,\implies n = 5$
 \begin{center}
 \begin{tabular}{c|l|l|l}
- $i$ & $t_i$ & $\textbf{u}_i$ & $f(t_i,\textbf{u}_i) = t_i \textbf{u}_i + t_i^3$  \\ \hline 
+ $i$ & $t_i$ & $u_i$ & $f(t_i,u_i) = t_i u_i + t_i^3$  \\ \hline 
  0& 0.0& 1.0&           0.0 \\
  1& 0.2& 1.0&    0.2080\\
  2& 0.4& 1.0416& 0.4806\\
@@ -743,7 +730,7 @@ u(0) = 1
  5& 1.0& 1.6306&       \\
 \end{tabular}
 \end{center}\bigskip
-\item The column $u_i$ is the numerical solution
+\item For example, $u_2=1+0.2(0.208)=1.0416$.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -768,58 +755,61 @@ u(0) = 1
 \sectionframe{Error Analysis}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Review: Truncation Error}
-\begin{block}{Recall the Forward Difference Scheme}
-    $$u'(t) \approx \frac{u(t+h) - u(t)}{h}$$
-\end{block}
-\begin{itemize}
-    \item Recall how \textbf{forward difference scheme} was derived 
-    \begin{align*}
-         u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u^{''}(c) \\
-         u(t+h) - u(t)&=  hu^\prime(t) + (h^2/2) u^{''}(c) \\
-         \underbrace{\frac{u(t+h) - u(t)}{h}}_{\text{approximate}}&=  \underbrace{u^\prime(t)}_{\text{true}} + \underbrace{(h/2) u^{''}(c)}_{\text{truncation term}} 
-    \end{align*}
-    \item Truncation Error for Forward Difference: 
-        $$ E(h) = -\frac{h}{2} u''(c)$$
-    \item Conclusion: the truncation error is $\mO(h)$ so the accuracy is $\mO(h)$
-
-\end{itemize}
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Review: Truncation Error}
+% \begin{block}{Recall the Forward Difference Scheme}
+%     $$u'(t) \approx \frac{u(t+h) - u(t)}{h}$$
+% \end{block}
+% \begin{itemize}
+%     \item Recall how \textbf{forward difference scheme} was derived 
+%     \begin{align*}
+%          u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u^{''}(c) \\
+%          u(t+h) - u(t)&=  hu^\prime(t) + (h^2/2) u^{''}(c) \\
+%          \underbrace{\frac{u(t+h) - u(t)}{h}}_{\text{approximate}}&=  \underbrace{u^\prime(t)}_{\text{true}} + \underbrace{(h/2) u^{''}(c)}_{\text{truncation term}} 
+%     \end{align*}
+%     \item Truncation Error for Forward Difference: 
+%         $$ E(h) = -\frac{h}{2} u''(c)$$
+%     \item Conclusion: the truncation error is $\mO(h)$ so the accuracy is $\mO(h)$
+% 
+% \end{itemize}
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Truncation Error for Euler's Method}
 \begin{itemize}
-    \item Approximation of $u(t+h)$
+    \item Starting from the exact value $u(t)$, one step gives
     \begin{align*}
          \widehat{u}(t+h) &= u(t) + h f(t,u(t)) \\
     \end{align*}
     \item True value 
     \begin{align*}
-         u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u^{''}(c) \\
+         u(t+h) &= u(t) + h u^\prime(t) + (h^2/2) u''(c) \\
     \end{align*}
-    \item Truncation = True - Approx. 
+    \item Subtract the prediction from the exact value:
     \begin{align*}
-        E_T(h) &=  \left(u(t) + h u^\prime(t) + (h^2/2) u^{''}(c)\right) -  \left(u(t) + h f(t,u(t))\right)\\
-               &= h u'(t) - h f(t,u(t)) + (h^2/2) u^{''}(c)\\
-               &= \frac{h^2}{2} u^{''}(c)
+        u(t+h)-\widehat u(t+h)
+&=h\big(u'(t)-f(t,u(t))\big)+\tfrac12h^2u''(c)\\
+&=\tfrac12h^2u''(c)=\mO(h^2).
     \end{align*}
 \end{itemize}
+\question{Does halving $h$ also reduce the error at the final time by a factor of four?}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Truncation Error for Euler's Method}
-% Convention: local error is the one-step defect, without dividing by h.
-\begin{block}{Local Truncation Error}
-    Starting from the exact value $u(t)$, one Euler step has local error 
-        $$E (h) = \frac{h^2}{2} u^{''}(c) = \mO(h^2)$$
-\end{block}
-
-\vspace{5mm}
-
-\question{
-    Does this mean Euler's method for IVPs converges quadratically?    
-}
-\vspace{3mm}
-
-\end{frame}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Truncation Error for Euler's Method}
+% % Convention: local error is the one-step defect, without dividing by h.
+% \begin{block}{Local Truncation Error}
+%     Starting from the exact value $u(t)$, one Euler step has local error 
+%         $$E (h) = \frac{h^2}{2} u^{''}(c) = \mO(h^2)$$
+% \end{block}
+% 
+% \vspace{5mm}
+% 
+% \question{
+%     Does this mean Euler's method for IVPs converges quadratically?    
+% }
+% \vspace{3mm}
+% 
+% \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Numerical Experiment}
 \begin{itemize}
@@ -830,11 +820,11 @@ u(0) = 1
         u(0) = 1
         \end{cases}
         \]
-        for $h$ = 1/10, 1/20, 1/40, 1/80, 1/160, 1/320, 1/ 640, 1/1280.\\[4mm]
+        with $h_k=1/(10\cdot 2^k)$ for $k=0,\ldots,7$.\\[3mm]
 
-    \item Let error be $E = \left|u(1) - \textbf{u}_n\right|$ (error at final time $t=1$)\\[4mm]
+    \item Measure $e_k=|u(1)-u_n|$ with $n=1/h_k$.\\[3mm]
         
-    \item Hypothesis: Error $E = \mathcal{O}(h^p)$\\[4mm]
+    \item Assume $e_k\approx C h_k^p$ for small $h_k$.\\[3mm]
 
     \item We can find $p$ two ways 
         \begin{itemize}
@@ -858,7 +848,7 @@ u(0) = 1
     \includegraphics[height=6cm]{./figs/for_euler_conv}
     \end{equation*}
 \begin{center}
-$\Rightarrow \quad p$ appears to be $1$?
+The slope appears close to $1$.
 \end{center}
 \end{itemize}
 \end{frame}
@@ -877,7 +867,7 @@ Experiment $k$ & $e_k$ & $e_{k-1}$ & $h_{k}$ & $h_{k-1}$ &$p$\\ \hline
  1& 0.08992& 0.1718& 1/20&  1/10&0.93 \\
  2&  0.04604& 0.08992& 1/40& 1/20&0.96\\
  3& 0.02330&  0.04604& 1/80& 1/40&0.98\\
- 4& .01172& 0.02330& 1/160& 1/80&0.99 
+ 4& 0.01172& 0.02330& 1/160& 1/80&0.99
 \end{tabular}
 \end{center}
 \item $p \approx 1$
@@ -898,7 +888,7 @@ If the truncation error is $\mathcal{O}(h^2)$, then why is the numerical accurac
     E_L=|u(t_{i+1})-\widehat{u}_{i+1}|=O(h^2).
     \]
     \item Global error compares the computed solution with the exact solution:
-    \[E_G=|u(t_n)-\textbf{u}_n|.\]
+    \[E_G=|u(t_n)-u_n|.\]
     \item Intuition: $n=(b-a)/h$ steps each introduce an $O(h^2)$ error:
     \[ n\,O(h^2)=O(h). \]
 \end{itemize}
@@ -938,36 +928,11 @@ For a smooth solution and Lipschitz continuous $f$ in $u$, Euler's global error 
 ] {3*exp(x^2/2) - x^2 - 2};
 \addlegendentry{Exact solution}
 
-% Euler approx points
-\addplot[
-    only marks,
-    mark=*,
-    mark size=1.5pt,
-    red
-] table[row sep=\\] {
-x       y \\
-0.0     1.0 \\
-0.2     1.0 \\
-0.4     1.0416 \\
-0.6     1.1377 \\
-0.8     1.3175 \\
-1.0     1.6306 \\
+% Euler iterates
+\addplot[red,thick,mark=*,mark size=1.5pt] coordinates {
+    (0,1) (0.2,1) (0.4,1.0416) (0.6,1.1377) (0.8,1.3175) (1,1.6306)
 };
-\addlegendentry{Euler approx.}
-
-% Euler line
-\addplot[
-    thick,
-    red
-] table[row sep=\\] {
-x       y \\
-0.0     1.0 \\
-0.2     1.0 \\
-0.4     1.0416 \\
-0.6     1.1377 \\
-0.8     1.3175 \\
-1.0     1.6306 \\
-};
+\addlegendentry{Euler approximation}
 
 % Local error: one Euler step from the EXACT value at t = 0.4
 \addplot[dashed, thick, teal] coordinates {(0.4,{3*exp(0.4^2/2)-0.4^2-2}) (0.6,{(3*exp(0.4^2/2)-0.4^2-2)*1.08+0.0128})};
@@ -980,7 +945,7 @@ x       y \\
 
 % Global error arrow at t = 1.0
 \addplot[|-|, ultra thick, purple] coordinates {(1.0, 1.6306) (1.0, {3*exp(1^2/2) - 1^2 - 2})};
-\node[align=left, font=\scriptsize, purple] at (axis cs:0.95,1.85) {global error};
+\node[align=left, font=\scriptsize, purple] at (axis cs:0.82,1.85) {global error};
 \end{axis}
 \end{tikzpicture}
 \end{center}
@@ -995,81 +960,84 @@ x       y \\
 
 \end{frame}
 
-\sectionframe{Summary}
+% \sectionframe{Summary}
 
-\begin{frame}{Differential Equations}
-    \begin{itemize}
-\item Differential equations describe how quantities change
-\item Real-world problems $\rightarrow$ models $\rightarrow$ differential equations
-\item Many useful differential equations lack a convenient closed-form solution
-\end{itemize}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Differential Equations}
+%     \begin{itemize}
+% \item Differential equations describe how quantities change
+% \item Real-world problems $\rightarrow$ models $\rightarrow$ differential equations
+% \item Many useful differential equations lack a convenient closed-form solution
+% \end{itemize}
+% 
+% \vspace{3mm}
+% 
+% \keyidea{
+% We use numerical methods to approximate solutions.
+% }
+% \end{frame}
 
-\vspace{3mm}
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{What Does a Computer Do?}
+% 
+% \begin{itemize}
+% \item We cannot compute the full function $u(t)$
+% \item Instead, we compute values at discrete times:
+% \[
+% t_0, t_1, t_2, \dots, t_n
+% \]
+% \item The entries of the numerical solution vector satisfy:
+% \[
+% \textbf{u}_i \approx u(t_i)
+% \]
+% \end{itemize}
+% 
+% \keyidea{
+% Continuous problem $\rightarrow$ discrete approximation
+% }
+% 
+% \end{frame}
 
-\keyidea{
-We use numerical methods to approximate solutions.
-}
-\end{frame}
-
-\begin{frame}{What Does a Computer Do?}
-
-\begin{itemize}
-\item We cannot compute the full function $u(t)$
-\item Instead, we compute values at discrete times:
-\[
-t_0, t_1, t_2, \dots, t_n
-\]
-\item The entries of the numerical solution vector satisfy:
-\[
-\textbf{u}_i \approx u(t_i)
-\]
-\end{itemize}
-
-\keyidea{
-Continuous problem $\rightarrow$ discrete approximation
-}
-
-\end{frame}
-
-\begin{frame}{Euler's Method}
-
-\begin{itemize}
-\item Based on Taylor expansion:
-\[
-u(t+h) \approx u(t) + h f(t,u)
-\]
-\item Update rule:
-\[
-\textbf{u}_{i+1} = \textbf{u}_i + h f(t_i, \textbf{u}_i)
-\]
-\end{itemize}
-
-\keyidea{
-Euler's method follows the slope (tangent line) step-by-step.
-}
-
-\end{frame}
-
-\begin{frame}{Error in Euler's Method}
+\begin{frame}{Summary: Euler's Method}
 
 \begin{itemize}
-\item Local error: (One step from an exact starting value)
+\item Given $u'=f(t,u)$ and $u(a)=u_0$, follow the tangent line:
 \[
-\mathcal{O}(h^2)
+u(t+h)\approx u(t)+h f(t,u(t)).
 \]
-\item Global error: (Accumulated error)
+\item At $t_i=a+ih$, compute $u_{i+1}\approx u(t_{i+1})$ using
 \[
-\mathcal{O}(h)
+u_{i+1} = u_i + h f(t_i, u_i)
 \]
 \end{itemize}
 
-\vspace{3mm}
-
 \keyidea{
-Errors accumulate over many steps.
+For smooth problems on a fixed interval, the local error is $O(h^2)$ and the global error is $O(h)$. Halving $h$ typically halves the final error.
 }
 
 \end{frame}
+
+% Archived: consolidated with the surrounding Lecture 15 material.
+% \begin{frame}{Error in Euler's Method}
+% 
+% \begin{itemize}
+% \item Local error: (One step from an exact starting value)
+% \[
+% \mathcal{O}(h^2)
+% \]
+% \item Global error: (Accumulated error)
+% \[
+% \mathcal{O}(h)
+% \]
+% \end{itemize}
+% 
+% \vspace{3mm}
+% 
+% \keyidea{
+% Errors accumulate over many steps.
+% }
+% 
+% \end{frame}
 
 \end{document}
 
