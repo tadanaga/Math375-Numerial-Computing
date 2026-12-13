@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 14 - B}
-\subtitle{\S 9.1 Least-Squares}
+\subtitle{Text Analysis and \S 9.1 Least Squares}
 
 \begin{document}
 % -------------------------------------------------
@@ -18,8 +18,8 @@ We will answer these questions:\\[3mm]
 \begin{itemize}
     \item How is SVD used for semantic analysis?
     \item What is an overdetermined system and when does it arise in applications?
-    \item What is the standard way to solve an overdetermined system?
-    \item How can you use the SVD to solve overdetermined systems and why?
+    \item What makes one fitted line better than another?
+    \item Why use the SVD instead of forming the normal equations?
 \end{itemize}
 \end{frame}
 
@@ -86,8 +86,8 @@ Doc 4 & 1 & 1 & 0 & 0 \\
 \vspace{3mm}
 
 \begin{itemize}
-\item Load every document and create a list of unique words
-\item After preprocessing (e.g. stemming installation to install), record word presence with 1s and 0s
+\item Select four words from the vocabulary for this example.
+\item Count \emph{installation} as \emph{install}. Record presence as $1$ and absence as $0$.
 \item Each row = a document
 \item Each column = a word
 \end{itemize}
@@ -97,7 +97,7 @@ Doc 4 & 1 & 1 & 0 & 0 \\
 \begin{frame}{Apply SVD}
 
 \[
-A = U \Sigma V^T
+A=U\Sigma V^T,\qquad \Sigma\text{ is the matrix }S\text{ from Lecture 14A.}
 \]
 
 \vspace{3mm}
@@ -107,33 +107,40 @@ A = U \Sigma V^T
 \item The singular values in $\Sigma$ rank the strength of these patterns
 \item Rows of $U\Sigma=AV$ give each document's coefficients in this basis
 \end{itemize}
+\begin{block}{Which reviews mention both game and kids?}
+For our four documents, a leading pattern and its scores are
+\[
+v_1=\tfrac{1}{\sqrt{2}}(1,1,0,0)^T,\qquad
+Av_1=(\sqrt{2},0,0,\sqrt{2})^T.
+\]
+Reviews 1 and 4 stand out.
+\end{block}
 
 \end{frame}
 
 \begin{frame}{Truncate: $A \approx U_k \Sigma_k V_k^{T}$}
 
-\textbf{Setup:} $m$ documents (reviews), $n$ vocabulary words, $k$ topics ($k \ll \min(m,n)$).
+\textbf{Setup:} $m$ reviews, $n$ words, $k$ retained patterns.
 
 \vspace{0.5em}
 \begin{center}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{c|c|l}
 \textbf{Matrix} & \textbf{Size} & \textbf{Meaning} \\ \hline
-$A$ & $m \times n$ & Document-term counts (row = review, column = word) \\
-$U_k$ & $m \times k$ & Document--topic weights \\
-$\Sigma_k$ & $k \times k$ & Diagonal; topic strengths (singular values) \\
-$V_k$ & $n \times k$ & Word--topic weights \\
+$A$ & $m\times n$ & Word presence or counts by review \\
+$U_k$ & $m\times k$ & Left singular vectors \\
+$\Sigma_k$ & $k\times k$ & Leading singular values \\
+$V_k$ & $n\times k$ & Word patterns (one per column) \\
 \end{tabular}
 \end{center}
 
 \vspace{0.5em}
 \textbf{Significance:}
 \begin{itemize}
-  \item Columns of $V_k$: topics as weighted word lists (large $|v_{ij}|$ = defining words).
-  \item Rows of $U_k\Sigma_k$: each review's coordinates in topic space; sort to find the reviews that best match a topic.
-  \item Singular values $\sigma_1 \ge \sigma_2 \ge \dots$ rank topics by importance.
-  \item Columns of $U_k$ and $V_k$ are orthonormal, so topics are uncorrelated.
-  \item Best rank-$k$ approximation of $A$ (Eckart--Young): compresses $mn$ entries to about $k(m+n+1)$.
+  \item Inspect the largest positive and most negative word weights in $v_j$.
+    \item Sort $Av_j=\sigma_j u_j$ to find reviews at both ends of the pattern.
+    \item Orthogonal patterns need not correspond to independent topics.
+    \item The truncated SVD minimizes Frobenius error at rank at most $k$. Storing its factors takes $k(m+n+1)$ numbers.
 \end{itemize}
 
 \end{frame}
@@ -146,8 +153,8 @@ $V_k$ & $n \times k$ & Word--topic weights \\
 \end{figure}
 
 \begin{itemize}
-    \item 2018 Amazon customer reviews in the Video Games category
-    \item 497,577 total reviews
+    \item Video Games category, Amazon Review Data (2018 release)
+    \item 497,577 reviews in this example
     \item Source: \texttt{https://nijianmo.github.io/amazon/index.html}
 \end{itemize}
 \end{frame}
@@ -186,7 +193,7 @@ $$
 \text{game, games, play, like, get, really, time}
 $$
 
-\item New result 
+\item Words with the largest absolute weights in each pattern:
 \begin{lstlisting}
 Topic 1: good even first well story fun 
 
@@ -208,16 +215,23 @@ These patterns suggest themes, not established sentiment or popularity. For inte
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Big Idea}
+\begin{frame}[fragile]{Which Reviews Match a Pattern?}
 \begin{itemize}
-\item We never told the computer what a "topic" is
-\item It identified word co-occurrence patterns that we can interpret
+\item The SVD finds patterns without topic labels. Read reviews to interpret them.
+\item Use the same row order for the word counts and the review text.
 \end{itemize}
 
-\vspace{4mm}
+\begin{lstlisting}
+X = double(bag.Counts);
+[U,S,V] = svds(X,5);
+j = 2;
+scores = X*V(:,j);
+[~,idx] = sort(scores,'descend');
+disp(T.reviewText(idx([1 end])))
+\end{lstlisting}
 
 \keyidea{
-SVD orders patterns by strength; interpreting them as topics requires judgment.
+A sign flip swaps the two ends. A positive score does not mean a positive review.
 }
 \end{frame}
 
@@ -230,7 +244,7 @@ SVD orders patterns by strength; interpreting them as topics requires judgment.
 \cols{
     \begin{tikzpicture}
     \begin{axis}[
-        width=5cm, height=5cm,
+        width=5cm, height=5cm, title={Regression},
         xmin=-1.6, xmax=1.6, ymin=-0.6, ymax=1.2,
         xlabel={$x$}, ylabel={$y$},
         grid=major, 
@@ -253,7 +267,7 @@ SVD orders patterns by strength; interpreting them as topics requires judgment.
 }{
 \begin{tikzpicture}
     \begin{axis}[
-        width=5cm, height=5cm,
+        width=5cm, height=5cm, title={Interpolation},
         xmin=-1.6, xmax=1.6, ymin=-0.6, ymax=1.2,
         xlabel={$x$}, ylabel={$y$},
         grid=major, 
@@ -272,12 +286,12 @@ SVD orders patterns by strength; interpreting them as topics requires judgment.
     % Optional legend
     % \legend{Interpolation $g(x)$, Data Points};
     \end{axis}
-\end{tikzpicture}\\
+\end{tikzpicture}
 }
 
 \begin{itemize}
-    \item Both  extract continuous functions $f(x)$ from discrete data
-    \item \textbf{Regression}: find a function that ``best" fits the data
+    \item Both curves use the same five points.
+    \item \textbf{Regression}: here we minimize the sum of squared vertical errors.
     \item \textbf{Interpolation}: find a function that passes through all data points
 \end{itemize}
 \end{frame}
@@ -286,7 +300,7 @@ SVD orders patterns by strength; interpreting them as topics requires judgment.
 
 \begin{frame}{Linear Regression}
 
-\question{Here is a set of 20 noisy data points. How do you fit a line on the data?}
+\question{How would you fit a line to these 20 noisy data points?}
 \begin{figure}
     \centering
     \includegraphics[width=0.5\linewidth]{figs/scatter.png}
@@ -310,7 +324,7 @@ SVD orders patterns by strength; interpreting them as topics requires judgment.
 
 In matrix form
 $$ \underbrace{\begin{bmatrix}x_1 & 1 \\ \vdots & \vdots \\x_n & 1 \end{bmatrix}}_A 
-\underbrace{\begin{bmatrix}\alpha \\ \beta \end{bmatrix}}_{x} 
+\underbrace{\begin{bmatrix}\alpha \\ \beta \end{bmatrix}}_{\mathbf{x}}
 = 
 \underbrace{\begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}}_{\mathbf{y}}$$
 For $n>2$, the system is overdetermined; an exact solution requires all points to lie on a line $y=\alpha x+\beta$. 
@@ -325,7 +339,7 @@ A line generally cannot pass through all twenty noisy data points.
 
 
 \begin{block}{Problem}    
-    Find the line $y=\alpha x+\beta$ that interpolates $(-3,-2)$, $(1,0)$, $(2,4)$. 
+    Can a line $y=\alpha x+\beta$ pass through $(-3,-2)$, $(1,0)$ and $(2,4)$?
 \end{block}
 
 \begin{itemize}
@@ -345,7 +359,7 @@ A line generally cannot pass through all twenty noisy data points.
             -2\\0\\4
         \end{bmatrix}
     $$
-    \item<2-> But there's no solution
+    \item<2-> The first two points give $y=(x-1)/2$. At $x=2$ this gives $1/2$, not $4$. No line fits all three.
 
 \end{itemize}
 \end{frame}
@@ -399,10 +413,10 @@ Let's rework the problem
 \end{figure}
 
 \begin{itemize}
-    \item For any line, we can add up the vertical error at each point
-    \item We can define error to be 
+    \item Each vertical segment measures the gap between an observation and the line.
+    \item Square these lengths and add them:
     $$
-        E =  \sum_i| \text{$i^{th}$ vertical bar|}^2
+        E(\alpha,\beta)=\sum_{i=1}^n\big(y_i-(\alpha x_i+\beta)\big)^2.
     $$
 \end{itemize}
 \end{frame}
@@ -415,20 +429,20 @@ Let's rework the problem
     $$
         r_i = y_i - (\alpha x_i+\beta)
     $$
-    \item $r_i$ can be positive or negative. That's why we square them.
+    \item Squaring prevents positive and negative residuals from canceling.
     \item The error is 
     $$
         E = \sum_i  (r_i)^2
     $$
-    \item Since the matrix form is
+    \item The line predicts the \textbf{fitted values}
     $$ \begin{bmatrix}x_1 & 1 \\ \vdots & \vdots \\x_n & 1 \end{bmatrix}
 \begin{bmatrix}\alpha \\ \beta \end{bmatrix}
 = 
-\begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}$$
-with $\mathbf{y}=(y_1,\ldots,y_n)^T$, the residual in \textbf{vector form} is
+\begin{bmatrix}\hat y_1 \\ \vdots \\ \hat y_n \end{bmatrix}=\hat{\mathbf y}.$$
+Subtract the predictions from the observations:
 $$
 \boxed{
-    r = \mathbf{y} - Ax
+    r=\mathbf y-\hat{\mathbf y}=\mathbf y-A\mathbf x.
 }
 $$
 \end{itemize}
@@ -438,14 +452,14 @@ $$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Least Squares}
 \begin{itemize}
-\item In the general notation $Ax=b$, $b$ denotes the data vector.
-\item Let $x$ represent a particular "fit" 
+\item In $Ax\approx b$, $b$ contains the observations.
+\item From now on, $x$ denotes the vector of unknown coefficients:
 $$
 x = \begin{bmatrix}
     \alpha\\\beta
 \end{bmatrix}
 $$
-for the line $y=\alpha x+\beta$
+for a line with slope $\alpha$ and intercept $\beta$.
 
 \define{Residual and Squared Error}{
 The {\bf{residual}} vector is  $$r = b-Ax.$$ 
@@ -468,7 +482,7 @@ The quantity $\|r\|_2^2$ is the \textbf{sum of squared residuals}.
 \begin{itemize}
     \item For any fit $y=\alpha x+\beta$, we can compute the least squares error
     $$
-        E =  \sum_i| \text{$i^{th}$ vertical bar|}^2 = \sum_i (r_i)^2 = r^Tr = \|r\|^2
+        E=\sum_{i=1}^n(y_i-\hat y_i)^2=\sum_{i=1}^n r_i^2=r^Tr=\|r\|_2^2.
     $$
     \item \textbf{Goal}: find the values $\alpha$ and $\beta$ that minimize the error
 
@@ -482,8 +496,7 @@ The quantity $\|r\|_2^2$ is the \textbf{sum of squared residuals}.
 \begin{figure}
     \centering
     \includegraphics[width=\linewidth]{figs/scatter3.png}
-    Sum of squared residuals $\|r\|_2^2=31.8624
-$
+    Sum of squared residuals $\|r\|_2^2=31.8624$
 \end{figure}
 }{
 \onslide<2>{
@@ -495,7 +508,7 @@ $
 }
 }
 \onslide<2>{
-\keyidea{Minimizing $\|r\|^2$ generates the line that best represents the data.}
+\keyidea{The smaller sum of squares identifies the better of these two fits.}
 }
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -509,7 +522,7 @@ $
 \end{block}
 \vfill 
 \begin{block}{Least Squares}
-    Find the \textbf{least} value of the sum of \textbf{squares} $E = \sum_i(y_i - (\alpha x_i+\beta))^2$
+    Choose $\alpha$ and $\beta$ to minimize $E=\sum_i (y_i-\alpha x_i-\beta)^2$.
 \end{block}
 \vfill 
 
@@ -526,7 +539,7 @@ $
 \begin{frame}{Optimization}
 
 \begin{itemize}
-    \item Suppose you want to find the local minimum of $y=f(x)$
+    \item Suppose we seek an interior minimum of a differentiable function $f$.
         \vfill
 
     \item First, find $f'(x)$
@@ -548,7 +561,7 @@ $
 \begin{itemize}
  
     \item We can express $\| r\|_2^2$ in terms of $x$:
-    $$||r||^2_2 = r^Tr = (b-Ax)^T(b-Ax) = \underbrace{b^Tb - 2x^TA^Tb + x^TA^TAx}_{\phi(x)}$$
+    $$\phi(x)=\|r\|_2^2=(b-Ax)^T(b-Ax)=b^Tb-2x^TA^Tb+x^TA^TAx.$$
 
 \item Take the gradient and set it to zero: $\nabla\phi(x)=0$.  
  $$\nabla\phi(x) = -2A^Tb+  2A^TAx = 0$$
@@ -560,7 +573,7 @@ $
 \end{align*}
 
 \define{Normal Equations}{
-For a system $Ax=b$, the {\bf{normal equations}} are defined to be $$A^TAx = A^Tb.$$ 
+At a minimum, $A^TAx=A^Tb$. Equivalently, $A^Tr=0$: the residual is orthogonal to every column of $A$.
 }
 
 \end{itemize}
@@ -584,10 +597,10 @@ For a system $Ax=b$, the {\bf{normal equations}} are defined to be $$A^TAx = A^T
     \item This amounts to solving the normal equations 
         $$A^TAx = A^Tb $$ 
 \end{enumerate}
-Advantages: 
+Existence and uniqueness:
 \begin{itemize}
-    \item Well-defined problem 
-    \item $A^TA$ is invertible if and only if $A$ has full column rank
+    \item A least-squares solution always exists.
+    \item It is unique exactly when $A$ has full column rank.
     \item With full column rank, $A^TA$ is symmetric positive definite, so CG applies
 \end{itemize}
     
@@ -601,19 +614,19 @@ Advantages:
 \begin{itemize}
     \item Let the fit be $y=\alpha x + \beta$ 
 
-    \item Then the system is 
+    \item We want the predicted values to approximate the observations:
     $$
     \begin{aligned}
-        -2 &= -3\alpha + \beta\\
-        0 &= \alpha + \beta \\
-        4 &= 2\alpha + \beta
+        -2 &\approx  -3\alpha + \beta\\
+        0 &\approx  \alpha + \beta \\
+        4 &\approx  2\alpha + \beta
     \end{aligned} \quad \implies \begin{bmatrix}
             -3 & 1\\
             1 & 1\\
             2 & 1
         \end{bmatrix} \begin{bmatrix}
             \alpha\\\beta
-        \end{bmatrix}= \begin{bmatrix}
+        \end{bmatrix}\approx  \begin{bmatrix}
             -2\\0\\4
         \end{bmatrix}
     $$
@@ -663,6 +676,7 @@ Advantages:
     $$
         y = x+\frac23
     $$
+\item Check: $r=\tfrac13(1,-5,4)^T$, so $A^Tr=0$ and $\|r\|_2^2=14/3$.
 \end{itemize}
 \end{frame}
 \begin{frame}{Example}
@@ -710,8 +724,8 @@ Advantages:
 % \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile]{An issue...}
-Disadvantage:
+\begin{frame}[fragile]{Conditioning of the Normal Equations}
+What happens when we form $A^TA$?
 
 \begin{itemize}
     \item  The normal equations tend to worsen the condition of the matrix. 
@@ -720,14 +734,14 @@ Disadvantage:
 For full-column-rank $A$, in the 2-norm:
 $$\kappa_2(A^TA)=\kappa_2(A)^2.$$
 \end{theorem}
-\item Recall that $cond(A)\ge1$ 
+\item Recall that $\kappa_2(A)\ge1$.
 
 \begin{lstlisting}
->> A = rand(10,10);
+>> A = [1 0; 0 0.01; 0 0];
 >> cond(A)
-   43.4237
+   100
 >> cond(A'*A)
-   1.8856e+03
+   10000
 \end{lstlisting}
 
 \end{itemize}
@@ -903,7 +917,7 @@ Since $\sigma_1,\ldots,\sigma_n>0$,
 % Talking point: zero rows of Sigma cannot reproduce the final components of c.
 \end{frame}
 
-\begin{frame}{The SVD Least-Squares Solution}
+\begin{frame}[fragile]{The SVD Least-Squares Solution}
 For full-column-rank $A$, the unique least-squares solution is
 \[
 \boxed{x=\sum_{i=1}^n\frac{u_i^Tb}{\sigma_i}v_i.}
@@ -913,6 +927,12 @@ For full-column-rank $A$, the unique least-squares solution is
 \item Divide by the corresponding singular value.
 \item Combine the right singular vectors $v_i$.
 \end{itemize}
+For the same three points, use the economy SVD:
+\begin{lstlisting}
+A = [-3 1; 1 1; 2 1]; b = [-2; 0; 4];
+[U,S,V] = svd(A,'econ');
+x = V*((U'*b)./diag(S));  % [1; 2/3]
+\end{lstlisting}
 % Main lecture path: continue to polynomial fitting if short on time.
 \end{frame}
 
@@ -934,7 +954,7 @@ If $\operatorname{rank}(A)=r<n$, only $\sigma_1,\ldots,\sigma_r$ are positive:
 % but the solution with minimum Euclidean norm is unique.
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Other Fitting}
+\sectionframe{Fitting Other Models}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Fitting a Quadratic}
     \begin{center}
@@ -945,7 +965,7 @@ If $\operatorname{rank}(A)=r<n$, only $\sigma_1,\ldots,\sigma_r$ are positive:
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Fitting a Quadratic}
 \begin{itemize}
-\item Let's assume our data is quadratic $y = a + b x + cx^2 $\bigskip
+\item Fit a quadratic $\hat y=a+bx+cx^2$ to the data.
     
 \item Our given data points are 
 \begin{align*}
@@ -955,12 +975,12 @@ If $\operatorname{rank}(A)=r<n$, only $\sigma_1,\ldots,\sigma_r$ are positive:
 (x_n&,y_n)
 \end{align*}
 
-\item Our interpolation system would be 
+\item We want the model to approximate each observation:
 \begin{align*}
-y_1&= a+bx_1+cx_1^2\\
-y_2&= a+bx_2+cx_2^2\\
+y_1&\approx  a+bx_1+cx_1^2\\
+y_2&\approx  a+bx_2+cx_2^2\\
 &\vdots\\
-y_n&= a+bx_n+cx_n^2
+y_n&\approx  a+bx_n+cx_n^2
 \end{align*}
 
 
@@ -972,19 +992,19 @@ y_n&= a+bx_n+cx_n^2
 \item For $n>3$, this is a rectangular \textit{Vandermonde matrix}
 $$ \underbrace{\begin{bmatrix}  1& x_1&x_1^2 \\ \vdots & \vdots & \vdots \\
 1 & x_n & x_n^2 \end{bmatrix}}_A 
-\underbrace{\begin{bmatrix}a \\ b \\ c \end{bmatrix}}_{x} 
-= 
-\underbrace{\begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}}_{b}$$
-\item For more than three data points this is overdetermined. Least-squares solutions satisfy the normal equations
+\underbrace{\begin{bmatrix}a \\ b \\ c \end{bmatrix}}_{\theta}
+\approx
+\underbrace{\begin{bmatrix} y_1 \\ \vdots \\ y_n \end{bmatrix}}_{\mathbf y}$$
+\item The least-squares coefficients satisfy
 $$
-A^TAx = A^Tb
+A^TA\theta=A^T\mathbf y.
 $$
 
 \keyidea{
 
 \begin{itemize}
-    \item The model must be linear in its unknown coefficients
-    \item Then linear least squares applies; solve with QR or SVD
+    \item The coefficients are unique if there are at least three distinct $x_i$ values.
+    \item The model is linear in $a,b,c$, so we can use QR or SVD.
 \end{itemize}
 }
 
@@ -996,19 +1016,19 @@ $$
 
 \textbf{1. Linear Regression}
 \[
-  y = ax + b
+  \hat y=a+bx
 \]
 
 \medskip
 \textbf{2. Quadratic Regression}
 \[
-  y = ax^2 + bx + c
+  \hat y=a+bx+cx^2
 \]
 
 \medskip
 \textbf{3. Cubic Regression}
 \[
-  y = ax^3 + bx^2 + cx + d
+  \hat y=a+bx+cx^2+dx^3
 \]
 
 \medskip
@@ -1036,14 +1056,14 @@ $$
 % Optional extension if time permits.
 \begin{frame}{Nonlinear Models}
 
-\question{What do you do if your data appears to be exponential?}
+\question{What if the data suggest exponential growth or decay?}
     \begin{figure}
         \centering
         \includegraphics[width=0.5\linewidth]{figs/scatter5.png}
     \end{figure}
 
     \begin{itemize}
-        \item There's an issue with the model 
+        \item The exponent contains the unknown $b$:
         $$y = ae^{bx}$$
     \end{itemize}
 \end{frame}
@@ -1052,19 +1072,19 @@ $$
 
 
     \begin{itemize}
-        \item Fitting data on the model $y = ae^{bx}$ yields 
+        \item For the model $\hat y=ae^{bx}$ we want
         \begin{align*}
-y_1&= ae^{bx_1}\\
-y_2&= ae^{bx_2}\\
+y_1&\approx  ae^{bx_1}\\
+y_2&\approx  ae^{bx_2}\\
 &\vdots\\
-y_n&= a e^{bx_n}
+y_n&\approx  a e^{bx_n}
 \end{align*}
 
     \item \textbf{Problem}: this is \textit{not} a linear system
         \vfill 
-    \item For positive data and $a>0$, a log transformation is possible
+    \item For $y_i>0$ and $a>0$, we can instead fit the logarithms:
         $$
-        \ln(y) = \ln(ae^{bx}) = \ln a + bx
+        \ln y_i\approx \ln a+bx_i.
         $$
     \end{itemize}
 \end{frame}
@@ -1079,11 +1099,11 @@ y_n&= a e^{bx_n}
 \end{figure}
 
 \begin{itemize}
-    \item Fit the data on $$\ln(y) = \ln a + bx$$
+    \item Fit a line $\ln y_i\approx c+bx_i$ by least squares.
     \item This minimizes squared errors in $\ln y$, not in $y$.
-    \item Undo the transformation
+    \item Recover $a=e^c$ and transform back:
     $$
-    y = ae^{bx}
+    \hat y=e^c e^{bx}.
     $$
 \end{itemize}
     
@@ -1094,15 +1114,15 @@ y_n&= a e^{bx_n}
     \begin{itemize}
         \item Fitting a model linear in its coefficients often gives an overdetermined system
         $$
-        Ax=b,
+        Ax\approx b,
         $$
-        where $A$ is $m\times n$ and $m$ is much larger than $n$
+        where $A$ has more rows than columns.
             \vfill 
-        \item We can instead solve 
+        \item Minimizing $\|b-Ax\|_2^2$ leads to the normal equations
         $$
         A^TAx = A^Tb
         $$
-        to find the "best-fit" equation
+        with a unique solution when $A$ has full column rank.
         \vfill 
         \item In practice, use QR or SVD; with $A=U\Sigma V^T$, minimize
                 $$ \|\Sigma V^Tx-U^Tb\|_2^2. $$
