@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 13 - B}
-\subtitle{\S 8.2, 8.3 Markov Chains}
+\subtitle{\S\S 8.2, 8.3: Markov Chains}
 
 
 \begin{document}
@@ -15,12 +15,12 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
     \item What is a Markov chain?
     \item How do transition matrices model state evolution?
-    \item Why do Markov chains always have a special eigenvalue?
-    \item How do eigenvectors describe long-term behavior?
+    \item Why is $1$ always an eigenvalue of a transition matrix?
+    \item When does the power method give the long-run distribution?
 \end{itemize}
 \end{frame}
 
@@ -32,14 +32,14 @@ We will answer these questions:\\[3mm]
 \begin{frame}{Markov Chains}
 \define{Markov Chain}{
 \begin{itemize}
-    \item A \textbf{Markov Chain} models how a system randomly transitions between a finite set of states.
-    \item The probability of the next state depends only on the current state (not the past).
+    \item We study a \textbf{Markov chain} with finitely many states and discrete time steps.
+    \item Given the current state, earlier states do not change the probabilities for the next step.
 \end{itemize}
 }
 
 \begin{itemize}
     \item States are denoted by integers $\{1,2,\ldots,n\}$
-    \item Probability of jumping from state $j$ to state $i$ is $P_{ij}$
+    \item We use fixed probabilities $P_{ij}=\Pr(X_{k+1}=i\mid X_k=j)$.
 \end{itemize}
 
 \vspace{5mm}
@@ -47,7 +47,7 @@ We will answer these questions:\\[3mm]
 \begin{itemize}
     \item \textbf{System}: Weather conditions observed every 24 hours
     \item \textbf{States}: $\{$1=Sunny, 2=Cloudy, 3=Rainy$\}$
-    \item \textbf{Probability}: $P_{32}=0.3 \implies$  $30\%$ chance of rain if today is cloudy
+    \item $P_{32}=0.3$: if today is cloudy, the chance of rain tomorrow is $30\%$.
 \end{itemize}
 \end{frame}
 
@@ -81,7 +81,7 @@ We will answer these questions:\\[3mm]
 \end{tikzpicture}\\
 \begin{itemize}
     \item Vertices (Sunny, Cloudy, Rainy) represent states
-    \item Number on the arrows represent chance of switching between states
+    \item Each arrow gives the probability of the indicated transition.
     \item Example: If today is Sunny, tomorrow will be sunny with an $80\%$ chance
 \end{itemize}
 \end{center}
@@ -133,7 +133,7 @@ $$
 \begin{itemize}
     \item Summarize a diagram into a $3\times3$ \textbf{transition matrix} $P$
     \item Element $P_{ij}$ is the probability of going to state $i$ from state $j$. 
-    \item The columns of $P$ must add up to 1
+    \item Every entry is nonnegative and each column sums to one.
 \end{itemize}
 \end{frame}
 
@@ -152,10 +152,10 @@ $$
 \end{tabular}
 \]
 \begin{itemize}
-    \item Column represents current state
-    \item Row represents future state
-    \item $P_{ij}$ represents odds of transitioning to state $i$ from state $j$
-    \item $P_{12} = 0.3$ is the chance of  being cloudy tomorrow if today is sunny
+    \item Choose the column for today's weather.
+    \item Choose the row for tomorrow's weather.
+    \item $P_{12}=0.30$: cloudy today, sunny tomorrow.
+    \item $P_{21}=0.15$: sunny today, cloudy tomorrow.
 \end{itemize}
 
 \end{frame}
@@ -199,7 +199,7 @@ On any given day Gary is either cheerful (C), so-so (S), or glum (G).
 \end{itemize}
 \end{block}
 
-\begin{block}{Transition Matirx}
+\begin{block}{Transition Matrix}
     $$
     P = \begin{bmatrix}
         0.5 & 0.3 & 0.2\\
@@ -212,7 +212,7 @@ On any given day Gary is either cheerful (C), so-so (S), or glum (G).
     $$
 \end{block}
 
-\keyidea{Compactly represent dense information.}
+\keyidea{Read down one column to find all possible outcomes from a given mood.}
 
 \end{frame}
 
@@ -223,16 +223,16 @@ On any given day Gary is either cheerful (C), so-so (S), or glum (G).
 \begin{frame}{State Vectors}
 
 \begin{itemize}
-    \item We may think of the Markov chain as an \textit{operator} that describes how a \textbf{state vector}  $x_0$ will evolve 
+    \item The random state $X_k$ is one outcome. The vector $x_k$ lists the probabilities of all possible outcomes.
     \vfill
 
-    \item A state vector describes a \textbf{distribution}
+    \item For three states, the initial distribution is
     $$x_0=\begin{bmatrix}
-        x_{01}\\
-        x_{02}\\
-        x_{03}
+        \Pr(X_0=1)\\
+        \Pr(X_0=2)\\
+        \Pr(X_0=3)
     \end{bmatrix}$$
-    where the elements are positive weights satisfying $x_{01}+ x_{02} + x_{03}=1$   
+    Its entries are nonnegative and sum to one.
     \vfill
 
     \item The product 
@@ -270,7 +270,7 @@ On any given day Gary is either cheerful (C), so-so (S), or glum (G).
         0.4 \\0.4\\0.2
     \end{bmatrix}
     $$
-    $40\%$ will get an A, $40\%$ will get a B, $20\%$ will get a C 
+    The expected grade distribution is $40\%$ A, $40\%$ B, and $20\%$ C.
 \end{itemize}
 \end{frame}
 
@@ -339,12 +339,12 @@ How do we compute the probability of moving between states over multiple days?
     \item In general $P^k$ describes probabilities after $k$ transitions
     \item Entry $(i,j)$ of $P^k$ is:
     \[
-    P_{ij}^k=\Pr(\text{state } i \text{ after } k \text{ steps} \mid \text{given } \text{state } j \text{ initially})
+    (P^k)_{ij}=\Pr(X_k=i\mid X_0=j).
     \]
 \end{itemize}
 
 \keyidea{
-Matrix multiplication combines probabilities across time.
+For two steps, $(P^2)_{ij}=\sum_\ell P_{i\ell}P_{\ell j}$ adds the probabilities of all paths through an intermediate state $\ell$.
 }
 \end{frame}
 
@@ -368,14 +368,14 @@ $$
     $$
     P^3=\begin{bmatrix}
     0.6365  &  0.4815 &   0.4400\\
-    0.2153  &  0.2665 &   0.2775\\
-    0.1483  &  0.2520 &   0.2825
+    0.21525 & 0.2665 & 0.2775\\
+    0.14825 & 0.2520 & 0.2825
     \end{bmatrix} 
     $$
     \item Sunny today $\implies$ column 1
     \item Rainy 3 days from now $\implies $ row 3
-    \item The probability of being rainy 3 days if today is sunny is 
-    $$P^3_{31} = 0.1483= 14.5\% \text{ chance}$$
+    \item The probability of rain three days from now is
+    $$(P^3)_{31}=0.14825=14.825\%.$$
 \end{itemize}
 \end{frame}
 
@@ -384,7 +384,7 @@ $$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Absorbing States}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[shrink]{Broken Machine Example}{The Setting up the matrix}
+\begin{frame}[shrink]{Broken Machine Example}{Setting Up the Matrix}
 \begin{example}
 \cols{
 
@@ -414,7 +414,7 @@ Each day it is in one of these states. Find the transition matrix.
                 edge [->, loop right] node {\tiny 0.4} ()
                 edge [->, bend left] node [below] {\tiny 0} (Rainy)
         (Rainy) edge [->, bend left] node {\tiny 0} (Sunny)
-               edge [->] node {\tiny 00} (Cloudy)
+               edge [->] node {\tiny 0} (Cloudy)
                edge [->, loop below] node {\tiny 1} ();
     \end{tikzpicture}
 
@@ -425,7 +425,7 @@ Each day it is in one of these states. Find the transition matrix.
 
 \cols{
     \begin{itemize}
-        \item $P_{i,j}$ contains probability going to state $i$ from $j$
+        \item $P_{ij}$ is the probability of going from state $j$ to state $i$.
     \end{itemize}
 }{
 \onslide<2>{
@@ -446,15 +446,15 @@ $$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Broken Machine Example}{Word Problem}
 
-\begin{example}{Question}
-If the machine is working on Day 1, what is the probability that it is still functional (that is, not permanently broken) a year from now?
+\begin{example}
+The printer works today. What is the probability that it has avoided permanent failure after 365 days?
 \end{example}
 
 
 
    \begin{itemize}
 
-      \item Take the 365'th power of the transition matrix:
+      \item Each day is one transition. Compute
          $$P^{365} =
          \left(%
          \begin{array}{lll}
@@ -462,7 +462,7 @@ If the machine is working on Day 1, what is the probability that it is still fun
            .095 & .4 & 0 \\
            .005 & 0 & 1 \\
          \end{array}%
-         \right)^{365} =
+         \right)^{365}\approx
          \left(%
          \begin{array}{lll}
              0.1779 & 0.1792 & 0 \\
@@ -473,10 +473,10 @@ If the machine is working on Day 1, what is the probability that it is still fun
          $$
     
     
-    \item $P^{365}_{3,1} = 0.7937 \implies $ there's a 79.22\% chance that the machine is permanently broken after 365 days starting from state 1.  
+    \item Starting in state 1, the probability of permanent failure is $(P^{365})_{31}\approx0.7937$, or $79.37\%$.
 
     \begin{block}{Answer}
-    If the machine is working on Day 1, it will not be permanently broken with probability of about 20.63\%. 
+    The probability of being in state 1 or 2 is $1-0.7937=0.2063$, about $20.63\%$.
     \end{block}
    \end{itemize}
    
@@ -486,8 +486,8 @@ If the machine is working on Day 1, what is the probability that it is still fun
 \begin{frame}{Absorbing States}
 \begin{itemize}
 
-      \item This is the matrix one year from now
-         $$P^{365} =
+      \item After one year:
+         $$P^{365}\approx
          \left(%
          \begin{array}{lll}
              0.1779 & 0.1792 & 0 \\
@@ -496,8 +496,8 @@ If the machine is working on Day 1, what is the probability that it is still fun
          \end{array}%
          \right)
          $$
-          \item This is the matrix after two years 
-         $$P^{365} =
+          \item After two years (730 days):
+         $$P^{730}\approx
          \left(%
          \begin{array}{lll}
              0.0367 & 0.0370 & 0 \\
@@ -506,7 +506,7 @@ If the machine is working on Day 1, what is the probability that it is still fun
          \end{array}%
          \right)
          $$
-         \item As as the number of days $n\rightarrow \infty$, the odds of the printer being permanently broken approaches 1
+         \item In this model the probability of permanent failure approaches one.
 
          \define{Absorbing State}{
          A state $i$ in a Markov chain is an \textbf{absorbing state} if it has the transition probability $P_{ii}=1$
@@ -523,7 +523,7 @@ If the machine is working on Day 1, what is the probability that it is still fun
 
       \item As we iterate 
       $ x_n = P x_{n-1}$
-      we eventually get 
+      the distribution approaches a limit:
       $$\lim_{n\rightarrow \infty} x_n = \begin{bmatrix}
           0\\0\\1
       \end{bmatrix}$$
@@ -531,7 +531,7 @@ If the machine is working on Day 1, what is the probability that it is still fun
     $$x=\begin{bmatrix}
         0\\0\\1
     \end{bmatrix}$$
-    is the dominant eigenvalue of the matrix $P$, i.e. $Px = \lambda_1 x$
+    is a dominant \textbf{eigenvector} of $P$ with eigenvalue $1$: $Px=x$.
 \end{itemize}
 \end{frame}
 
@@ -539,29 +539,29 @@ If the machine is working on Day 1, what is the probability that it is still fun
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Power Method and Markov Chains}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Steady State Vector}
+\begin{frame}[shrink]{What Is a Stationary Distribution?}
 
 \begin{itemize}
-    \item In many Markov chains, the state distribution stabilizes:
+    \item Suppose the distributions converge to a vector $\pi$:
     \[
-    x_{k+1} = Px_k \quad \longrightarrow \quad x_{k+1} \approx x_k
+    x_{k+1}=Px_k,\qquad x_k\longrightarrow\pi.
     \]
-    \item When this happens, the system reaches a \textbf{steady state}
+    \item Taking limits gives $P\pi=\pi$.
 
-    \item A steady state vector $x$  must satisfy:
+    \item Why does every transition matrix have eigenvalue $1$? Its columns sum to one, so for $\mathbf{1}=(1,\ldots,1)^T$,
     \[
-    Px = x
+    P^T\mathbf{1}=\mathbf{1}.
     \]
-    which is the same as 
+    Transposing preserves the determinant:
     $$
-    Px = \lambda x
+    \det(\lambda I-P)=\det(\lambda I-P^T).
     $$
-    where $\lambda=1$
+    Thus $1$ is also an eigenvalue of $P$.
 
     \define{Steady State}{
     \begin{itemize}
-        \item  A steady state is an eigenvector of $P$ with eigenvalue $\lambda = 1$.
-        \item When normalized, the steady state tells the long-term distribution of states.
+        \item A stationary distribution satisfies $P\pi=\pi$, $\pi_i\ge0$ and $\sum_i\pi_i=1$.
+        \item If $x_0=\pi$, the distribution stays fixed even though the state can change.
     \end{itemize}
     }
 \end{itemize}
@@ -575,14 +575,14 @@ If the machine is working on Day 1, what is the probability that it is still fun
     \[
     x_{k+1} = Px_k
     \]
-    \item \emph{This is exactly the power method}
-    \item The dominant eigenvector corresponds to steady state distribution of states in the Markov chain
+    \item This is power iteration. Since $P$ preserves nonnegativity and total probability, no extra normalization is needed.
+    \item For a finite irreducible, aperiodic chain, every initial distribution converges to the same stationary distribution.
 
-    \item If $x_0$ is already normalized (sum of its elements is one) then you do \emph{not} have to normalize with each iteration
+    \item A simple sufficient condition: every entry of $P$ is positive.
 \end{itemize}
 
 \keyidea{
-If $P$ is the transition matrix for a Markov chain, then power method will give the steady state distribution of states.
+Convergence can fail: $\left[\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right]$ swaps the two states. Starting at $(1,0)^T$ gives a cycle, even though $(1/2,1/2)^T$ is stationary.
 }
 \end{frame}
 
@@ -638,16 +638,16 @@ $$
     \item Start with $x_0=[1 \quad 0 \quad0]^T$ and iterate $x_{n+1} = Px_n$
     $$
     x_1=\begin{bmatrix}
-        0.8\\0.15\\0
+        0.8\\0.15\\0.05
     \end{bmatrix},\quad
     x_2=\begin{bmatrix}
         0.695\\0.195\\0.11
     \end{bmatrix},\dots,\quad 
-    x_{16}=\begin{bmatrix}
+    x_{16}\approx\begin{bmatrix}
         0.56\\0.24\\0.20
     \end{bmatrix}
     $$
-    \item $56\%$ days are sunny, $24\%$ days are cloudy, $20\%$ days are rainy
+    \item The long-run probabilities are $56\%$ sunny, $24\%$ cloudy, and $20\%$ rainy.
 \end{itemize}
 
 \end{frame}
@@ -670,7 +670,7 @@ $$
         (A) edge [->, loop left] node {\tiny 0.7} ()
                edge [->, bend left] node {\tiny 0.2} (B)
                edge [->,right] node {\tiny 0.1} (C)
-        (B) edge [->, below] node {\tiny 0.0.3} (A)
+        (B) edge [->, below] node {\tiny 0.3} (A)
                 edge [->, loop right] node {\tiny 0.5} ()
                 edge [->, bend left] node [below] {\tiny 0.2} (C)
         (C) edge [->, bend left] node {\tiny 0.1} (A)
@@ -699,12 +699,12 @@ $$
     x_2=\begin{bmatrix}
         0.42\\0.40\\0.18
     \end{bmatrix},\dots,\quad 
-    x_{10}=\begin{bmatrix}
+    x_{10}\approx\begin{bmatrix}
         0.4423\\0.3846\\0.1731
     \end{bmatrix}
     $$
-    \item If there were $\infty$ exams the final distribution will be
-    $44\%$ A, $38\%$ B, and $17\%$ C 
+    \item The limiting distribution is approximately
+    $44.23\%$ A, $38.46\%$ B, and $17.31\%$ C.
 \end{itemize}
     
 \end{frame}
@@ -713,25 +713,25 @@ $$
 
 \begin{frame}[fragile]{Broken Machine Example}
 
-\begin{lstlisting}[mathescape]
->> P = [.9, .6, 0; .095, .4, 0; .005, 0, 1];
->> [V,E] = eigs(P)  
-V =    
-         0   -0.6496    0.7096 % columns are eigenvectors 
-         0   -0.1036   -0.7045
-    1.0000    0.7532   -0.0051
+\begin{lstlisting}
+P = [.9, .6, 0; .095, .4, 0; .005, 0, 1];
+[V,D] = eig(P);
+% Locate eigenvalue 1, regardless of column order.
+         [~,j] = min(abs(diag(D)-1));
+         v = V(:,j);
+    p = v/sum(v);
 
-E =
-    1.0000         0         0  %  eigenvalues
-         0    0.9957         0
-         0         0    0.3043
+disp(p)
+    %     0
+         %     0
+         %     1
 
 \end{lstlisting}
 
 \keyidea{
 \begin{itemize}
-\item The largest eigenvalue is $\lambda=1$ and it has the eigenvector $v = [ 0\quad 0\quad 1]^T$
-\item The vector $v = [ 0\quad 0\quad 1]^T$ is giving us the steady state \textit{probability distribution} of the states
+\item $P$ has eigenvalues $1$, $0.9957$ and $0.3043$ (rounded).
+\item The stationary distribution is $(0,0,1)^T$. The ratio $0.9957$ explains the slow approach to permanent failure.
 \end{itemize}
 }
 \end{frame}
@@ -744,7 +744,7 @@ E =
 \begin{itemize}
     \item Suppose an object changes between states at discrete time steps
         $$X = \{\text{sunny}, \text{cloudy}, \text{rainy}\}$$
-    \item Probability of jumping between states are known
+    \item Transition probabilities depend only on the current state.
     \begin{center}
     \begin{tikzpicture}[>=stealth, auto, node distance=3cm, semithick,scale=0.3]
         % Define styles for states
@@ -776,23 +776,23 @@ E =
 \begin{frame}{Power Method}
 
     \begin{itemize}
-        \item \textbf{Power Method} is a simple algorithm to find the \textit{dominant} eigenvector of a matrix
+        \item Power iteration repeatedly applies $P$ to a distribution.
         \vfill 
-        \item Doing the power method on the \textit{transition matrix} $P$ yields the \textit{steady-state distribution} of the system
+        \item If the iterates converge, their limit is stationary. A periodic chain can keep oscillating.
     \end{itemize}
     
 \end{frame}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Fun with Markov}
+\sectionframe{Simulating Markov Chains}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[fragile]{Random Sampling in MATLAB}
 
 {
-\question{Suppose tomorrow's weather can be sunny (1), cloudy (2), or rainy (3). How can I randomly generate few scenarios for tomorrow?}
+\question{If today is sunny, how do we simulate tomorrow's weather?}
 }
 
 \begin{itemize}
@@ -800,22 +800,22 @@ E =
     from $1,\ldots,n$, without replacement.
 
 \begin{lstlisting}
-s = randsample(3,2);       % generate two weathers
-s = randsample(3,3,true);  % gehnratn two, repeats allowed
+s = randsample(3,2);       % two distinct states
+s = randsample(3,3,true);  % repeats allowed
 \end{lstlisting}
 
-    \item Weighted sampling is possible 
+    \item For a sunny day, the first column of $P$ gives
 \[
-    \Pr(\text{sunny})=0.6,\qquad
-    \Pr(\text{cloudy})=0.3,\qquad
-    \Pr(\text{rainy})=0.1.
+    \Pr(\text{sunny})=0.80,\quad
+    \Pr(\text{cloudy})=0.15,\quad
+    \Pr(\text{rainy})=0.05.
 \]
 \begin{lstlisting}
-p = [0.6, 0.3, 0.1];
+p = [0.80; 0.15; 0.05];  % P(:,1)
 next = randsample(3,1,true,p);
 % 1 = sunny, 2 = cloudy, 3 = rainy
 \end{lstlisting}
-
+\item For another day, sample from column \texttt{P(:,next)}.
 \end{itemize}
 \end{frame}
 
@@ -824,8 +824,8 @@ next = randsample(3,1,true,p);
 \begin{frame}{Application: Text Prediction}
 
 \begin{itemize}
-    \item Many text models assume the next word depends only on the current word
-    \item This is exactly a Markov chain assumption
+    \item Consider a simple model that predicts the next word using only the current word.
+    \item This is a first-order Markov model.
 \end{itemize}
 
 \begin{example}
@@ -838,7 +838,7 @@ P_{ij} = \Pr(\text{next word is } i \mid \text{current word is } j)
 \keyidea{
 \begin{itemize}
     \item Markov chains model local structure, not global meaning.
-    \item If something can be described as a locally dependent sequence, you can use \textit{Markov chains}
+    \item To include more context, use pairs of consecutive words as states.
 \end{itemize}
 }
 \end{frame}
@@ -849,13 +849,13 @@ P_{ij} = \Pr(\text{next word is } i \mid \text{current word is } j)
     \item Choose a text
     \item List all unique words
     \item Count how often each word follows another word
-    \item Normalize counts to form a transition matrix $P$
+    \item Divide each nonzero column by its sum. If a word has no successor, end the sequence.
 \end{enumerate}
 \vfill
 \textbf{Text Generation:}
 \begin{enumerate}
     \item Pick a starting word
-    \item Do a random sample to pick the next word
+    \item Given word $j$, sample the next word using column $j$ of $P$.
     \item Repeat
 \end{enumerate}
     
@@ -892,18 +892,18 @@ All that cold, cold, wet day...
 \begin{frame}{Application: Music Recommendation}
 
 \begin{itemize}
-    \item Spotify chooses what song to play next based on transition between music types
-    \item The \textbf{states} are chosen to be categories:
+    \item Imagine a music app that chooses the next genre from the current genre.
+    \item Other choices of \textbf{state} are possible:
     \begin{itemize}
         \item a genre (Rock, Pop, Jazz)
         \item an artist
         \item a song cluster (similar style or mood)
     \end{itemize}
-    \item Each listen represents a transition from one state to another
+    \item Each pair of consecutive songs gives one transition.
 \end{itemize}
 
 \keyidea{
-Assume that the song you want to listen to next depends on what you just finished listening to.
+In this simplified model, only the current genre affects the probabilities for the next genre.
 }
 \end{frame}
 
@@ -912,22 +912,22 @@ Assume that the song you want to listen to next depends on what you just finishe
 \begin{frame}{Application: Music Recommendation}
 
 \begin{itemize}
-    \item Music apps record user data:
+    \item Suppose the listening history includes this sequence:
     \[
     \text{Rock} \rightarrow \text{Rock} \rightarrow \text{Pop} \rightarrow \text{Jazz}
     \]
-    \item Each transition is counted:
+    \item Across many playlists, suppose 200,000 transitions start with Rock:
     \begin{itemize}
-        \item Rock $\to$ Rock (120,000 times)
-        \item Rock $\to$ Pop (30,000 times)
-        \item Pop $\to$ Jazz (5,000 times)
+        \item Rock $\to$ Rock: 120,000
+        \item Rock $\to$ Indie: 40,000; Rock $\to$ Pop: 20,000
+        \item Rock $\to$ Hip-Hop: 10,000; Rock $\to$ Jazz: 10,000
     \end{itemize}
-    \item These counts form a \textbf{transition count matrix}
+    \item These counts form the Rock column of the count matrix.
 \end{itemize}
 
 \vspace{2mm}
 \begin{block}{From Counts to Probabilities}
-Each column is normalized so probabilities sum to 1.
+Divide by 200,000 to get $(0.60,0.20,0.10,0.05,0.05)^T$. Normalize each other column by its own total.
 \end{block}
 
 \end{frame}
@@ -956,18 +956,18 @@ P =
 0.05 & 0.05 & 0.05 & 0.10 & 0.35
 \end{bmatrix}
 \]
-\textbf{Setup:}
+\textbf{Simulating a playlist:}
 \begin{enumerate}
-    \item Start with a song
-    \item Random sample to choose next genre 
-    \item Random sample to choose song 
-    \item Repeat
+    \item Start with genre $j$ (Rock is $j=1$).
+    \item Sample the next genre: \texttt{j = randsample(5,1,true,P(:,j));}
+    \item Choose a song from that genre.
+    \item Repeat using the new $j$.
 \end{enumerate}
 
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Application: Turn-based Videogames}
+\begin{frame}{Application: Turn-Based Video Games}
 
 Suppose the enemy boss has 3 moves 
 \begin{center}
@@ -986,7 +986,7 @@ Block     & $0$
     Reverberate or Head Slam, each with a probability $1/2$.
 \end{itemize}
 
-With state order (Reverberate, Head Slam, Ripple),
+With state order (Reverberate, Head Slam, Block),
 \[
 P =
 \begin{bmatrix}
@@ -1002,9 +1002,9 @@ P =
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Application: Turn-based Videogames}
+\begin{frame}{Application: Turn-Based Video Games}
 
-Do power method to find the largest eigenvector
+Power iteration gives the stationary distribution $Pv_1=v_1$:
 \[
 v_1=
 \begin{bmatrix}3/8\\3/8\\1/4\end{bmatrix}.
@@ -1017,8 +1017,8 @@ Therefore, the long-run average damage per turn is
 \]
 \begin{block}{Takeaways}
 \begin{itemize}
-    \item Be ready to \textbf{block for 18} damage each turn
-    \item Expect \textbf{incoming 88 damage} over 5 turns
+    \item After Block, expected damage is $(21+26)/2=23.5$.
+    \item Starting in stationarity, expected damage over five turns is $5(17.625)=88.125$. Actual damage varies.
 \end{itemize}
 \end{block}
 
@@ -1048,7 +1048,7 @@ Therefore, the long-run average damage per turn is
 \begin{frame}{Application: PageRank}
     \begin{block}{Web Structure}
         \begin{itemize}
-            \item Let $W$ be the set of web pages that can be reached by following a chain of hyperlinks starting from a page on Google.
+            \item Let $W$ be the collection of pages in our model.
             \item Let $n$ be the number of pages in $W$.
         \end{itemize}
     \end{block}
@@ -1057,7 +1057,7 @@ Therefore, the long-run average damage per turn is
     
     \begin{block}{Connectivity and Transition Matrices}
         \begin{itemize}
-            \item Let $G$ be the $n \times n$ \textbf{connectivity matrix} of $W$, where
+            \item Define the link matrix $G$ by
             \[
             G_{i,j} = 
             \begin{cases}
@@ -1065,26 +1065,29 @@ Therefore, the long-run average damage per turn is
                 0 & \text{otherwise}.
             \end{cases}
             \]
-            \item Rescale the \textbf{transition matrix} $G$ by normalizing each column of $G$ by the number of outgoing links from page $j$:
+            \item Let $d_j=\sum_i G_{ij}$. With no outgoing links, choose a page uniformly. The transition probabilities are
             \[
-            G_{i,j} = \frac{G_{i,j}}{\text{outdegree}(j)}
+            H_{ij}=\begin{cases}G_{ij}/d_j,&d_j>0,\\1/n,&d_j=0.\end{cases}
             \]
         \end{itemize}
     \end{block}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Application: PageRank}
+\begin{frame}{PageRank: Where Does a Random Surfer Spend Time?}
 
 \begin{enumerate}
-    \item Find a list of $n$ websites containing keywords
-    \item Generate a directed graph from the webpages 
-    \item Generate a transition matrix $P$
-    \item Do power method on $P$
-    \item Sort the dominant eigenvector from greatest to least 
-    \item Display websites corresponding to sorted eigenvector
+    \item With probability $\alpha=0.85$, follow the link model $H$.
+    \item Otherwise, jump to a uniformly chosen page.
+    \item The resulting transition matrix has strictly positive entries:
+\[
+P_{ij}=\alpha H_{ij}+\frac{1-\alpha}{n}.
+\]
+    \item Start with $x_0=\mathbf{1}/n$ and iterate $x_{k+1}=Px_k$.
+    \item The iterates converge to the unique distribution $\pi$ with $P\pi=\pi$.
+    \item Sort the pages by decreasing $\pi_i$.
 \end{enumerate}
 
-\textbf{Result}: A list of websites ordered in terms of relevancy
+\keyidea{PageRank measures how often the surfer visits each page in the long run. It does not depend on a particular search query.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
