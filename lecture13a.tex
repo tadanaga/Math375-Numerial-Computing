@@ -4,7 +4,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \title[Math/CS 375]{Lecture 13 - A}
-\subtitle{\S 8.2, 8.3 Power Method}
+\subtitle{\S\S 8.2, 8.3: The Power Method}
 
 
 \begin{document}
@@ -15,35 +15,35 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Goals}
-We will answer these questions:\\[3mm]
+We will answer the following questions:\\[3mm]
 \begin{itemize}
-    \item What are eigenvalues?
+    \item What is a dominant eigenpair?
     \item What is the power method and what is it used for?
-    \item How quickly does power method converge?
+    \item When does the power method converge, and how fast?
     \item How can you modify the power method to find other eigenvalues?
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \sectionframe{Motivation}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{A Trillion-Dollar Algorithm}
+\begin{frame}{A Trillion-Dollar Algorithm?}
 
 \begin{center}
 
-    \begin{center}
-        \includegraphics[width=\linewidth]{Google-Logo-PNG-Pic.png}
-    \end{center}
+    % Google search and link-based ranking
+        \includegraphics[width=.70\linewidth,height=2.7cm,keepaspectratio]{figs/Google-Logo-PNG-Pic.png}\par
+    \medskip
 
-    {\Large The trillion dollar company started as a search engine.}
+    {\Large What made Google's early search results useful?\par}
 
     \vspace{2mm}
 
-    {\large \textbf{Algorithm}: efficiently return a list of websites sorted by relevance.}
+    {\large Thousands of pages match your search. Which should come first?}
 \end{center}
 
 \vfill
 
-\question{How do you rank the internet?}
+\question{Can we use links to measure a page's importance?}
 
 % TALKING POINTS:
 % Finding pages that contain your search words is one problem.
@@ -58,7 +58,7 @@ We will answer these questions:\\[3mm]
     \centering
     \includegraphics[width=0.5\linewidth]{figs/Web_directed_graph.png}
     
-    {\large \textbf{Step 1:} Turn a graph of websites into a matrix}
+    \par{\large \textbf{Step 1:} Turn links between pages into a matrix.}
 \end{figure}
 
 \end{frame}
@@ -67,43 +67,43 @@ We will answer these questions:\\[3mm]
 
 
 \begin{center}
-    {\large \textbf{Step 1:} Turn a graph of websites into a matrix}
+    {\large \textbf{Step 1:} Build a transition matrix from links between pages.}
         \vfill 
-    {\large \textbf{Step 2:} Find the largest eigenvector}
+    {\large \textbf{Step 2:} Find its dominant eigenvector.}
 
     \vfill 
 
-    {\large \textbf{Step 3:} Return websites ordered by the eigenvector}
+    {\large \textbf{Step 3:} Rank pages by their entries in that vector.}
     \vfill 
 \end{center}
 \vfill 
 
 \begin{block}{PageRank}
-Google created the PageRank algorithm that sorts websites according to an eigenvector.
+Each entry gives a page's share of visits in a random browsing model. PageRank measures link-based importance, one factor in search ranking.
 \end{block}
 
 \onslide<2->{
-\question{How do you calculate this trillion-dollar eigenvector? \onslide<3>{\textbf{Power Method}}}
+\question{How do we find that eigenvector for millions of pages? \onslide<3->{\textbf{The power method.}}}
 }
 
 
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\sectionframe{Review Eigenvalues}
+\sectionframe{Eigenvalue Review}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}{Eigenvalues, Eigenvectors}
   \begin{itemize}
     \define{Eigenvalues and Eigenvectors}{
-    For a matrix $A$, the scalar-vector pairs ($\lambda$, $v$) such that
-    \[Av=\lambda v, \qquad v \neq 0\] are \textbf{eigenvalue-eigenvectors}. The pair  ($\lambda$, $v$) is called the \textbf{eigenpair}.      
+    For a square matrix $A$, an \textbf{eigenpair} $(\lambda,v)$ satisfies
+    \[Av=\lambda v,\qquad v\ne0.\] Here $\lambda$ is the eigenvalue and $v$ is a corresponding eigenvector.
     }
-\item For an $n\times n$ matrix, we expect $n$ eigenvalues 
+\item An $n\times n$ matrix has $n$ complex eigenvalues counting multiplicity.
 
 \item The eigenvalues can be complex even if $A$ contains real numbers 
 
-\item Typically order them $\lambda_1, \lambda_2, \ldots, \lambda_n$ from greatest to least in magnitude\\
+\item We order them by magnitude: $|\lambda_1|\ge\cdots\ge|\lambda_n|$.
 
 \end{itemize}
 \end{frame}
@@ -148,7 +148,7 @@ $$
 \end{bmatrix}
 $$
 
-\item Solve the system $(\lambda I-A)v_1=0$ with $\lambda_1=-4$
+\item Solve $(\lambda_2 I-A)v_2=0$ with $\lambda_2=-4$.
 $$
 -4 I - A= 
 \begin{bmatrix}
@@ -158,7 +158,7 @@ $$
     -2\\7
 \end{bmatrix}
 $$
-\item \textit{Note}: Any scalar multiple of an eigenvector is an eigenvector
+\item Any \textbf{nonzero} scalar multiple of an eigenvector is also an eigenvector.
 
   \end{itemize}
 \end{frame}
@@ -167,7 +167,7 @@ $$
 \begin{frame}{Computing Eigenvalues and Eigenvectors}
 
 \begin{theorem}
-    If $v$ is an eigenvector of $A$ then its eigenvalue is 
+    If $Av=\lambda v$, choose an index $i$ with $v_i\ne0$. Then
         $$ \lambda = \frac{(Av)_i}{v_i}$$
 \end{theorem}
 Proof:
@@ -180,30 +180,30 @@ Proof:
 \end{align*}
 \end{itemize}
 \keyidea{
-    If we know a particular eigenvector $v$, then we can find its corresponding eigenvalue $\lambda$ very easily. 
+    For numerical work, choose a component with large $|v_i|$ to avoid dividing by a tiny number.
 }
 \end{frame}
 
 % -----------------
 
-\begin{frame}{Interesting Property}
+\begin{frame}{What Happens When We Multiply Again?}
 
 \begin{theorem}
-    If $(v,\lambda)$ is an eigenpair then 
-    $$A^nv = \lambda^n v, $$
-    where $n$ is any positive integer.
+    If $(\lambda,v)$ is an eigenpair, then
+    $$A^k v=\lambda^k v,$$
+    for every positive integer $k$.
 \end{theorem}
 
     Proof: 
     \begin{itemize}
-        \item Start with definition 
+        \item The case $k=1$ is the definition:
         $$A v = \lambda v$$
-        \item Multiply both sides by $A$
-        $$AAv  = \lambda A v $$
-        \item Factor
-         $$A(Av) = (Av)\lambda $$
-         \item By definition we have 
-         $$A^2 v = (\lambda v) \lambda = \lambda^2 v$$
+        \item Suppose $A^k v=\lambda^k v$. Multiply by $A$:
+        $$A^{k+1}v=A(\lambda^k v).$$
+        \item Pull out the scalar:
+         $$A^{k+1}v=\lambda^k Av.$$
+         \item Use $Av=\lambda v$ again:
+         $$A^{k+1}v=\lambda^k(\lambda v)=\lambda^{k+1}v.$$
     \end{itemize}
 \end{frame}
 
@@ -223,13 +223,13 @@ Proof:
 
     \item<2> Next, find the eigenvalues of 
     $$B = \begin{bmatrix}
-        2 & -1\\ 0 & 2
+        2 & 1\\0 & 2
     \end{bmatrix}$$
     \item<2> Solve $0=\det(\lambda I- B)$
     $$
         0=\det(\lambda I- B) = \begin{vmatrix}
-            \lambda - 2& 1 \\ 0 & \lambda-2
-        \end{vmatrix} = (\lambda-2)(\lambda-2) \implies \lambda = 2 \text{ same}
+            \lambda-2 & -1\\0 & \lambda-2
+        \end{vmatrix}=(\lambda-2)^2\implies\lambda=2\text{ again.}
      $$
 \end{itemize}
 \end{frame}
@@ -248,7 +248,7 @@ Proof:
         \end{bmatrix}v = \begin{bmatrix}
             0 & 0 \\
             0 & 0
-        \end{bmatrix} v \implies \text{choose } v_1 =\begin{bmatrix}
+        \end{bmatrix}v=0\implies\text{choose }v_1=\begin{bmatrix}
             1\\0
         \end{bmatrix}, v_2=\begin{bmatrix}
             0\\1
@@ -258,16 +258,16 @@ Proof:
     $$B = \begin{bmatrix}
         2 & 1\\ 0 & 2
     \end{bmatrix},\quad \lambda=2?$$
-    \item<2> Solve $(\lambda I- A)v=0$
+    \item<2> Solve $(2I-B)v=0$.
     $$
         \begin{bmatrix}
             \lambda - 2& -1 \\ 0 & \lambda-2
         \end{bmatrix}v = \begin{bmatrix}
             0 & -1 \\
             0 & 0
-        \end{bmatrix} v \implies \text{only have } v =\begin{bmatrix}
+        \end{bmatrix}v=0\implies v=c\begin{bmatrix}
             1\\0
-        \end{bmatrix}
+        \end{bmatrix},\quad c\ne0.
      $$
 \end{itemize}
 \end{frame}
@@ -276,7 +276,7 @@ Proof:
 
 
 {
-\define{Diagonalizable}{When a matrix $A$ has a full set of independent eigenvectors it is said to be \textbf{diagonalizable}. Otherwise, the matrix is \textbf{deficient}.
+\define{Diagonalizable}{An $n\times n$ matrix is \textbf{diagonalizable} if it has $n$ linearly independent eigenvectors. A matrix without a full eigenbasis over $\mathbb C$ is \textbf{defective}.
 }
 }
 
@@ -289,7 +289,7 @@ Proof:
             0\\1
         \end{bmatrix}$$
 \end{block}
-\begin{block}{Matrix $B$ - Deficient}
+\begin{block}{Matrix $B$: Defective (only one independent eigenvector)}
      $$B = \begin{bmatrix}
         2 & 1\\ 0 & 2
     \end{bmatrix}, \quad \lambda = 2,\quad v =\begin{bmatrix}
@@ -303,9 +303,9 @@ Proof:
 \sectionframe{Power Method}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{The Largest Eigenvector}
+\begin{frame}{Which Eigenvalue Is Dominant?}
 \begin{itemize}
-    \item Suppose that \( A \) is \( n \times n \) and has real eigenvalues
+    \item Suppose $A$ is a real $n\times n$ matrix with real eigenvalues satisfying
     \[
     |\lambda_1| > |\lambda_2| \geq |\lambda_3| \geq \dots \geq |\lambda_n|
     \]
@@ -317,8 +317,8 @@ Proof:
     
 \question{
 \begin{itemize}
-\item You have $A$. You know it is diagonalizable. 
-\item Can you find a way to approximate the dominant eigenvalue $\lambda_1$?
+\item The eigenvalue of largest magnitude is called \textbf{dominant}.
+\item Can we approximate $(\lambda_1,v_1)$ without finding the other eigenpairs?
 \end{itemize}
 }
 \end{itemize}
@@ -326,15 +326,15 @@ Proof:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Finding the Largest Eigenvalue}{Part 1}
+\begin{frame}{Finding the Dominant Eigenpair}{Part 1}
 \begin{itemize}
     \item Start with a guess \( x^{(0)} \). Since \( \{v_1, v_2, \ldots, v_n\} \) spans the entire space, we can write
     \[
     x^{(0)} = c_1 v_1 + \dots + c_n v_n
     \]
-    \item For simplicity, assume all \( c_j = 1 \):
+    \item We need $c_1\ne0$. For the next few slides, take the special case
     \[
-    x^{(0)} = v_1 + \dots + v_n
+    c_1=\cdots=c_n=1,\qquad x^{(0)}=v_1+\cdots+v_n.
     \]
     \item Now consider the sequence $x^{(i)} = A x^{(i-1)}$:
     \begin{align*}
@@ -349,13 +349,13 @@ Proof:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Finding the Largest Eigenvalue}{Part 2}
+\begin{frame}{Finding the Dominant Eigenpair}{Part 2}
 \begin{itemize}
     \item With recursion, we can deduce that 
     $$
     x^{(k)} = A^k x^{(0)}
     $$
-    \item Using the property $ A^nv = \lambda^n v$, we get
+    \item Apply $A^kv_j=\lambda_j^kv_j$ to each term:
     \begin{align*}
         x^{(k)} &= A^k x^{(0)} \\
                 &= A^k ( v_1 + \dots + v_n) \\
@@ -366,14 +366,14 @@ Proof:
     x^{(k)} = \lambda_1^k \left( v_1 + \left(\frac{\lambda_2}{\lambda_1}\right)^k v_2 + \dots + \left(\frac{\lambda_n}{\lambda_1}\right)^k v_n \right)
     \]
 \question{
-    What happens to $x^{(k)}$ if we let $k\rightarrow \infty$?
+    What happens to the vector inside the parentheses as $k\to\infty$?
 }
         
 \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Finding the Largest Eigenvalue}{Part 3}
+\begin{frame}{Finding the Dominant Eigenpair}{Part 3}
 \begin{itemize}
     \item Notice that the ratios all have magnitude less than 1
     \[
@@ -382,7 +382,7 @@ Proof:
     \item Therefore, in the limit 
     \[ \lim_{k\to\infty} x^{(k)}/\lambda_1^k = v_1  \]
     
-    \item The iteration $x^{(k)}$ becomes a scalar multiple of $v_1$ 
+    \item The direction approaches the line through $v_1$. If $\lambda_1<0$, the vector can flip sign at each step.
 
 \end{itemize}
 \end{frame}
@@ -392,9 +392,9 @@ Proof:
 \begin{frame}[fragile]{The Power Method}
 
 \method{Power Method}
-{Given $A$ with independent eigenvectors}
-{Largest Eigenvalue $\lambda_1$}
-{Extremely simple and efficient method to find $v_1$}
+{Diagonalizable $A$ with $|\lambda_1|>|\lambda_2|$ and $c_1\ne0$}
+{An approximation to the dominant eigenpair $(\lambda_1,v_1)$}
+{Multiply by $A$ repeatedly to amplify the dominant component relative to the others.}
 
 \vspace{6mm}
 How it works:
@@ -404,7 +404,7 @@ How it works:
     \item The direction approaches the line spanned by $v_1$.
 \end{itemize}
 \vspace{2mm}
-If we know an eigenvector, then finding its eigenvalue is nearly free
+Once the direction stabilizes, estimate $\lambda_1$ from a component ratio.
 \end{frame}
 
 
@@ -412,22 +412,23 @@ If we know an eigenvector, then finding its eigenvalue is nearly free
 
 \begin{frame}[fragile]{The Power Method}
 
-Memory efficient implementation:
+First try the unnormalized iteration with a nonzero starting vector:
 \begin{lstlisting}[mathescape]
-initialize old
-% Use a nonzero component; here we use component 1.
+old = x0(:);
+% Use the first component for this hand example.
 for k=1:kmax
-    new = A*old           % get next vector 
-    lam = new(1)/old(1)   % estimate eigenvalue 
-    old = new             % update 
+        new = A*old;
+        if old(1)==0, error('Zero denominator'), end
+    lam = new(1)/old(1);
+        old = new;
 end
 \end{lstlisting}
 
 \vspace{6mm}
 
 \begin{block}{Getting the Eigenvalue}
-    Since $x^{(k+1)}  = A x^{(k)}$ and $\lambda = (Av)_i/v_i$, we have the formula 
-    $$ \lambda \approx \frac{(A x ^{(k)})_1}{x_1^{(k)}} = \frac{x_1^{(k+1)}}{x_1^{(k)}} $$
+    For this example the first component stays nonzero. In general, choose a large component instead.
+    $$\lambda_1\approx\frac{x_1^{(k+1)}}{x_1^{(k)}}.$$
 \end{block}
 
 \end{frame}
@@ -436,7 +437,7 @@ end
 
 \begin{frame}{Power Method by Hand}
 \begin{example}
-    Approximate the largest eigenvalue of $A = \begin{bmatrix} \phantom{-}3 & \phantom{-}2 \\ \phantom{-}7&-2 \end{bmatrix}$ with two iterations of the power method using the initial guess $x^{(0)} = [1 \quad 0]^T$. 
+    Approximate the dominant eigenvalue of $A = \begin{bmatrix} \phantom{-}3 & \phantom{-}2 \\ \phantom{-}7&-2 \end{bmatrix}$ with two iterations of the power method using the initial guess $x^{(0)} = [1 \quad 0]^T$. 
 \end{example}
 \begin{itemize}
     \item $x^{(0)} = \begin{bmatrix} 1\\0\end{bmatrix}$
@@ -493,7 +494,7 @@ at each step.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Few More Iterations}
+\begin{frame}{A Few More Iterations}
 
 \begin{enumerate}
     \item $x^{(4)} = \begin{bmatrix} 543\\287\end{bmatrix}$
@@ -505,7 +506,7 @@ at each step.
     \item $x^{(7)} = \begin{bmatrix} 57123\\73507\end{bmatrix}$
         \vfill
     \begin{center}
-        The eigenvalue approximation $\lambda_1\approx 57123/13063\approx 4.4$ is getting better but...
+        The estimate is now $57123/13063\approx4.37$, but look at the size of the entries!
     \end{center}
     
 \end{enumerate}
@@ -516,7 +517,7 @@ at each step.
 
 \begin{frame}[fragile]{Overflow or Underflow}
 \begin{itemize}
-    \item Eventually, the vector will \textbf{overflow}
+    \item In this example, repeated multiplication eventually risks \textbf{overflow}.
 \begin{lstlisting}[mathescape]
 x =
 
@@ -524,16 +525,16 @@ x =
    Inf
 \end{lstlisting}
 
-    \item The multiplication causes the magnitude of the vector to grow each time
+    \item Since $|\lambda_1|=5$, the dominant component grows by a factor of five each step:
     $$
     x^{(k)}= A x^{(k-1)}
     $$
 
-    \item On the other hand, if $||A||<1$, then 
+    \item If $|\lambda_1|<1$, the same iteration
     $$
     x^{(k)}= A x^{(k-1)}
     $$
-    would cause the vector to shrink and eventually \textbf{underflow}
+    drives the vector toward zero and risks \textbf{underflow}.
 \end{itemize}
 \end{frame}
 
@@ -542,17 +543,17 @@ x =
 
 
     \begin{itemize}
-        \item We need to iterate to improve
+        \item More iterations can improve the direction.
             \vfill 
-        \item But iteration leads to overflow/underflow
+        \item The length may grow or shrink exponentially.
             \vfill 
         
     
     \begin{block}{The Fix}
     \begin{itemize}
-        \item Any constant multiple of an eigenvector is still an eigenvector 
+        \item Every nonzero multiple of an eigenvector is an eigenvector.
             
-        \item We can scale down \( x^{(k)} \) so it doesn't overflow
+        \item Rescale each nonzero iterate to unit length.
     \end{itemize}
     \end{block}
     \end{itemize}
@@ -562,9 +563,9 @@ x =
 \begin{frame}{Normalization}
 
 \define{Normalization}{
-\textbf{Normalizing} a vector $v$ means scaling it in a way that makes its norm equal to one, e.g.
+\textbf{Normalizing} a nonzero vector $v$ means scaling it to have norm one:
 $$
-||cv|| = 1.
+c=\frac{1}{\|v\|}\quad\Longrightarrow\quad \|cv\|=1.
 $$
 }
 
@@ -609,7 +610,7 @@ $$
     $$ \| x \|_1 = |x_1| + |x_2| + \dots + |x_n| $$
     
     \begin{itemize}
-        \item Suppose all elements $x_i>0$ 
+        \item Suppose $x\ne0$ and every $x_i\ge0$.
         \item Then normalizing  
         $$
             \frac{x}{||x||_1}
@@ -624,17 +625,17 @@ $$
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Need for Normalization}
 \begin{itemize}
-    \item Starting with $x^{(0)}$, if we iterate $x^{(i)} = A x^{(i-1)}$ infinitely... 
-    \[ \lim_{k\to\infty} x^{(k)}/\lambda_1^k = v_1 \qquad (c_1=\cdots=c_n=1). \]
+    \item For the unnormalized sequence $x^{(k)}=A^k x^{(0)}$ with $c_1\ne0$,
+    \[\frac{x^{(k)}}{\lambda_1^k}\longrightarrow c_1v_1.\]
     \item If $|\lambda_1| < 1$, then the entire vector converges to zero 
-    \item If $|\lambda_1| >1$, then the vector diverges
+    \item If $|\lambda_1|>1$, the vector's norm grows without bound.
 \end{itemize}
 
 \keyidea{
 
 \begin{itemize}
-    \item Simple method $x^{(i)} = A x^{(i-1)}$ will diverge or give us garbage.
-    \item But, scaling $x^{(i)} := \frac{A x^{(i-1)}}{\| A x^{(i-1)} \| }$ fixes both issues!
+    \item We want the direction, so we can discard the length.
+    \item Normalize after multiplying: $x\gets Ax/\|Ax\|$ if $Ax\ne0$.
 \end{itemize}
 }
 
@@ -644,21 +645,23 @@ $$
 
 \begin{frame}[fragile]{The Power Method (with normalization)}
 
-New algorithm with normalization
+MATLAB: choose a nonzero \texttt{x0} and a positive \texttt{kmax}.
 \begin{lstlisting}[mathescape]
-initialize old
-% Use a nonzero component; here we use component 1.
+old = x0(:)/norm(x0(:),1);
+% Choose the largest component in magnitude.
 for k=1:kmax
-    new = A*old   
-    lam = new(1)/old(1)   
-    old = new/norm(new,1)    % scale down with 1-norm
+    new = A*old;
+    if norm(new,1)==0, error('Zero iterate'), end
+    [~,i] = max(abs(old));
+    lam = new(i)/old(i);
+    old = new/norm(new,1);
 end
 \end{lstlisting}
-\vspace{6mm}
+\vspace{1mm}
 \begin{itemize}
-    \item Add one line of code to scale down the vector
-    \item Avoid underflow and overflow 
-    \item This is the standard power method
+    \item The largest component of \texttt{old} in magnitude is nonzero.
+    \item Estimate $\lambda_1$ \textbf{before} normalizing \texttt{new} to retain scale and sign.
+    \item The next iterate has 1-norm one.
 \end{itemize}
 % \begin{block}{Convergence Rate}
 %  Power method converges linearly  
@@ -677,7 +680,7 @@ Let \( A \) have eigenvalues ordered as
 \[
 |\lambda_1| > |\lambda_2| \ge \cdots \ge |\lambda_n|.
 \]
-For diagonalizable $A$ and $c_1\ne0$, the error in direction satisfies
+For diagonalizable $A$ and $c_1\ne0$, the error $E_k$ in the normalized direction (up to sign) satisfies
 \[
 E_k = \mathcal{O}\!\left(\left|\frac{\lambda_2}{\lambda_1}\right|^k\right).
 \]
@@ -686,9 +689,9 @@ E_k = \mathcal{O}\!\left(\left|\frac{\lambda_2}{\lambda_1}\right|^k\right).
 
 \vspace{5mm}
 \begin{itemize}
-    \item The convergence speed depends on the eigenvalue gap
-    \item Larger separation between \( |\lambda_1| \) and \( |\lambda_2| \) gives faster convergence
-    \item Power method is linearly convergent (not fast, but cheap)
+    \item The ratio $\rho=|\lambda_2/\lambda_1|$ controls the rate.
+    \item A ratio near one can mean many iterations.
+    \item Each iteration needs one matrix-vector product.
 \end{itemize}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -696,17 +699,17 @@ E_k = \mathcal{O}\!\left(\left|\frac{\lambda_2}{\lambda_1}\right|^k\right).
 
 \begin{itemize}
     \item \textbf{Step 1: Express \( x^{(k)} \) in Terms of Eigenvectors.}  
-    Start with an initial vector \( x^{(0)} \) expressed as a combination of eigenvectors:
+    Use the unnormalized $x^{(k)}=A^kx^{(0)}$ with $x^{(0)}=\sum_i c_i v_i$, $c_1\ne0$, and $\|v_1\|_2=1$:
     \[
-    x^{(k)} = \lambda_1^k\left( c_1 v_1 + \left(\frac{\lambda_2}{\lambda_1}\right)^k c_2 v_2 + \dots + \left(\frac{\lambda_n}{\lambda_1}\right)^k c_n v_n \right).
+    x^{(k)}=c_1\lambda_1^k\left(v_1+\sum_{i=2}^n\frac{c_i}{c_1}\left(\frac{\lambda_i}{\lambda_1}\right)^k v_i\right).
     \]
     
     \vspace{4mm}
     
     \item \textbf{Step 2: Define the Error \( E_k \)}.  
-    The error at iteration \( k \) is the difference between \( x^{(k)} \) and the dominant eigenvector \( v_1 \):
+    Both $v_1$ and $-v_1$ represent the same line. Measure the distance to whichever is closer:
     \[
-    E_k = \left\| v_1 - \frac{x^{(k)}}{\|x^{(k)}\|} \right\|.
+    E_k=\min_{\sigma=\pm1}\left\|\frac{x^{(k)}}{\|x^{(k)}\|_2}-\sigma v_1\right\|_2.
     \]
 
     \vspace{4mm}
@@ -717,14 +720,14 @@ E_k = \mathcal{O}\!\left(\left|\frac{\lambda_2}{\lambda_1}\right|^k\right).
 \begin{frame}{Convergence Proof Outline}{Part 2}
 \begin{itemize}
     \item \textbf{Step 3: Estimate \( E_k \)}.  
-    Using \( x^{(k)} \) expression, we have:
-    \begin{align}
-    E_k &= \left\| v_1 - \lambda_1^k\left( c_1 v_1 + \sum_{i=2}^n \left(\frac{\lambda_i}{\lambda_1}\right)^k c_i v_i \right) \right\| \\     
-        &= \left\| -\sum_{i=2}^n \left(\frac{\lambda_i}{\lambda_1}\right)^k c_i v_i \right\| \\   
-        &\leq \sum_{i=2}^n \left| \frac{\lambda_i}{\lambda_1} \right|^k |c_i| \|v_i\| \\  
-        &\leq M n \left| \frac{\lambda_2}{\lambda_1} \right|^k,
-    \end{align}
-    where \( M \) is a constant dependent on \( \|v_i\| \).
+    Set $y_k=x^{(k)}/(c_1\lambda_1^k)$ and $\rho=|\lambda_2/\lambda_1|$. Normalizing $y_k$ gives the same direction up to sign.
+    \begin{align*}
+    E_k&\le\left\|\frac{y_k}{\|y_k\|_2}-v_1\right\|_2\\
+        &\le |1-\|y_k\|_2|+\|y_k-v_1\|_2\\
+        &\le 2\|y_k-v_1\|_2\\
+        &\le 2\rho^k\sum_{i=2}^n |c_i/c_1|\,\|v_i\|_2.
+    \end{align*}
+    The reverse triangle inequality gives $|1-\|y_k\|_2|\le\|y_k-v_1\|_2$. The sum is independent of $k$.
 \end{itemize}
 \end{frame}
 
@@ -736,9 +739,9 @@ E_k = \mathcal{O}\!\left(\left|\frac{\lambda_2}{\lambda_1}\right|^k\right).
     \[
     x^{(k)} = \lambda_1^k\left( c_1 v_1 + \left(\frac{\lambda_2}{\lambda_1}\right)^k c_2 v_2 + \dots + \left(\frac{\lambda_n}{\lambda_1}\right)^k c_n v_n \right).
     \]
-    \item If $c_1\ne0$, the scaled error satisfies
+    \item Before normalizing, use $M=\sum_{i=2}^n |c_i|\|v_i\|_2$ in the bound below:
     \[
-      \left\|x^{(k)}/\lambda_1^k-c_1v_1\right\|
+      \left\|x^{(k)}/\lambda_1^k-c_1v_1\right\|_2
       \le M\left|\frac{\lambda_2}{\lambda_1}\right|^k .
     \] 
     \keyidea{
@@ -773,7 +776,7 @@ r=Ax-\mu x.
 \item Reuse $y=Ax$ from the iteration. Compute $\mu$ from $y$ and $x$, then test $r=y-\mu x$ before replacing $x$.
 \item A small residual means this pair nearly satisfies $Ax=\mu x$. Keep an iteration limit as well.
 \end{itemize}
-\question{In the preceding example, what is the residual for $\mu=1$?}
+\question{For $A=\operatorname{diag}(5,1)$, $x=(0,1)^T$ and $\mu=1$, what is $r$?}
 \pause
 It is zero. A residual checks the eigenpair equation; it cannot certify dominance.
 \end{frame}
@@ -809,7 +812,7 @@ We found an exact eigenvector for $\lambda=1$. Its component along the dominant 
 
 \sectionframe{Other Eigenvalues}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Smallest Eigenvalue}
+\begin{frame}{Smallest Magnitude}
 
 {
 \question{
@@ -841,18 +844,18 @@ We found an exact eigenvector for $\lambda=1$. Its component along the dominant 
     \item Then the eigenvalues of $A^{-1}$ must be 
 
     $$
-    \lambda_1 = \frac{1}{2},\quad  \lambda_2 = \frac{1}{5},\quad  \lambda_3 = \frac{1}{10}
+    \frac{1}{\lambda_1}=\frac1{10},\quad\frac{1}{\lambda_2}=\frac15,\quad\frac{1}{\lambda_3}=\frac12.
     $$
     
-    \item<2> Notice that the \textit{smallest} eigenvalue of $A$ is the reciprocal of the \textit{largest} eigenvalue of $A^{-1}$
+    \item<2> Taking reciprocals reverses the ordering by magnitude:
     $$
-    2 \quad \text{ v.s. } \quad \frac{1}{2}
+    |\lambda_3|=2\quad\Longrightarrow\quad |1/\lambda_3|=1/2.
     $$
 \end{itemize}
 
 \onslide<2>{
     \keyidea{
-       To find the smallest eigenvalue of $A$, do power method on $A^{-1}$
+       The smallest magnitude for $A$ becomes the largest magnitude for $A^{-1}$.
 } 
 }
 \end{frame}
@@ -862,9 +865,9 @@ We found an exact eigenvector for $\lambda=1$. Its component along the dominant 
 
 {
 \method{Inverse Power Method}
-{Matrix $A$ with independent eigenvectors}
-{Smallest eigenvalue in magnitude $\lambda_n$}
-{Simply do power method on $A^{-1}$}
+{Invertible diagonalizable $A$ with $|\lambda_n|<|\lambda_{n-1}|$ and $c_n\ne0$}
+{An estimate of the eigenvalue $\lambda_n$ of smallest magnitude}
+{Apply the power method to $A^{-1}$ by solving linear systems.}
 }
 
 
@@ -873,8 +876,8 @@ We found an exact eigenvector for $\lambda=1$. Its component along the dominant 
 \vspace{4mm}
 Note:
 \begin{itemize}
-    \item You are \emph{never} supposed to compute $A^{-1}$
-    \item Compute a factorization instead
+    \item To compute $y=A^{-1}x$, solve $Ay=x$.
+    \item Factor $A$ once and reuse the factors at each iteration.
 \end{itemize}
 \end{frame}
 
@@ -882,25 +885,27 @@ Note:
 
 \begin{frame}[fragile]{Inverse Power Method Algorithm}
 
-\textbf{Algorithm:}
+MATLAB: choose a nonzero \texttt{x0} and a positive \texttt{kmax}.
 \begin{lstlisting}[mathescape]
-factorize A
-initialize old
-% Use a nonzero component; here we use component 1.
-for k=1 to kmax
-    new = solve(A, old)       % Solve system A * new = old
-    lam = new(1)/old(1)     % Estimate eigenvalue of inverse
-    old = new / norm(new,inf)      % Normalize vector
+F = decomposition(A,'lu');
+old = x0(:)/norm(x0(:),inf);
+% Choose the largest component in magnitude.
+for k = 1:kmax
+    new = F\old;
+    [~,i] = max(abs(old));
+    mu = new(i)/old(i);  % estimates 1/lambda_n
+    old = new/norm(new,inf);
 end 
 
-return 1/lam
+if mu==0, error('Zero estimate'), end
+lam = 1/mu;
 \end{lstlisting}
 
 \vspace{4mm}
 
 \begin{itemize}
-    \item Note: Instead of directly inverting \( A \), we solve \( A \, \texttt{new} = \texttt{old} \) at each iteration, which is more computationally efficient.
-    \item This yields the smallest eigenvalue of \( A \), with \( \lambda_{\text{min}} \approx \frac{1}{\texttt{lam}} \).
+    \item Each solve reuses the LU factors of $A$.
+    \item Take the reciprocal of the final estimate for $A^{-1}$.
 \end{itemize}
 \end{frame}
 
@@ -913,7 +918,7 @@ Why would you want to know $\lambda_n$?
 \vspace{3mm}
 And the convergence rate?
 \begin{block}{Convergence Rate Formula}
-    For error \( E_k \) at iteration \( k \), we have:
+    Under the inverse iteration assumptions, the direction error satisfies
     \[
     E_k = \mathcal{O} \left( \left| \frac{\lambda_n}{\lambda_{n-1}} \right|^k \right).
     \]
@@ -925,8 +930,8 @@ And the convergence rate?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Other Eigenvalues}
     \begin{itemize}
-        \item Power method finds $\lambda_1$
-        \item Inverse power method finds $\lambda_n$
+        \item Power iteration targets $\lambda_1$ (largest magnitude).
+        \item Inverse iteration targets $\lambda_n$ (smallest magnitude).
         \item There are still $n-2$ other eigenvalues 
         $$ \lambda_2, \lambda_3, \ldots, \lambda_{n-1}$$
         \question{
