@@ -940,79 +940,204 @@ Since $\ell_k(x_j)=1$ when $j=k$ and $0$ otherwise, $p_n(x_j)=y_j$.
 \keyidea{Build the zeros, normalize to 1, and weight by the data values.}
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Lagrange Interpolation Example}{Part 1: Construct the Basis}
+
+\begin{example}
+Find the Lagrange interpolating polynomial passing through
+the points $(1,6)$, $(-1,2)$, and $(2,12)$.
+\end{example}
+
+\begin{itemize}
+    \item Label our data points
+    \[
+    \begin{array}{c|rrr}
+        k   & 0 & 1 & 2 \\ \hline
+        x_k & 1 & -1 & 2 \\
+        y_k & 6 & 2 & 12
+    \end{array}
+    \]
+
+    \item Construct each basis function using the formula
+    \begin{align*}
+    \ell_0(x)
+    &= \frac{(x+1)(x-2)}{(1+1)(1-2)}
+    = -\frac12(x+1)(x-2),\\[2mm]
+    \ell_1(x)
+    &= \frac{(x-1)(x-2)}{(-1-1)(-1-2)}
+    = \frac16(x-1)(x-2),\\[2mm]
+    \ell_2(x)
+    &= \frac{(x-1)(x+1)}{(2-1)(2+1)}
+    = \frac13(x-1)(x+1).
+    \end{align*}
+\end{itemize}
+
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Lagrange Interpolation Example}{Part 2: Construct the Polynomial}
+
+\begin{example}
+Find the Lagrange interpolating polynomial passing through
+the points $(1,6)$, $(-1,2)$, and $(2,12)$.
+\end{example}
+
+\begin{itemize}
+    \item Recall the general formula for Lagrange interpolation:
+    \[
+        p_n(x) = \sum_{k=0}^{n} y_k\,\ell_k(x).
+    \]
+
+    \item Since we have three data points, $n=2$. Thus,
+    \begin{align*}
+        p_2(x)
+        &= y_0\ell_0(x)+y_1\ell_1(x)+y_2\ell_2(x)\\
+        &= 6\ell_0(x)+2\ell_1(x)+12\ell_2(x).
+    \end{align*}
+
+    \pause
+
+    \item Substitute
+    \begin{align*}
+        p_2(x)= -3(x+1)(x-2) +\frac13(x-1)(x-2) +4(x-1)(x+1).
+    \end{align*}
+
+\end{itemize}
+
+
+\end{frame}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Interpolation}
+\begin{center}
+    
+\begin{tikzpicture}
+    \begin{axis}[
+        width=10cm, height=6cm,
+        xlabel={$x$}, ylabel={$y$},
+        grid=major, 
+        thick,
+        domain=-3:3,
+        samples=100,
+        % legend pos=outer south
+    ]
+    % Polynomial interpolation curve
+    \addplot[color=blue, thick] {-3*(x+1)*(x-2) + 0.333*(x-1)*(x-2) + 4*(x-1)*(x+1)};
+
+    % Interpolation points
+    \addplot[color=red, only marks, mark=*] 
+        coordinates {(-1,2) (1, 6) (2, 12)};
+    
+    % Optional legend
+    \legend{Interpolation $g(x)$, Data Points};
+    \end{axis}
+\end{tikzpicture}\\
+\begin{itemize}
+    \item Data points: (-1,2), (1,6), (2,12) 
+    \item Interpolation: $p(x) =  -3(x+1)(x-2) + \dfrac13 (x-1)(x-2) + 4(x-1)(x+1)$
+\end{itemize}
+\end{center}
+\end{frame}
+
+
 
 \sectionframe{Final Remarks}
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Summary}
-
-\begin{block}{Monomial Basis}
-$$\mathcal{F}=\{1,x,\ldots,x^n\}$$
-\begin{itemize}
-    \item Leads to a linear system (Vandermonde matrix)
-    \item The Vandermonde matrix can be ill-conditioned.
-\end{itemize}
-\end{block}
-
-\begin{block}{Lagrange Basis}
-$$\mathcal{F} = \{ \ell_0(x), \ell_1(x),\ldots, \ell_n(x) \}$$ 
-\[
-\ell_k(x) = \prod_{i=0,i\ne k}^{n} \frac{x-x_i}{x_k - x_i}
-\]
-
-\begin{itemize}
-    \item Avoids solving a linear system
-    \item Gives an explicit formula for $p(x)$
-    \item Basis functions change when a new node is added
-\end{itemize}
-\end{block}
-
-\end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}{Computation and Adding New Data}
-\begin{itemize}
-    \item The Lagrange formula gives the interpolant without a coupled solve.
-    \item Direct evaluation of all products takes $O(n^2)$ work per evaluation point.
-    \item Adding a node changes every Lagrange basis function.
-    \item Newton's form makes incremental construction especially convenient.
-\end{itemize}
-\begin{block}{A Computational Note}
-The barycentric form evaluates Lagrange interpolation efficiently using
-precomputed weights. The direct product formula is our starting point
-for understanding the method.
-\end{block}
-\keyidea{Different representations of the same polynomial are useful for different tasks.}
-% Avoid implying that all Lagrange implementations are inefficient or unstable.
-\end{frame}
+\begin{frame}[fragile]{Lagrange Interpolation in Matlab}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\begin{frame}[fragile]{Evaluating the Lagrange Interpolant}
-Given node and value vectors \texttt{x}, \texttt{y}, evaluate at \texttt{xx}:
+\question{
+How do you construct $p_2(x)= -3(x+1)(x-2) +\frac13(x-1)(x-2) +4(x-1)(x+1)$ in Matlab?
+}
+\begin{itemize}
+    \item Begin by discretizing the domain 
 \begin{lstlisting}[language=matlab,basicstyle=\ttfamily\small]
-N = length(x);           % N = n+1 data points
-p = zeros(size(xx));
-for k = 1:N
-    ell = ones(size(xx));
-    for j = 1:N
-        if j ~= k
-            ell = ell .* (xx-x(j))./(x(k)-x(j));
-        end
-    end
-    p = p + y(k).*ell;
-end
+xx = linspace(a,b)
 \end{lstlisting}
-\begin{itemize}
-    \item The inner loop constructs $\ell_k$ at all query points.
-    \item The outer loop adds $y_k\ell_k$ to the interpolant.
+    \item Build up the polynomial incrementally
+\begin{lstlisting}[language=matlab,basicstyle=\ttfamily\small]
+p = zeros(size(xx));  % p = 0
+p = p  -3*(xx+1).*(xx-2); % first term 
+p = p + 1/3*(xx-1).*(xx-2); % second term 
+p = p + 4*(xx-1).*(xx+1); % third term
+\end{lstlisting}
+    \item Generalize this to a for loop over each interpolation point
 \end{itemize}
-% MATLAB indexing is 1:N; the mathematical indexing is 0:n.
+
+\end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Adding New Data}
+\begin{block}{Lagrange with 3 data points: $(1,6)$, $(-1,2)$, $(2,12)$}
+     $$p(x) =  -3(x+1)(x-2) + \tfrac13 (x-1)(x-2) + 4(x-1)(x+1)$$
+\end{block}
+\question{What happens when we add a fourth point, say $(3,4)$?}
+\pause
+
+\begin{itemize}
+    \item Each existing basis function must now be zero at $x=3$.
+    We must adjust \emph{every} basis function:
+    \begin{align*}
+    \widetilde{\ell}_0(x)
+    &= -\frac12(x+1)(x-2)
+    \textcolor{red}{\frac{x-3}{1-3}},\\[2mm]
+    \widetilde{\ell}_1(x)
+    &= \frac16(x-1)(x-2)
+    \textcolor{red}{\frac{x-3}{-1-3}},\\[2mm]
+    \widetilde{\ell}_2(x)
+    &= \frac13(x-1)(x+1)
+    \textcolor{red}{\frac{x-3}{2-3}}.
+    \end{align*}
+
+
+\end{itemize}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}{Adding New Data}{A Disadvantage of Lagrange Interpolation}
+
+\begin{itemize}
+    \item We must also construct a new basis function:
+    \[
+    \widetilde{\ell}_3(x)
+    = \frac{(x-1)(x+1)(x-2)}{(3-1)(3+1)(3-2)}
+    = \frac18(x-1)(x+1)(x-2).
+    \]
+    \item Our original interpolating polynomial was
+    \[
+        p_2(x) = 6\ell_0(x)+2\ell_1(x)+12\ell_2(x).
+    \]
+
+    \item After adding $(3,4)$, our interpolating polynomial becomes
+    \[
+        p_3(x) =
+        6\widetilde{\ell}_0(x)
+        +2\widetilde{\ell}_1(x)
+        +12\widetilde{\ell}_2(x)
+        +4\widetilde{\ell}_3(x).
+    \]
+\end{itemize}
+
+\begin{alertblock}{Disadvantage}
+Each time we introduce a new node, we must modify
+\textbf{all existing Lagrange basis functions}.
+\end{alertblock}
+
+\vfill
+
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}{Moving Forward: Newton Interpolation}
 
-\begin{block}{Idea}
-Can we build the interpolating polynomial \textbf{incrementally}?
-\end{block}
+
+\question{
+Is there a way to construct $p_3(x)$ by simply adding
+one term to $p_2(x)$?
+\[
+    p_3(x) = p_2(x) + \;???
+\]
+}
 
 \begin{itemize}
 
@@ -1036,65 +1161,6 @@ p(x) = c_0
 
 \end{frame}
 
-% \begin{frame}{Lagrange Interpolation Example}
-% \begin{example}
-% Find the Lagrange interpolating polynomial passing through the points  $(1,6)$, $(-1,2)$, and $(2,12)$.\\
-% \end{example}
-
-% \begin{itemize}
-%     \item[1.] From the previous example, we already found our basis functions:
-% \[
-% \begin{array}{llll} 
-% \ell_0 (x) & = & \frac{(x-x_1)(x-x_2)}{(x_0-x_1)(x_0-x_2)} & 
-%         = -\frac{1}{2}(x+1)(x-2)  \\
-% \ell_1 (x) & = & \frac{1(x-x_0)(x-x_2)}{(x_1-x_0)(x_1-x_2)} & 
-%         = \frac16{(x-1)(x-2)} \\
-% \ell_2 (x) & = & \frac{(x-x_0)(x-x_1)}{(x_2-x_0)(x_2-x_1)} & 
-%         = \frac13{(x-1)(x+1)} \\
-% \end{array} 
-% \] 
-% \item[2.] Next, we write the general form for $n=3$ points
-% $$
-% p_2(x)  = y_0 \ell_0(x) + y_1 \ell_1(x) + y_2 \ell_2(x) 
-% $$
-% \item[3.] Finally, we substitute the values for $y_k$ and $\ell_k$
-% \begin{eqnarray*} 
-% p_2(x)   = -\frac{6}{2}(x+1)(x-2)  + \frac{2}{6}{(x-1)(x-2)}+ \frac{12}{3}{(x-1)(x+1)} \\ 
-% \end{eqnarray*}
-% \end{itemize}
-% \end{frame}
-
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% \begin{frame}{Interpolation}
-% \begin{center}
-    
-% \begin{tikzpicture}
-%     \begin{axis}[
-%         width=10cm, height=6cm,
-%         xlabel={$x$}, ylabel={$y$},
-%         grid=major, 
-%         thick,
-%         domain=-3:3,
-%         samples=100,
-%         % legend pos=outer south
-%     ]
-%     % Polynomial interpolation curve
-%     \addplot[color=blue, thick] {-3*(x+1)*(x-2) + 0.333*(x-1)*(x-2) + 4*(x-1)*(x+1)};
-
-%     % Interpolation points
-%     \addplot[color=red, only marks, mark=*] 
-%         coordinates {(-1,2) (1, 6) (2, 12)};
-    
-%     % Optional legend
-%     \legend{Interpolation $g(x)$, Data Points};
-%     \end{axis}
-% \end{tikzpicture}\\
-% \begin{itemize}
-%     \item Data points: (-1,2), (1,6), (2,12) 
-%     \item Interpolation: $g(x) =  -3(x+1)(x-2) + \dfrac13 (x-1)(x-2) + 4(x-1)(x+1)$
-% \end{itemize}
-% \end{center}
-% \end{frame}
 
 
 
