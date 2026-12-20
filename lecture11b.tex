@@ -644,12 +644,12 @@ E&=\frac{f''(c)}{2}\int_a^b (x-a)(x-b)\,dx.
     \item Halving $h$ reduces the error bound by a factor of four.
 \end{itemize}
 
-    \question{How many subintervals guarantee a given accuracy?}
+    \question{Suppose you wanted to integrate $e^{-x^2}$ up to some tolerance. How can the $E_{\textrm{comp}}$ formula help us?}
 \end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}[shrink]{Using the Error Theorem}
 \begin{example}
-How many equal subintervals guarantee absolute error at most $10^{-6}$ for $\int_0^1 e^{-x^2}\,dx$?
+Suppose you wanted to approximate $\int_0^1 e^{-x^2}\,dx$ with composite trapezoid. What number of trapezoids ensures that the error is less than $10^{-6}$?
 \end{example}
 \begin{itemize}
     \item Require $|E_{\mathrm{comp}}|\le 10^{-6}$:
